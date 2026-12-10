@@ -26,3 +26,6 @@ Cloudflare R2 for images, deployed on Vercel.
 ## Definition of done (every stage)
 lint, typecheck, and build pass; acceptance criteria in the stage spec are met;
 summarize what changed and what to test manually.
+
+## Skills
+Use skills only when the stage spec names them or the owner asks. Do not apply design skills to backend stages. If a skill conflicts with PRD, SRS, or the stage spec, the spec wins.
