@@ -1,0 +1,185 @@
+# CDID Rim Showcase: SRS-lite
+
+Status: living document. Sections are added stage by stage. Source of truth for product intent is `docs/PRD.md` (v0.3). If this file and the PRD disagree, stop and ask the owner.
+
+## 1. Decisions
+
+| # | Decision |
+| --- | --- |
+| D1 | Slug is generated from Wheel Name (lowercase, hyphens). On collision append `-2`, `-3`. Slug does not change when the name is edited. The owner may edit it manually. |
+| D2 | Lugs Pattern, Rim Construction, Rim Profile, Status, and Tag kind are Postgres enums. Color, Surface Finish, Brand, and Tag are tables managed from the admin dashboard. |
+| D3 | Roblox Asset ID is stored as text and validated as digits only. |
+| D4 | Write access is granted by membership in the `admins` table, checked by `public.is_admin()` inside RLS policies. |
+| D5 | Asset ID is public by design. It is returned with catalog data. Hiding its text in the UI is a UI choice only. |
+| D6 | Color, Finish, Lugs, Construction, Profile may be NULL (Unknown). Required: name, asset_id, status. Image is required before publishing (enforced in the app, Stage 4 and 5). |
+| D7 | Master-data foreign keys use `on delete restrict`: a color, finish, or brand that is in use cannot be deleted. |
+| D8 | Delete of a rim is permanent. Hiding is done with status `draft`. |
+
+## 2. Data model
+
+Reference schema. The migration must follow this exactly. Any deviation needs owner approval.
+
+```sql
+-- enums
+create type public.lugs_pattern as enum ('4_lugs', '5_lugs', '6_lugs', 'centerlocks');
+create type public.rim_construction as enum ('monoblock', '2_piece', '3_piece');
+create type public.rim_profile as enum ('flat', 'dish', 'deep_dish');
+create type public.rim_status as enum ('draft', 'published');
+create type public.tag_kind as enum ('build', 'style');
+
+-- admins: owner membership
+create table public.admins (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- master data
+create table public.brands (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique check (length(trim(name)) > 0),
+  created_at timestamptz not null default now()
+);
+
+create table public.colors (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique check (length(trim(name)) > 0),
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table public.finishes (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique check (length(trim(name)) > 0),
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table public.tags (
+  id uuid primary key default gen_random_uuid(),
+  kind public.tag_kind not null,
+  name text not null check (length(trim(name)) > 0),
+  created_at timestamptz not null default now(),
+  unique (kind, name)
+);
+
+-- rims
+create table public.rims (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name text not null check (length(trim(name)) > 0),
+  asset_id text not null check (asset_id ~ '^[0-9]+$'),
+  image_key text,   -- full preview object key (R2), filled in Stage 5
+  thumb_key text,   -- thumbnail object key (R2), filled in Stage 5
+  color_id uuid references public.colors (id) on delete restrict,
+  finish_id uuid references public.finishes (id) on delete restrict,
+  brand_id uuid references public.brands (id) on delete restrict,
+  lugs_pattern public.lugs_pattern,
+  construction public.rim_construction,
+  profile public.rim_profile,
+  status public.rim_status not null default 'draft',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index rims_status_created_idx on public.rims (status, created_at desc);
+create index rims_color_idx on public.rims (color_id);
+create index rims_finish_idx on public.rims (finish_id);
+create index rims_brand_idx on public.rims (brand_id);
+
+-- rim <-> tag (many to many)
+create table public.rim_tags (
+  rim_id uuid not null references public.rims (id) on delete cascade,
+  tag_id uuid not null references public.tags (id) on delete cascade,
+  primary key (rim_id, tag_id)
+);
+
+create index rim_tags_tag_idx on public.rim_tags (tag_id);
+
+-- updated_at trigger
+create function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create trigger rims_set_updated_at
+before update on public.rims
+for each row execute function public.set_updated_at();
+```
+
+## 3. Row Level Security
+
+Every table has RLS enabled. No table is ever left without RLS.
+
+```sql
+-- admin check
+create function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.admins where user_id = (select auth.uid())
+  );
+$$;
+
+-- admins: RLS on, NO policies. Rows are managed only via the SQL editor or the secret key.
+alter table public.admins enable row level security;
+
+-- master tables: public read, admin write. Repeat this block for
+-- brands, colors, finishes, and tags (four tables).
+alter table public.brands enable row level security;
+create policy "brands_read" on public.brands
+  for select using (true);
+create policy "brands_admin_write" on public.brands
+  for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- rims: public sees only published; admin sees and writes everything
+alter table public.rims enable row level security;
+create policy "rims_read" on public.rims
+  for select using (status = 'published' or public.is_admin());
+create policy "rims_admin_write" on public.rims
+  for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- rim_tags: public sees links of published rims only
+alter table public.rim_tags enable row level security;
+create policy "rim_tags_read" on public.rim_tags
+  for select using (
+    public.is_admin()
+    or exists (
+      select 1 from public.rims r
+      where r.id = rim_id and r.status = 'published'
+    )
+  );
+create policy "rim_tags_admin_write" on public.rim_tags
+  for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+```
+
+## 4. Seed data
+
+Master data only, no rims. Use `on conflict do nothing` so the seed can be re-run.
+
+- Colors: Silver, Black, White, Bronze, Gold, Blue, Red, Gunmetal, Other.
+- Finishes: Chrome, Polished, Matte, Glossy, Brushed, Satin, Anodized, Other.
+- Build tags: Track, Street, Offroad, Rally, Motorsport.
+- Style tags: OEM, Stance, VIP.
+
+`sort_order` follows the order above (0, 1, 2, ...).
+
+## 5. Sections to be added in later stages
+
+- Auth and route protection (Stage 2).
+- Admin CRUD behaviour and validation rules (Stages 3 and 4).
+- Image pipeline spec: formats, dimensions, size limits (Stage 5).
+- Catalog, search, filter behaviour and acceptance criteria (Stages 6 and 7).
+- Measurable non-functional requirements and test plan (Stages 8 and 9).
