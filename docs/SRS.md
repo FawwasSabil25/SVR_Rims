@@ -176,9 +176,53 @@ Master data only, no rims. Use `on conflict do nothing` so the seed can be re-ru
 
 `sort_order` follows the order above (0, 1, 2, ...).
 
-## 5. Sections to be added in later stages
+## 5. Admin authentication and route protection (Stage 2)
 
-- Auth and route protection (Stage 2).
+### 5.1 Goal
+
+The owner can sign in and out. Everything under `/admin` is reachable only by a signed-in user who is listed in `public.admins`. Everyone else is redirected.
+
+### 5.2 Implementation
+
+**Supabase clients**
+
+- `src/lib/supabase/client.ts`: Browser client using `createBrowserClient` with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- `src/lib/supabase/server.ts`: Server client using `createServerClient` with cookie-based session management via `next/headers`.
+- `src/lib/supabase/proxy.ts`: Request proxy helper for `app/proxy.ts` to refresh session cookies.
+
+**Route protection**
+
+- `app/proxy.ts`: Request proxy that refreshes session cookies and redirects unauthenticated requests for `/admin/*` to `/admin/login`. This is a convenience layer, not the security boundary.
+- `app/admin/login/page.tsx`: Email + password form. Uses `app/admin/login/actions.ts` server action for sign-in. Generic error message on failure (no hint whether email exists). Redirects to `/admin` on success.
+- `app/admin/layout.tsx`: Server-side check of `supabase.auth.getUser()` and `admins` table membership. Redirects to `/admin/login` on failure. Uses `force-dynamic` to bypass static generation. Metadata exports `robots: { index: false, follow: false }` for `noindex`.
+- `app/admin/logout/actions.ts`: Server action for sign-out, linked from admin layout.
+- `app/admin/page.tsx`: Placeholder dashboard.
+
+**Security**
+
+- Authorization enforced on server (layout and future admin server actions), not URL hiding.
+- `SUPABASE_SECRET_KEY` never used in `src/`.
+- No password/token logging.
+- RLS policies on `admins` table restrict write access to the secret key only.
+
+### 5.3 Acceptance criteria (Stage 2)
+
+1. Visiting `/admin` while signed out redirects to `/admin/login`.
+2. Signing in with the owner account reaches `/admin` and shows the placeholder dashboard.
+3. Signing out returns to `/admin/login`, and `/admin` is blocked again.
+4. A signed-in user NOT in `public.admins` cannot see `/admin` (redirected).
+5. Wrong password shows a generic error and does not reveal whether the email exists.
+6. `grep -r "SUPABASE_SECRET_KEY" src` returns nothing.
+7. `npm run lint`, `npm run typecheck`, and `npm run build` pass.
+
+### 5.4 Out of scope
+
+- No sign-up page, password reset, OAuth, or magic links.
+- No CRUD or admin features beyond the placeholder dashboard.
+- No custom rate limiting (Supabase Auth has its own limits).
+
+## 6. Sections to be added in later stages
+
 - Admin CRUD behaviour and validation rules (Stages 3 and 4).
 - Image pipeline spec: formats, dimensions, size limits (Stage 5).
 - Catalog, search, filter behaviour and acceptance criteria (Stages 6 and 7).
