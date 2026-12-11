@@ -221,9 +221,70 @@ The owner can sign in and out. Everything under `/admin` is reachable only by a 
 - No CRUD or admin features beyond the placeholder dashboard.
 - No custom rate limiting (Supabase Auth has its own limits).
 
-## 6. Sections to be added in later stages
+## 6. Master data admin (Stage 3)
 
-- Admin CRUD behaviour and validation rules (Stages 3 and 4).
+### 6.1 Goal
+
+The owner can add, rename, reorder (where applicable), and delete brands, colors, finishes, and tags from the admin dashboard. These lists feed the rim form in Stage 4.
+
+### 6.2 Implementation
+
+**Auth helper**
+
+- `src/lib/auth/requireAdmin.ts`: Creates server client, calls `getUser()`, calls `supabase.rpc("is_admin")` (no arguments), redirects to `/admin/login` (pages) or throws (actions) if either check fails. Returns `{ supabase, user }`.
+
+**Pages (all inside `(protected)` route group)**
+
+- `/admin/brands`: List + add/rename/delete forms for brands.
+- `/admin/colors`: List with inline reorder (sort_order) + add/rename/delete forms for colors.
+- `/admin/finishes`: List with inline reorder (sort_order) + add/rename/delete forms for finishes.
+- `/admin/tags`: List grouped by kind (build/style) + add/delete forms for tags.
+
+**Shared helpers**
+
+- `src/lib/admin/query.ts`: Query helpers that receive the supabase client from `requireAdmin()` and return rim counts.
+- `src/lib/admin/actions.ts`: Generic CRUD actions with case-insensitive duplicate check, name validation (1-60 chars), delete protection when in use, and error code mapping.
+
+**Components**
+
+- Shared `BrandList`/`ColorList`/`FinishList` (reorder only for colors/finishes).
+- Separate `TagList` grouped by kind.
+
+**Navigation**
+
+- Dashboard, Brands, Colors, Finishes, Tags links in `/admin/(protected)/layout.tsx`.
+
+### 6.3 Validation rules
+
+- Trim the name, 1 to 60 characters.
+- Reject duplicates case-insensitively.
+- Map error code `23505` (unique) to "already exists".
+- Map error code `23503` (foreign key) to "In use by N rims".
+- Delete confirmation dialog before deletion.
+- `revalidatePath` after every write.
+
+### 6.4 Acceptance criteria (Stage 3)
+
+1. Signed out, all four pages redirect to `/admin/login`.
+2. As the owner: add, rename, and delete an item on each of the four pages, and the list updates.
+3. Duplicate names (including different capitalization) are rejected with a clear message.
+4. Empty names and names longer than 60 characters are rejected.
+5. Tags can be created with kind Build or Style and appear grouped correctly.
+6. Reordering via `sort_order` works for colors and finishes.
+7. The seeded values from Stage 1 appear and can be edited.
+8. Every server action calls `requireAdmin()` before touching the database.
+9. `grep -r "SUPABASE_SECRET_KEY" src` returns nothing.
+10. `npm run lint`, `npm run typecheck`, and `npm run build` pass.
+
+### 6.5 Out of scope
+
+- No rim CRUD, no image handling, no public pages.
+- No schema or RLS changes, no migrations. If something looks wrong, stop and ask.
+- No new dependencies.
+- No design polish beyond clean, readable Tailwind.
+
+## 7. Sections to be added in later stages
+
 - Image pipeline spec: formats, dimensions, size limits (Stage 5).
 - Catalog, search, filter behaviour and acceptance criteria (Stages 6 and 7).
 - Measurable non-functional requirements and test plan (Stages 8 and 9).

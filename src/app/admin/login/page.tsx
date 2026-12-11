@@ -2,15 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { signIn } from "./actions";
 
-async function handleSignIn(formData: FormData) {
-  "use server";
-  try {
-    await signIn(formData);
-  } catch (error: unknown) {
-    // The error is thrown and displayed via error.tsx
-    throw error;
-  }
-}
+
 
 export default async function LoginPage() {
   const supabase = await createClient();
@@ -36,7 +28,7 @@ export default async function LoginPage() {
       </div>
 
       <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form action={handleSignIn} className="space-y-6">
+        <form action={signIn} className="space-y-6">
           <div>
             <label htmlFor="email" className="block text-sm/6 font-medium text-gray-900">
               Email address
