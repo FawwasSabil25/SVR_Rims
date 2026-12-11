@@ -1,38 +1,53 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { NextResponse, type NextRequest } from "next/server";
 
-export async function updateSession(request: Request) {
-  const cookieStore = await cookies();
+export async function updateSession(request: NextRequest) {
+  let supabaseResponse = NextResponse.next({
+    request,
+  });
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
+        getAll() {
+          return request.cookies.getAll();
         },
-        set(name: string, value: string, options: Parameters<NonNullable<Awaited<ReturnType<typeof cookies>>["set"]>>[2]) {
-          try {
-            cookieStore.set({ name, value, ...options });
-          } catch {
-            // The `set` cookie method may throw if the cookie is too large.
-            // In this case, you should check the size and only set if it's within limits.
-          }
-        },
-        remove(name: string, options: Parameters<NonNullable<Awaited<ReturnType<typeof cookies>>["set"]>>[2]) {
-          try {
-            cookieStore.set({ name, value: "", ...options });
-          } catch {
-            // The `remove` cookie method may throw if the cookie is too large.
-            // In this case, you should check the size and only set if it's within limits.
-          }
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value)
+          );
+          supabaseResponse = NextResponse.next({
+            request,
+          });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          );
+          Object.entries(headers).forEach(([key, value]) =>
+            supabaseResponse.headers.set(key, value)
+          );
         },
       },
     }
   );
 
-  // Refresh session if expired - required for Server Actions
-  await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getClaims();
 
-  return request;
+  // If user is not authenticated and visiting /admin/* (except /admin/login), redirect to login
+  // Copy cookies to redirect response to avoid losing session data
+  if (error || !data?.claims) {
+    if (request.nextUrl.pathname.startsWith("/admin")) {
+      if (request.nextUrl.pathname !== "/admin/login") {
+        const loginUrl = new URL("/admin/login", request.url);
+        const redirectResponse = NextResponse.redirect(loginUrl);
+        supabaseResponse.cookies.getAll().forEach((cookie) =>
+          redirectResponse.cookies.set(cookie)
+        );
+        return redirectResponse;
+      }
+    }
+  }
+
+  return supabaseResponse;
 }
