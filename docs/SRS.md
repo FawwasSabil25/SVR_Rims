@@ -283,7 +283,67 @@ The owner can add, rename, reorder (where applicable), and delete brands, colors
 - No new dependencies.
 - No design polish beyond clean, readable Tailwind.
 
-## 7. Sections to be added in later stages
+## 7. Rim admin (Stage 4)
+
+### 7.1 Goal
+
+The owner can add, list, edit, delete rims, and toggle publish/draft status. The rim form includes master data (brand, color, finish), enums (lugs, construction, profile), and tags (build/style). Image upload is deferred to Stage 5; the app enforces `image_key` is not NULL before allowing publish.
+
+### 7.2 Implementation
+
+**Helpers**
+
+- `src/lib/rims/slug.ts`: Generate slugs from name, validate format (`^[a-z0-9]+(-[a-z0-9]+)*$`), resolve collisions with `-2`, `-3`.
+- `src/lib/rims/validate.ts`: Server-side validation for name (1-60 chars), asset_id (digits only), optional enums, optional UUIDs.
+- `src/lib/rims/labels.ts`: Display labels for enums (`LUGS_LABELS`, `CONSTRUCTION_LABELS`, `PROFILE_LABELS`, `STATUS_LABELS`).
+- `src/lib/rims/query.ts`: `getRims`, `getRimById`, `getRimTags`, `getBrands`, `getColors`, `getFinishes`, `getTags`, `getExistingSlugs`.
+- `src/lib/rims/actions.ts`: `createRim`, `updateRim`, `deleteRim`, `setRimStatus`. All call `requireAdmin()` first and validate inputs before DB operations.
+
+**Pages**
+
+- `/admin/rims`: List with filters (status, brand, color, finish, tags), status toggle buttons, delete confirmation. Reuses `src/lib/rims/actions.ts` → `setRimStatus`.
+- `/admin/rims/new`: Form with `getBrands/colors/finishes/tags` queries and `RimForm` component, action `/admin/rims/create`.
+- `/admin/rims/[id]/edit`: Fetch rim + rim tags, split into `build_tags` and `style_tags`, pass to `RimForm`, action `/admin/rims/update`.
+
+**Shared component**
+
+- `src/app/admin/(protected)/rims/RimForm.tsx`: Controlled form with name, asset_id, brand/color/finish selects, enum dropdowns, tag checkboxes grouped by kind, image_key hidden field. Handles initial data for edits.
+
+**Navigation**
+
+- Add `{ name: "Rims", href: "/admin/rims" }` to `navItems` in `/admin/(protected)/layout.tsx`.
+
+### 7.3 Validation rules
+
+- Trim name, 1-60 characters. Reject empty.
+- Asset_id: digits only, reject if empty or non-digit.
+- Enums: allow NULL, reject unknown values.
+- UUIDs (brand_id, color_id, finish_id): allow empty → NULL, reject invalid format.
+- Tags: split on comma, filter empty, insert/delete only changed tags via `rim_tags`.
+- Slug: generated from name, unique constraint, fallback `-2`, `-3`.
+- `revalidatePath("/admin/rims")` after every write.
+
+### 7.4 Acceptance criteria (Stage 4)
+
+1. Signed out, `/admin/rims` and new/edit pages redirect to `/admin/login`.
+2. As owner: add a rim, edit it, toggle status between draft/published, delete it. The list updates.
+3. Duplicate slug generation with `-2`, `-3` fallback works.
+4. Publish requires `image_key` (app-enforced, Stage 4 has no upload).
+5. Empty name and invalid asset_id are rejected with clear messages.
+6. Enum values are properly displayed and stored as strings.
+7. Tags split into build/style checkbox groups and synced correctly.
+8. Every server action calls `requireAdmin()` first.
+9. `grep -r "SUPABASE_SECRET_KEY" src` returns nothing.
+10. `npm run lint`, `npm run typecheck`, and `npm run build` pass.
+
+### 7.5 Out of scope
+
+- No image upload (deferred to Stage 5).
+- No rim preview on the public site (Stages 6–7).
+- No new dependencies.
+- No design polish beyond clean, readable Tailwind.
+
+## 8. Sections to be added in later stages
 
 - Image pipeline spec: formats, dimensions, size limits (Stage 5).
 - Catalog, search, filter behaviour and acceptance criteria (Stages 6 and 7).

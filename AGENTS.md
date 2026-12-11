@@ -47,3 +47,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Scope discipline
+- Do the minimum the stage spec asks for. No extra files, abstractions, helpers, or features.
+- Do not refactor or modify files from earlier stages unless the spec explicitly says so.
+- The plan must list exact file paths. Pages for admin always go inside src/app/admin/(protected)/.
+- Do not claim something is done or already correct without showing evidence (the relevant lines or command output).
+- If you notice a problem outside the stage scope, report it; do not fix it.
+- Never read .env* files.

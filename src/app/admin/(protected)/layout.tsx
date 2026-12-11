@@ -20,6 +20,7 @@ const navItems = [
   { name: "Colors", href: "/admin/colors" },
   { name: "Finishes", href: "/admin/finishes" },
   { name: "Tags", href: "/admin/tags" },
+  { name: "Rims", href: "/admin/rims" },
 ];
 
 export default async function ProtectedLayout({

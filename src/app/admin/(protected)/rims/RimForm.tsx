@@ -1,0 +1,388 @@
+"use client";
+
+import { useState } from "react";
+import { LUGS_LABELS, CONSTRUCTION_LABELS, PROFILE_LABELS, STATUS_LABELS } from "@/lib/rims/labels";
+
+interface Tag {
+  id: string;
+  kind: "build" | "style";
+  name: string;
+}
+
+interface RimFormProps {
+  initialData?: {
+    id: string;
+    name: string;
+    asset_id: string;
+    slug: string;
+    color_id: string | null;
+    finish_id: string | null;
+    brand_id: string | null;
+    lugs_pattern: string | null;
+    construction: string | null;
+    profile: string | null;
+    status: "draft" | "published";
+    build_tags: string[];
+    style_tags: string[];
+    image_key: string | null;
+  };
+  brands: Array<{ id: string; name: string }>;
+  colors: Array<{ id: string; name: string }>;
+  finishes: Array<{ id: string; name: string }>;
+  tags: Tag[];
+  action: string;
+}
+
+export default function RimForm({
+  initialData,
+  brands,
+  colors,
+  finishes,
+  tags,
+  action,
+}: RimFormProps) {
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [assetId, setAssetId] = useState(initialData?.asset_id ?? "");
+  const [slug, setSlug] = useState(initialData?.slug ?? "");
+  const [colorId, setColorId] = useState(initialData?.color_id ?? "");
+  const [finishId, setFinishId] = useState(initialData?.finish_id ?? "");
+  const [brandId, setBrandId] = useState(initialData?.brand_id ?? "");
+  const [lugsPattern, setLugsPattern] = useState(initialData?.lugs_pattern ?? "");
+  const [construction, setConstruction] = useState(initialData?.construction ?? "");
+  const [profile, setProfile] = useState(initialData?.profile ?? "");
+  const [status, setStatus] = useState(initialData?.status ?? "draft");
+
+  const [buildTagIds, setBuildTagIds] = useState<string[]>(
+    initialData?.build_tags ?? []
+  );
+  const [styleTagIds, setStyleTagIds] = useState<string[]>(
+    initialData?.style_tags ?? []
+  );
+
+  const buildTags = tags.filter((t: Tag) => t.kind === "build");
+  const styleTags = tags.filter((t: Tag) => t.kind === "style");
+
+  // Generate slug from name if empty
+  if (!slug && name) {
+    const generated = name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "rim";
+    setSlug(generated);
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target as HTMLFormElement);
+    formData.append("name", name);
+    formData.append("asset_id", assetId);
+    formData.append("slug", slug);
+    formData.append("color_id", colorId);
+    formData.append("finish_id", finishId);
+    formData.append("brand_id", brandId);
+    formData.append("lugs_pattern", lugsPattern);
+    formData.append("construction", construction);
+    formData.append("profile", profile);
+    formData.append("build_tags", buildTagIds.join(","));
+    formData.append("style_tags", styleTagIds.join(","));
+    formData.append("status", status);
+
+    if (initialData?.id) {
+      formData.append("id", initialData.id);
+    }
+
+    (e.target as HTMLFormElement).requestSubmit();
+  };
+
+  const [generatedSlug, setGeneratedSlug] = useState("");
+  if (!slug && name && !generatedSlug) {
+    const generated = name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "rim";
+    setGeneratedSlug(generated);
+    setSlug(generated);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} action={action} method="POST">
+      <input type="hidden" name="action" value={action} />
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700">
+          Wheel Name *
+        </label>
+        <input
+          type="text"
+          name="name"
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          placeholder="e.g. BBS RS"
+        />
+        <p className="mt-1 text-xs text-gray-500">
+          Used to generate slug and display name.
+        </p>
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700">
+          Slug *
+        </label>
+        <input
+          type="text"
+          name="slug"
+          required
+          value={slug}
+          onChange={(e) => setSlug(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          placeholder="e.g. bbs-rs"
+        />
+        <p className="mt-1 text-xs text-gray-500">
+          URL-friendly identifier. Lowercase, hyphens only.
+        </p>
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700">
+          Roblox Asset ID *{" "}
+          <span className="font-normal text-gray-500">(digits only)</span>
+        </label>
+        <input
+          type="text"
+          name="asset_id"
+          required
+          value={assetId}
+          onChange={(e) => setAssetId(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          placeholder="e.g. 123456789"
+        />
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700">
+          Color
+        </label>
+        <select
+          name="color_id"
+          value={colorId}
+          onChange={(e) => setColorId(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+        >
+          <option value="">Unknown</option>
+          {colors.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700">
+          Surface Finish
+        </label>
+        <select
+          name="finish_id"
+          value={finishId}
+          onChange={(e) => setFinishId(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+        >
+          <option value="">Unknown</option>
+          {finishes.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700">
+          Brand
+        </label>
+        <select
+          name="brand_id"
+          value={brandId}
+          onChange={(e) => setBrandId(e.target.value)}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+        >
+          <option value="">Unknown</option>
+          {brands.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="mb-4 grid gap-4 md:grid-cols-3">
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Lugs Pattern
+          </label>
+          <select
+            name="lugs_pattern"
+            value={lugsPattern}
+            onChange={(e) => setLugsPattern(e.target.value)}
+            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          >
+            <option value="">Unknown</option>
+            {Object.entries(LUGS_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Rim Construction
+          </label>
+          <select
+            name="construction"
+            value={construction}
+            onChange={(e) => setConstruction(e.target.value)}
+            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          >
+            <option value="">Unknown</option>
+            {Object.entries(CONSTRUCTION_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Rim Profile
+          </label>
+          <select
+            name="profile"
+            value={profile}
+            onChange={(e) => setProfile(e.target.value)}
+            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          >
+            <option value="">Unknown</option>
+            {Object.entries(PROFILE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700">
+          Tags
+        </label>
+
+        <div className="mt-2 space-y-4">
+          <div>
+            <p className="text-xs font-medium text-gray-700">Build Tags</p>
+            <div className="mt-1 grid gap-2 sm:grid-cols-2">
+              {buildTags.map((tag) => (
+                <label
+                  key={tag.id}
+                  className="flex items-center space-x-2 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    name="build_tags"
+                    value={tag.id}
+                    checked={buildTagIds.includes(tag.id)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setBuildTagIds((prev) => [...prev, tag.id]);
+                      } else {
+                        setBuildTagIds((prev) =>
+                          prev.filter((id) => id !== tag.id)
+                        );
+                      }
+                    }}
+                  />
+                  <span>{tag.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs font-medium text-gray-700">Style Tags</p>
+            <div className="mt-1 grid gap-2 sm:grid-cols-2">
+              {styleTags.map((tag) => (
+                <label
+                  key={tag.id}
+                  className="flex items-center space-x-2 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    name="style_tags"
+                    value={tag.id}
+                    checked={styleTagIds.includes(tag.id)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setStyleTagIds((prev) => [...prev, tag.id]);
+                      } else {
+                        setStyleTagIds((prev) =>
+                          prev.filter((id) => id !== tag.id)
+                        );
+                      }
+                    }}
+                  />
+                  <span>{tag.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <label className="block text-sm font-medium text-gray-700">
+          Status *
+        </label>
+        <select
+          name="status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value as "draft" | "published")}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+        >
+          {Object.entries(STATUS_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        {status === "published" && !initialData?.image_key && (
+          <p className="mt-1 text-xs text-red-600">
+            [WARNING] Image required to publish. Please upload an image first.
+          </p>
+        )}
+        {status === "published" && initialData?.image_key && (
+          <p className="mt-1 text-xs text-green-600">
+            [OK] Image uploaded, ready to publish.
+          </p>
+        )}
+      </div>
+
+      <div className="flex justify-end gap-2">
+        <button
+          type="submit"
+          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        >
+          {initialData ? "Update Rim" : "Create Rim"}
+        </button>
+      </div>
+    </form>
+  );
+}
