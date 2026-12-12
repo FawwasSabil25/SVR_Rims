@@ -19,7 +19,6 @@ import { processRimImage } from "@/lib/images/process";
 import { validateImage } from "@/lib/images/validate";
 import { removeObjects, uploadObject } from "@/lib/storage";
 
-console.log("createRim called");
 
 type RimStatus = "draft" | "published";
 type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
