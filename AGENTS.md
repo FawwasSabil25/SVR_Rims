@@ -5,8 +5,8 @@ CDID Rim Showcase: public rim catalog + owner-only admin.
 Source of truth: docs/PRD.md (and docs/SRS.md once it exists).
 
 ## Stack
-Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres + Auth),
-Cloudflare R2 for images, deployed on Vercel.
+Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres + Auth + Storage),
+deployed on Vercel.
 
 ## Commands
 - npm run dev
@@ -17,7 +17,8 @@ Cloudflare R2 for images, deployed on Vercel.
 ## Rules
 - Work only on the current stage spec in docs/stages/. Do not implement features from other stages.
 - Ask before adding any new dependency.
-- Never expose SUPABASE_SECRET_KEY or R2 credentials to client code. Never put secrets in NEXT_PUBLIC_ variables. Never commit .env files.
+- All Supabase Storage access goes through `src/lib/storage/`.
+- Never expose SUPABASE_SECRET_KEY to client code. Never put secrets in NEXT_PUBLIC_ variables. Never commit .env files.
 - Every table needs RLS enabled. Public may read only Published rims; only the owner may write.
 - Schema changes go through migration files, never edited ad hoc.
 - Do not copy code, text, or assets from reference sites (see PRD section 6.4).

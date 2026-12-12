@@ -1,5 +1,3 @@
-"use server";
-
 // Generate slug from name: lowercase, strip diacritics, replace non-alphanumeric runs with `-`, trim hyphens.
 // Fall back to `rim` if empty.
 export function generateSlug(name: string, existingSlugs: string[] = []): string {

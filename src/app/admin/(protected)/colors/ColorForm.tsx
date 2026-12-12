@@ -34,7 +34,7 @@ export default async function ColorForm({ colors }: { colors: Color[] }) {
           </button>
           {firstColor && (
             <button
-              type="button"
+              type="submit"
               formAction={createColor}
               className="rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
             >

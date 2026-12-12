@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { getBrands, getColors, getFinishes, getTags } from "@/lib/rims/query";
+import { createRim } from "@/lib/rims/actions";
 import RimForm from "@/app/admin/(protected)/rims/RimForm";
 
 export default async function NewRimPage() {
@@ -27,7 +28,7 @@ export default async function NewRimPage() {
           colors={colors}
           finishes={finishes}
           tags={tags}
-          action="/admin/rims/create"
+          action={createRim}
         />
       </div>
     </div>

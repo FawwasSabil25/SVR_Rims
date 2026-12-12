@@ -1,3 +1,4 @@
+
 "use server";
 
 import { requireAdmin } from "@/lib/auth/requireAdmin";
@@ -5,28 +6,51 @@ import { revalidatePath } from "next/cache";
 
 const MAX_LENGTH = 60;
 
+type NameTable = "brands" | "colors" | "finishes" | "tags";
+
+type SupabaseClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
+
 function normalizeName(name: string) {
   return name.trim();
 }
 
-export async function createBrand(formData: FormData) {
-  const { supabase } = await requireAdmin();
-
-  const name = normalizeName(formData.get("name") as string);
-
-  if (!name || name.length === 0 || name.length > MAX_LENGTH) {
-    throw new Error("Name must be 1–60 characters.");
-  }
-
-  // Case-insensitive check before inserting
-  const { data: existing } = await supabase
-    .from("brands")
+async function ensureUniqueName(
+  supabase: SupabaseClient,
+  table: NameTable,
+  name: string,
+  excludeId?: string
+) {
+  let query = supabase
+    .from(table)
     .select("id", { count: "exact", head: true })
     .ilike("name", name);
 
-  if (existing && existing.length > 0) {
+  if (excludeId) {
+    query = query.neq("id", excludeId);
+  }
+
+  const { count, error } = await query;
+
+  if (error) {
+    throw new Error("Failed to check existing item.");
+  }
+
+  if ((count ?? 0) > 0) {
     throw new Error("An item with this name already exists.");
   }
+}
+
+// CREATE
+
+export async function createBrand(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const name = normalizeName(formData.get("name") as string);
+
+  if (!name || name.length > MAX_LENGTH) {
+    throw new Error("Name must be 1–60 characters.");
+  }
+
+  await ensureUniqueName(supabase, "brands", name);
 
   const { error } = await supabase.from("brands").insert({ name });
 
@@ -42,22 +66,13 @@ export async function createBrand(formData: FormData) {
 
 export async function createColor(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const name = normalizeName(formData.get("name") as string);
 
-  if (!name || name.length === 0 || name.length > MAX_LENGTH) {
+  if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
-  // Case-insensitive check before inserting
-  const { data: existing } = await supabase
-    .from("colors")
-    .select("id", { count: "exact", head: true })
-    .ilike("name", name);
-
-  if (existing && existing.length > 0) {
-    throw new Error("An item with this name already exists.");
-  }
+  await ensureUniqueName(supabase, "colors", name);
 
   const { error } = await supabase.from("colors").insert({ name });
 
@@ -73,22 +88,13 @@ export async function createColor(formData: FormData) {
 
 export async function createFinish(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const name = normalizeName(formData.get("name") as string);
 
-  if (!name || name.length === 0 || name.length > MAX_LENGTH) {
+  if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
-  // Case-insensitive check before inserting
-  const { data: existing } = await supabase
-    .from("finishes")
-    .select("id", { count: "exact", head: true })
-    .ilike("name", name);
-
-  if (existing && existing.length > 0) {
-    throw new Error("An item with this name already exists.");
-  }
+  await ensureUniqueName(supabase, "finishes", name);
 
   const { error } = await supabase.from("finishes").insert({ name });
 
@@ -104,22 +110,13 @@ export async function createFinish(formData: FormData) {
 
 export async function createTag(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const name = normalizeName(formData.get("name") as string);
 
-  if (!name || name.length === 0 || name.length > MAX_LENGTH) {
+  if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
-  // Case-insensitive check before inserting
-  const { data: existing } = await supabase
-    .from("tags")
-    .select("id", { count: "exact", head: true })
-    .ilike("name", name);
-
-  if (existing && existing.length > 0) {
-    throw new Error("An item with this name already exists.");
-  }
+  await ensureUniqueName(supabase, "tags", name);
 
   const { error } = await supabase.from("tags").insert({ name });
 
@@ -133,28 +130,23 @@ export async function createTag(formData: FormData) {
   revalidatePath("/admin/tags");
 }
 
+// UPDATE
+
 export async function updateBrand(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
   const name = normalizeName(formData.get("name") as string);
 
-  if (!name || name.length === 0 || name.length > MAX_LENGTH) {
+  if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
-  // Case-insensitive check excluding current item
-  const { data: existing } = await supabase
+  await ensureUniqueName(supabase, "brands", name, id);
+
+  const { error } = await supabase
     .from("brands")
-    .select("id", { count: "exact", head: true })
-    .ilike("name", name)
-    .neq("id", id);
-
-  if (existing && existing.length > 0) {
-    throw new Error("An item with this name already exists.");
-  }
-
-  const { error } = await supabase.from("brands").update({ name }).eq("id", id);
+    .update({ name })
+    .eq("id", id);
 
   if (error) {
     if (error.code === "23505") {
@@ -168,26 +160,19 @@ export async function updateBrand(formData: FormData) {
 
 export async function updateColor(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
   const name = normalizeName(formData.get("name") as string);
 
-  if (!name || name.length === 0 || name.length > MAX_LENGTH) {
+  if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
-  // Case-insensitive check excluding current item
-  const { data: existing } = await supabase
+  await ensureUniqueName(supabase, "colors", name, id);
+
+  const { error } = await supabase
     .from("colors")
-    .select("id", { count: "exact", head: true })
-    .ilike("name", name)
-    .neq("id", id);
-
-  if (existing && existing.length > 0) {
-    throw new Error("An item with this name already exists.");
-  }
-
-  const { error } = await supabase.from("colors").update({ name }).eq("id", id);
+    .update({ name })
+    .eq("id", id);
 
   if (error) {
     if (error.code === "23505") {
@@ -201,26 +186,19 @@ export async function updateColor(formData: FormData) {
 
 export async function updateFinish(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
   const name = normalizeName(formData.get("name") as string);
 
-  if (!name || name.length === 0 || name.length > MAX_LENGTH) {
+  if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
-  // Case-insensitive check excluding current item
-  const { data: existing } = await supabase
+  await ensureUniqueName(supabase, "finishes", name, id);
+
+  const { error } = await supabase
     .from("finishes")
-    .select("id", { count: "exact", head: true })
-    .ilike("name", name)
-    .neq("id", id);
-
-  if (existing && existing.length > 0) {
-    throw new Error("An item with this name already exists.");
-  }
-
-  const { error } = await supabase.from("finishes").update({ name }).eq("id", id);
+    .update({ name })
+    .eq("id", id);
 
   if (error) {
     if (error.code === "23505") {
@@ -234,26 +212,19 @@ export async function updateFinish(formData: FormData) {
 
 export async function updateTag(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
   const name = normalizeName(formData.get("name") as string);
 
-  if (!name || name.length === 0 || name.length > MAX_LENGTH) {
+  if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
-  // Case-insensitive check excluding current item
-  const { data: existing } = await supabase
+  await ensureUniqueName(supabase, "tags", name, id);
+
+  const { error } = await supabase
     .from("tags")
-    .select("id", { count: "exact", head: true })
-    .ilike("name", name)
-    .neq("id", id);
-
-  if (existing && existing.length > 0) {
-    throw new Error("An item with this name already exists.");
-  }
-
-  const { error } = await supabase.from("tags").update({ name }).eq("id", id);
+    .update({ name })
+    .eq("id", id);
 
   if (error) {
     if (error.code === "23505") {
@@ -265,9 +236,10 @@ export async function updateTag(formData: FormData) {
   revalidatePath("/admin/tags");
 }
 
+// DELETE
+
 export async function deleteBrand(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
 
   const { count, error: cntErr } = await supabase
@@ -297,7 +269,6 @@ export async function deleteBrand(formData: FormData) {
 
 export async function deleteColor(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
 
   const { count, error: cntErr } = await supabase
@@ -327,7 +298,6 @@ export async function deleteColor(formData: FormData) {
 
 export async function deleteFinish(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
 
   const { count, error: cntErr } = await supabase
@@ -357,7 +327,6 @@ export async function deleteFinish(formData: FormData) {
 
 export async function deleteTag(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
 
   const { count, error: cntErr } = await supabase
@@ -385,9 +354,10 @@ export async function deleteTag(formData: FormData) {
   revalidatePath("/admin/tags");
 }
 
+// REORDER
+
 export async function reorderColor(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
   const sortOrder = parseInt(formData.get("sort_order") as string, 10);
 
@@ -395,7 +365,10 @@ export async function reorderColor(formData: FormData) {
     throw new Error("Invalid sort order.");
   }
 
-  const { error } = await supabase.from("colors").update({ sort_order: sortOrder }).eq("id", id);
+  const { error } = await supabase
+    .from("colors")
+    .update({ sort_order: sortOrder })
+    .eq("id", id);
 
   if (error) {
     throw new Error("Failed to update sort order.");
@@ -406,7 +379,6 @@ export async function reorderColor(formData: FormData) {
 
 export async function reorderFinish(formData: FormData) {
   const { supabase } = await requireAdmin();
-
   const id = formData.get("id") as string;
   const sortOrder = parseInt(formData.get("sort_order") as string, 10);
 
@@ -414,7 +386,10 @@ export async function reorderFinish(formData: FormData) {
     throw new Error("Invalid sort order.");
   }
 
-  const { error } = await supabase.from("finishes").update({ sort_order: sortOrder }).eq("id", id);
+  const { error } = await supabase
+    .from("finishes")
+    .update({ sort_order: sortOrder })
+    .eq("id", id);
 
   if (error) {
     throw new Error("Failed to update sort order.");

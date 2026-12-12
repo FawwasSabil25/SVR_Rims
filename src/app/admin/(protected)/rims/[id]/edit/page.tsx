@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { getRimById, getRimTags, getBrands, getColors, getFinishes, getTags } from "@/lib/rims/query";
+import { updateRim } from "@/lib/rims/actions";
 import RimForm from "@/app/admin/(protected)/rims/RimForm";
 
 interface RimData {
@@ -15,6 +16,7 @@ interface RimData {
   construction: string | null;
   profile: string | null;
   image_key: string | null;
+  thumb_key: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -65,12 +67,13 @@ export default async function EditRimPage({ params }: { params: Promise<{ id: st
             build_tags: buildTags,
             style_tags: styleTags,
             image_key: rim.image_key,
+            thumb_key: rim.thumb_key,
           }}
           brands={brands}
           colors={colors}
           finishes={finishes}
           tags={tags}
-          action="/admin/rims/update"
+          action={updateRim}
         />
       </div>
     </div>

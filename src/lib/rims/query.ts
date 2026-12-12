@@ -9,7 +9,7 @@ export async function getRims(
   let query = supabase
     .from("rims")
     .select(
-      "id, name, slug, asset_id, status, image_key, created_at, " +
+      "id, name, slug, asset_id, status, image_key, thumb_key, created_at, " +
         "color:colors (id, name), " +
         "finish:finishes (id, name), " +
         "brand:brands (id, name)"
@@ -33,6 +33,7 @@ export async function getRims(
     asset_id: item.asset_id,
     status: item.status,
     image_key: item.image_key,
+    thumb_key: item.thumb_key,
     created_at: item.created_at,
     color_id: item.color?.id ?? null,
     color_name: item.color?.name ?? null,
@@ -55,7 +56,7 @@ export async function getRimById(
       "id, slug, name, asset_id, status, " +
         "color_id, finish_id, brand_id, " +
         "lugs_pattern, construction, profile, " +
-        "image_key, " +
+        "image_key, thumb_key, " +
         "created_at, updated_at"
     )
     .eq("id", id)

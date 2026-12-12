@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LUGS_LABELS, CONSTRUCTION_LABELS, PROFILE_LABELS, STATUS_LABELS } from "@/lib/rims/labels";
+import { getPublicUrl } from "@/lib/storage";
 
 interface Tag {
   id: string;
@@ -25,12 +26,13 @@ interface RimFormProps {
     build_tags: string[];
     style_tags: string[];
     image_key: string | null;
+    thumb_key: string | null;
   };
   brands: Array<{ id: string; name: string }>;
   colors: Array<{ id: string; name: string }>;
   finishes: Array<{ id: string; name: string }>;
   tags: Tag[];
-  action: string;
+  action: (formData: FormData) => Promise<void>;
 }
 
 export default function RimForm({
@@ -59,43 +61,14 @@ export default function RimForm({
     initialData?.style_tags ?? []
   );
 
+  // Image preview for existing images
+  const [previewImage, setPreviewImage] = useState<string | null>(
+    initialData?.image_key ? getPublicUrl(initialData.image_key) : null
+  );
+  const [fileError, setFileError] = useState<string | null>(null);
+
   const buildTags = tags.filter((t: Tag) => t.kind === "build");
   const styleTags = tags.filter((t: Tag) => t.kind === "style");
-
-  // Generate slug from name if empty
-  if (!slug && name) {
-    const generated = name
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "rim";
-    setSlug(generated);
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const formData = new FormData(e.target as HTMLFormElement);
-    formData.append("name", name);
-    formData.append("asset_id", assetId);
-    formData.append("slug", slug);
-    formData.append("color_id", colorId);
-    formData.append("finish_id", finishId);
-    formData.append("brand_id", brandId);
-    formData.append("lugs_pattern", lugsPattern);
-    formData.append("construction", construction);
-    formData.append("profile", profile);
-    formData.append("build_tags", buildTagIds.join(","));
-    formData.append("style_tags", styleTagIds.join(","));
-    formData.append("status", status);
-
-    if (initialData?.id) {
-      formData.append("id", initialData.id);
-    }
-
-    (e.target as HTMLFormElement).requestSubmit();
-  };
 
   const [generatedSlug, setGeneratedSlug] = useState("");
   if (!slug && name && !generatedSlug) {
@@ -110,8 +83,8 @@ export default function RimForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} action={action} method="POST">
-      <input type="hidden" name="action" value={action} />
+    <form action={action}>
+      {initialData?.id && <input type="hidden" name="id" value={initialData.id} />}
 
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700">
@@ -151,8 +124,8 @@ export default function RimForm({
 
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700">
-          Roblox Asset ID *{" "}
-          <span className="font-normal text-gray-500">(digits only)</span>
+          Roblox Asset ID *
+          <span className="font-normal text-gray-500"> (digits only)</span>
         </label>
         <input
           type="text"
@@ -349,6 +322,63 @@ export default function RimForm({
 
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700">
+          Image
+        </label>
+        <input
+          type="file"
+          name="image"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+              const maxSize = 2 * 1024 * 1024; // 2 MB
+              if (file.size > maxSize) {
+                setFileError("Image size exceeds 2 MB. Please choose a smaller file.");
+              } else {
+                setFileError(null);
+                const url = URL.createObjectURL(file);
+                setPreviewImage(url);
+              }
+            }
+          }}
+          className="mt-1 block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+        />
+        {fileError && (
+          <p className="mt-1 text-xs text-red-600">{fileError}</p>
+        )}
+        {previewImage && (
+          <div className="mt-2">
+            <p className="text-xs text-gray-700">Preview:</p>
+            <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-gray-200">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewImage}
+                alt="Preview"
+                className="h-full w-auto object-cover"
+              />
+            </div>
+          </div>
+        )}
+        <p className="mt-1 text-xs text-gray-500">
+          JPEG, PNG, or WebP. Max 2 MB. Original will not be stored.
+        </p>
+        {initialData?.image_key && !previewImage && (
+          <div className="mt-2">
+            <p className="text-xs text-gray-700">Current image:</p>
+            <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-gray-200">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={getPublicUrl(initialData.image_key)}
+                alt="Current preview"
+                className="h-full w-auto object-cover"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="mb-6">
+        <label className="block text-sm font-medium text-gray-700">
           Status *
         </label>
         <select
@@ -363,12 +393,12 @@ export default function RimForm({
             </option>
           ))}
         </select>
-        {status === "published" && !initialData?.image_key && (
+        {status === "published" && !initialData?.image_key && !previewImage && (
           <p className="mt-1 text-xs text-red-600">
             [WARNING] Image required to publish. Please upload an image first.
           </p>
         )}
-        {status === "published" && initialData?.image_key && (
+        {status === "published" && (initialData?.image_key || previewImage) && (
           <p className="mt-1 text-xs text-green-600">
             [OK] Image uploaded, ready to publish.
           </p>
