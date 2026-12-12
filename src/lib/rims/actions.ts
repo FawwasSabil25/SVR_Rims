@@ -8,6 +8,7 @@ import { generateSlug } from "@/lib/rims/slug";
 import { canPublish, validateName, validateAssetId, validateSlug, isUuid } from "@/lib/rims/validate";
 import { getExistingSlugs } from "@/lib/rims/query";
 import { SupabaseClient } from "@supabase/supabase-js";
+import { removeObjects } from "../storage";
 
 type Supabase = SupabaseClient<any, "public", "public", any, any>;
 
@@ -331,16 +332,28 @@ export async function deleteRim(formData: FormData) {
   const { supabase } = await requireAdmin();
 
   const id = formData.get("id") as string;
-
-  // Validate UUID
   if (!isUuid(id)) {
     throw new Error("Invalid rim ID.");
   }
 
-  const { error } = await supabase.from("rims").delete().eq("id", id);
+  const { data: rim, error: loadError } = await supabase
+    .from("rims")
+    .select("image_key, thumb_key")
+    .eq("id", id)
+    .single();
+  if (loadError) {
+    throw new Error("Failed to load rim.");
+  }
 
+  const { error } = await supabase.from("rims").delete().eq("id", id);
   if (error) {
     throw new Error("Failed to delete rim.");
+  }
+
+  // Best-effort cleanup of the stored files
+  const keys = [rim?.image_key, rim?.thumb_key].filter((k): k is string => !!k);
+  if (keys.length > 0) {
+    await removeObjects(supabase, keys);
   }
 
   revalidatePath("/admin/rims");

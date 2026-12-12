@@ -33,10 +33,16 @@ export async function removeObjects(
   supabase: SupabaseClient<any, any, any, any, any>,
   keys: string[]
 ): Promise<void> {
-  // Best-effort delete: failures are logged but don't throw
+  if (keys.length === 0) return;
+  // Best-effort: never throw, but make failures visible in the server log
   try {
-    await supabase.storage.from("rim-images").remove(keys);
+    const { data, error } = await supabase.storage.from("rim-images").remove(keys);
+    if (error) {
+      console.error("Storage remove failed:", error.message);
+    } else if ((data?.length ?? 0) < keys.length) {
+      console.error(`Storage remove: removed ${data?.length ?? 0} of ${keys.length} files`);
+    }
   } catch (error) {
-    console.error("Failed to delete storage objects:", keys, error);
+    console.error("Storage remove threw:", error);
   }
 }
