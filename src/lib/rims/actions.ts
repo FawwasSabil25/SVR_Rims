@@ -19,7 +19,6 @@ import { processRimImage } from "@/lib/images/process";
 import { validateImage } from "@/lib/images/validate";
 import { removeObjects, uploadObject } from "@/lib/storage";
 
-
 type RimStatus = "draft" | "published";
 type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
 type ProcessedImage = Awaited<ReturnType<typeof processRimImage>>;
@@ -180,6 +179,8 @@ export async function createRim(formData: FormData) {
   }
 
   revalidatePath("/admin/rims");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
   redirect("/admin/rims");
 }
 
@@ -319,6 +320,8 @@ export async function updateRim(formData: FormData) {
   }
 
   revalidatePath("/admin/rims");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
   redirect("/admin/rims");
 }
 
@@ -351,6 +354,8 @@ export async function deleteRim(formData: FormData) {
   }
 
   revalidatePath("/admin/rims");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function setRimStatus(formData: FormData) {
@@ -388,4 +393,6 @@ export async function setRimStatus(formData: FormData) {
   }
 
   revalidatePath("/admin/rims");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }

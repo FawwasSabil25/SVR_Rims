@@ -62,6 +62,8 @@ export async function createBrand(formData: FormData) {
   }
 
   revalidatePath("/admin/brands");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function createColor(formData: FormData) {
@@ -84,6 +86,8 @@ export async function createColor(formData: FormData) {
   }
 
   revalidatePath("/admin/colors");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function createFinish(formData: FormData) {
@@ -106,6 +110,8 @@ export async function createFinish(formData: FormData) {
   }
 
   revalidatePath("/admin/finishes");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function createTag(formData: FormData) {
@@ -128,6 +134,8 @@ export async function createTag(formData: FormData) {
   }
 
   revalidatePath("/admin/tags");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 // UPDATE
@@ -156,6 +164,8 @@ export async function updateBrand(formData: FormData) {
   }
 
   revalidatePath("/admin/brands");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function updateColor(formData: FormData) {
@@ -182,6 +192,8 @@ export async function updateColor(formData: FormData) {
   }
 
   revalidatePath("/admin/colors");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function updateFinish(formData: FormData) {
@@ -208,6 +220,8 @@ export async function updateFinish(formData: FormData) {
   }
 
   revalidatePath("/admin/finishes");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function updateTag(formData: FormData) {
@@ -234,6 +248,8 @@ export async function updateTag(formData: FormData) {
   }
 
   revalidatePath("/admin/tags");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 // DELETE
@@ -265,6 +281,8 @@ export async function deleteBrand(formData: FormData) {
   }
 
   revalidatePath("/admin/brands");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function deleteColor(formData: FormData) {
@@ -294,6 +312,8 @@ export async function deleteColor(formData: FormData) {
   }
 
   revalidatePath("/admin/colors");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function deleteFinish(formData: FormData) {
@@ -323,6 +343,8 @@ export async function deleteFinish(formData: FormData) {
   }
 
   revalidatePath("/admin/finishes");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function deleteTag(formData: FormData) {
@@ -352,6 +374,8 @@ export async function deleteTag(formData: FormData) {
   }
 
   revalidatePath("/admin/tags");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 // REORDER
@@ -375,6 +399,8 @@ export async function reorderColor(formData: FormData) {
   }
 
   revalidatePath("/admin/colors");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
 
 export async function reorderFinish(formData: FormData) {
@@ -396,4 +422,6 @@ export async function reorderFinish(formData: FormData) {
   }
 
   revalidatePath("/admin/finishes");
+  revalidatePath("/");
+  revalidatePath("/rims", "layout");
 }
