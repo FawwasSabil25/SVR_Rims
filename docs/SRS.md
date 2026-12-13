@@ -489,3 +489,31 @@ New random id per upload (cache-busting).
 
 - Public: `SELECT` on `storage.objects` for `rim-images` bucket only
 - Admin: `INSERT`, `DELETE` only via `public.is_admin()` check
+
+## Public catalog (Stage 6)
+
+### Routes
+- `/` renders the public catalog. `/rims/[slug]` renders the same catalog with that rim highlighted and scrolled into view. There is no separate detail page. An unknown or draft slug calls `notFound()` (S7).
+- Both routes render `CatalogPage` (server component) and use `export const revalidate = 60`. `/` also exports `metadata` (title, description). Full SEO is Stage 8.
+
+### Data
+- `src/lib/supabase/public.ts`: `createPublicClient()` uses `createClient` from `@supabase/supabase-js` with the publishable key only, no cookies, no session persistence. It is used on the server. The secret key is never used.
+- `src/lib/catalog/query.ts`: `getPublishedRims()` selects explicit columns (id, slug, name, asset_id, thumb_key, lugs_pattern, construction, profile, created_at) with brand, color, finish, and tags (via `rim_tags`) joined. It filters `status = 'published'`, excludes rims without `thumb_key`, and orders by `created_at` descending (S4). It returns a flat `PublishedRim` shape with `buildTags` and `styleTags`. The thumbnail URL is built on the server with `getPublicUrl(thumb_key)` from `src/lib/storage`. RLS is the real guard for published-only access.
+- Admin writes call `revalidatePath("/")` and `revalidatePath("/rims", "layout")` after success, in `src/lib/rims/actions.ts` and `src/lib/admin/actions.ts`.
+
+### Search and filters (client side, S3)
+- `src/lib/catalog/filter.ts` holds pure functions: `matchesSearch`, `matchesFilters`, `buildFilterOptions`.
+- Search is case-insensitive and partial over name and brand. Every word must match, each in the name or the brand (S2).
+- Filters: several values inside one group are OR, different groups are AND (S1). Options come only from published rims, and unknown values are never offered (S5). Groups: Brand, Color, Surface Finish, Lugs Pattern, Rim Construction, Rim Profile, Build tags, Style tags.
+- State lives in React only, not in the URL (S8, out of scope). "Clear all" resets search and filters.
+
+### UI
+- `Catalog.tsx` (client): search, filter chips (`aria-pressed`), result count, Clear all, card grid, two empty states (no rims published; no match, with Clear all). On screens under 768 px the filters collapse into a toggle panel.
+- `RimCard.tsx` (client): square thumbnail (first four cards eager, the rest lazy, `alt` is the rim name), name, brand, spec line, tag chips, Copy Asset ID button. The Asset ID is never printed as card text (S6).
+- Copy: `navigator.clipboard.writeText`. Success shows "Copied" for about 2 seconds, announced through an `aria-live="polite"` region. On failure a short message and a read-only, preselected input holding the ID appear.
+- Enum values are shown through `RIM_SPEC_LABELS` in `RimCard.tsx`. Duplicates `src/lib/rims/labels.ts`; to be unified later.
+- `Footer.tsx`: "Unofficial fan site. Not affiliated with Roblox or Car Driving Indonesia." on every public page.
+- Visual direction: `docs/design-direction.md`. UI patterns: `docs/design-references.md`.
+
+### Out of scope (Stage 6)
+Pagination, sorting, URL-synced filters, a separate detail page, per-rim metadata, sitemap, robots, structured data, analytics.
