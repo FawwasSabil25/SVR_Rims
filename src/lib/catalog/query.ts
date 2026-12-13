@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { SupabaseClient } from "@supabase/supabase-js";
-import { getPublicUrl } from "../storage";
+import { createPublicClient } from "@/lib/supabase/public";
+import { getPublicUrl } from "@/lib/storage";
 
 export type PublishedRim = {
   id: string;
@@ -20,9 +20,8 @@ export type PublishedRim = {
   createdAt: string;
 };
 
-export async function getPublishedRims(
-  supabase: SupabaseClient<any, "public", "public", any, any>
-): Promise<PublishedRim[]> {
+export async function getPublishedRims(): Promise<PublishedRim[]> {
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("rims")
     .select(
@@ -32,7 +31,7 @@ export async function getPublishedRims(
         "brand:brands (name), " +
         "color:colors (name), " +
         "finish:finishes (name), " +
-        "rim_tags (tag_id:tags (name, kind))"
+        "rim_tags (tag:tags (name, kind))"
     )
     .eq("status", "published")
     .not("thumb_key", "is", null)
@@ -47,10 +46,10 @@ export async function getPublishedRims(
     const styleTags: string[] = [];
 
     (item.rim_tags || []).forEach((rt: any) => {
-      if (rt.tag_id?.kind === "build") {
-        buildTags.push(rt.tag_id.name);
-      } else if (rt.tag_id?.kind === "style") {
-        styleTags.push(rt.tag_id.name);
+      if (rt.tag?.kind === "build") {
+        buildTags.push(rt.tag.name);
+      } else if (rt.tag?.kind === "style") {
+        styleTags.push(rt.tag.name);
       }
     });
 

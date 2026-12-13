@@ -1,8 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { PublishedRim } from "./query";
 
-type FilterState = {
+export type FilterState = {
   brand?: string[];
   color?: string[];
   finish?: string[];
@@ -13,7 +11,7 @@ type FilterState = {
   styleTags?: string[];
 };
 
-type FilterOptions = {
+export type FilterOptions = {
   brands: string[];
   colors: string[];
   finishes: string[];
@@ -106,8 +104,4 @@ export function buildFilterOptions(rims: PublishedRim[]): FilterOptions {
     buildTags: Array.from(buildTags).sort(),
     styleTags: Array.from(styleTags).sort(),
   };
-}
-
-export function resetFilters(): FilterState {
-  return {};
 }
