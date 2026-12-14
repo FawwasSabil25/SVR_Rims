@@ -18,8 +18,9 @@ import { getExistingSlugs } from "@/lib/rims/query";
 import { processRimImage } from "@/lib/images/process";
 import { validateImage } from "@/lib/images/validate";
 import { removeObjects, uploadObject } from "@/lib/storage";
-import { ASSET_ID_PATTERN, isAllowedImageHost } from "@/lib/roblox/guards";
+import { ASSET_ID_PATTERN, isAllowedImageHost, type SniffedImageType } from "@/lib/roblox/guards";
 import { describeThumbnailState, fetchThumbnailInfo } from "@/lib/roblox/thumbnails";
+import { downloadThumbnail } from "@/lib/roblox/download";
 
 type RimStatus = "draft" | "published";
 type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
@@ -29,6 +30,12 @@ export type PreviewResult = {
   state: string | null;
   previewUrl: string | null;
   error: string | null;
+};
+
+const SNIFFED_MIME: Record<SniffedImageType, string> = {
+  png: "image/png",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
 };
 
 function errorMessage(e: unknown): string {
@@ -68,6 +75,37 @@ async function storeImage(supabase: AdminClient, rimId: string, image: Processed
   }
 
   return { fullKey, thumbKey };
+}
+
+// Roblox import: fetch info, check state and host, download, then run the existing image
+// pipeline. Throws on any failure so the caller writes nothing.
+async function importRobloxImage(assetId: string): Promise<ProcessedImage> {
+  if (!ASSET_ID_PATTERN.test(assetId)) {
+    throw new Error("Asset ID must be digits only, 1 to 20 characters.");
+  }
+
+  const info = await fetchThumbnailInfo(assetId);
+  if (!info.ok) throw new Error(info.error);
+
+  const stateCheck = describeThumbnailState(info.info.state);
+  if (!stateCheck.ok) throw new Error(stateCheck.error);
+
+  const { imageUrl } = info.info;
+  if (!imageUrl || !isAllowedImageHost(imageUrl)) {
+    throw new Error("The thumbnail is not on an allowed host.");
+  }
+
+  const download = await downloadThumbnail(imageUrl);
+  if (!download.ok) throw new Error(download.error);
+
+  const check = validateImage(SNIFFED_MIME[download.image.type], download.image.bytes.length);
+  if (!check.ok) throw new Error(check.error);
+
+  try {
+    return await processRimImage(Buffer.from(download.image.bytes));
+  } catch {
+    throw new Error("Could not read this image. Try a different Asset ID.");
+  }
 }
 
 // Preview only: returns the thumbnail URL for the admin form. Downloads nothing.
@@ -151,12 +189,18 @@ export async function createRim(formData: FormData) {
     if (!isUuid(tagId)) throw new Error("Invalid tag.");
   }
 
-  // Image: validate and convert BEFORE inserting, so a bad file creates no rim
+  // Image: the manual file wins; otherwise an explicit Roblox flag imports by Asset ID.
+  // All fetching and processing happens BEFORE inserting, so a failure creates no rim.
   const file = getImageFile(formData);
-  if (status === "published" && !file) {
+  const useRobloxImage = !file && formData.get("use_roblox_image") === "1";
+  if (status === "published" && !file && !useRobloxImage) {
     throw new Error("Cannot publish rim without an image. Please choose an image.");
   }
-  const image = file ? await prepareImage(file) : null;
+  const image = file
+    ? await prepareImage(file)
+    : useRobloxImage
+      ? await importRobloxImage(assetId.trim())
+      : null;
 
   // The rim is always inserted as a draft; publishing happens after the image is attached
   const insertData: Record<string, unknown> = {
@@ -283,9 +327,15 @@ export async function updateRim(formData: FormData) {
     .single();
   if (rimError) throw new Error("Failed to load rim.");
 
-  // New image (optional): validate and convert before touching anything
+  // New image (optional): the manual file wins; otherwise an explicit Roblox flag imports
+  // by Asset ID. All fetching and processing happens before touching anything.
   const file = getImageFile(formData);
-  const image = file ? await prepareImage(file) : null;
+  const useRobloxImage = !file && formData.get("use_roblox_image") === "1";
+  const image = file
+    ? await prepareImage(file)
+    : useRobloxImage
+      ? await importRobloxImage(assetId.trim())
+      : null;
 
   if (status === "published" && !image && !canPublish(existingRim?.image_key ?? null)) {
     throw new Error("Cannot publish rim without an image. Please choose an image.");
