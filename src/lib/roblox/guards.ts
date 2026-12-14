@@ -13,7 +13,7 @@ const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
 const RIFF_SIGNATURE = [0x52, 0x49, 0x46, 0x46]; // "RIFF"
 const WEBP_SIGNATURE = [0x57, 0x45, 0x42, 0x50]; // "WEBP"
 
-// https only, and the hostname must match the allowlist exactly
+// https only, no credentials, no explicit port, and the hostname must match the allowlist exactly
 export function isAllowedImageHost(url: string): boolean {
   let parsed: URL;
   try {
@@ -22,6 +22,8 @@ export function isAllowedImageHost(url: string): boolean {
     return false;
   }
   if (parsed.protocol !== "https:") return false;
+  if (parsed.username !== "" || parsed.password !== "") return false;
+  if (parsed.port !== "") return false;
   return ALLOWED_IMAGE_HOSTS.has(parsed.hostname);
 }
 
