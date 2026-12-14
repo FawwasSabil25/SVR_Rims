@@ -28,11 +28,10 @@ export function specLabel(value: string | null): string {
 
 type RimCardProps = {
   rim: PublishedRim;
-  priority?: boolean;
   highlighted?: boolean;
 };
 
-export default function RimCard({ rim, priority = false, highlighted = false }: RimCardProps) {
+export default function RimCard({ rim, highlighted = false }: RimCardProps) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -82,37 +81,53 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
   return (
     <div
       id={`rim-${rim.slug}`}
-      className={`relative overflow-hidden rounded-xl border bg-surface transition-colors duration-150 ${
+      className={`group relative flex flex-col border-t border-l border-border transition-colors duration-150 ${
         highlighted
-          ? "border-accent bg-[color-mix(in_srgb,var(--surface),var(--text)_5%)] ring-2 ring-accent"
-          : "border-border hover:border-muted/40"
+          ? "bg-[color-mix(in_srgb,var(--surface),var(--text)_5%)]"
+          : "bg-surface"
       }`}
     >
-      {/* Thumbnail - square aspect ratio */}
-      <div className="relative aspect-square w-full overflow-hidden bg-bg">
+      {/* Cell edge overlay. Decoration only: it never catches the pointer, and it carries a
+          z-index so it paints above the thumbnail and the neighbouring borders.
+          Hover: it sits 1px outside the cell, exactly on the four shared hairlines, so the
+          cell's edge simply lightens and no second line appears.
+          Highlight: a 2px ring inside the cell, so the grid frame's overflow-hidden and
+          rounded corners can never cut it. No pulse, no flash. */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute z-10 transition-colors duration-150 ${
+          highlighted
+            ? "inset-0 border-2 border-accent"
+            : "-inset-px border border-transparent group-hover:border-muted/40"
+        }`}
+      />
+      {/* Thumbnail: the square box keeps the cell's footprint, and the photo is inset by a
+          12px gutter so the wheel reads smaller. The box is a fixed 1:1 aspect ratio, so
+          nothing shifts while the image loads. */}
+      <div className="aspect-square w-full bg-surface p-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={rim.thumbUrl}
           alt={rim.name}
-          loading={priority ? "eager" : "lazy"}
+          loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="h-full w-full object-cover"
         />
       </div>
 
-      {/* Card content */}
-      <div className="flex flex-col gap-3 p-4">
+      {/* Cell content: the copy button is pushed to the bottom so a row's buttons line up */}
+      <div className="flex flex-1 flex-col gap-2 p-3">
         {/* Wheel Name */}
-        <h3 className="text-lg font-semibold text-text">{rim.name}</h3>
+        <h3 className="line-clamp-2 break-words text-base font-semibold text-text">{rim.name}</h3>
 
         {/* Brand */}
         {rim.brand && (
-          <p className="text-sm text-muted">{rim.brand}</p>
+          <p className="text-[13px] text-muted">{rim.brand}</p>
         )}
 
         {/* Spec line - only show known values */}
         {rim.color || rim.finish || rim.lugs || rim.construction || rim.profile ? (
-          <p className="text-sm text-muted">
+          <p className="text-[13px] text-muted">
             {[
               rim.color && `Color: ${rim.color}`,
               rim.finish && `Finish: ${rim.finish}`,
@@ -127,11 +142,11 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
 
         {/* Tag chips - only show if any exist */}
         {(rim.buildTags.length > 0 || rim.styleTags.length > 0) && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {rim.buildTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted"
+                className="inline-flex items-center rounded-full border border-border bg-surface px-2 py-0.5 text-xs text-muted"
               >
                 {tag}
               </span>
@@ -139,7 +154,7 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
             {rim.styleTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted"
+                className="inline-flex items-center rounded-full border border-border bg-surface px-2 py-0.5 text-xs text-muted"
               >
                 {tag}
               </span>
@@ -148,14 +163,14 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
         )}
 
         {/* Copy Asset ID button - always visible in same place */}
-        <div className="mt-1">
+        <div className="mt-auto pt-1">
           <button
             type="button"
             onClick={handleCopy}
-            className={`flex min-h-[44px] w-full items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold transition-colors duration-150 ${
+            className={`flex min-h-[44px] w-full items-center justify-center rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors duration-150 ${
               copied
-                ? "border border-accent bg-surface text-accent"
-                : "bg-accent text-accent-text hover:bg-accent/90"
+                ? "border-accent bg-surface text-accent"
+                : "border-transparent bg-accent text-accent-text hover:bg-accent/90"
             }`}
           >
             {copied ? "Copied" : "Copy Asset ID"}

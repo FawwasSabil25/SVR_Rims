@@ -143,7 +143,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
   };
 
   return (
-    <div className="w-full px-4 pt-24 pb-12 md:px-6">
+    <div className="w-full px-6 pt-24 pb-12 md:px-10">
       {/* Skip link */}
       <a
         href="#results"
@@ -191,21 +191,21 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         </div>
       </header>
 
-      {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). Its width matches the content gutters (16px, 24px) so the two line up edge to edge. */}
+      {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). Its width matches the content gutters (24px, 40px) so the two line up edge to edge. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-32px)] items-center justify-between rounded-full border border-border bg-surface/80 px-2 backdrop-blur-md md:w-[calc(100%-48px)]"
+        className="fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-48px)] items-center justify-between rounded-full border border-border bg-surface/80 px-2 py-1 backdrop-blur-md md:w-[calc(100%-80px)]"
       >
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center rounded-full px-3 text-base font-bold text-text transition-colors duration-150 hover:bg-bg"
+          className="inline-flex min-h-[44px] items-center rounded-full px-4 text-lg font-bold text-text transition-colors duration-150 hover:bg-bg"
         >
           SVR RIMS
         </Link>
         <Link
           href="/catalog"
           aria-current="page"
-          className="inline-flex min-h-[44px] items-center rounded-full px-3 text-sm text-text transition-colors duration-150 hover:bg-bg"
+          className="inline-flex min-h-[44px] items-center rounded-full px-4 text-base text-text transition-colors duration-150 hover:bg-bg"
         >
           Catalog
         </Link>
@@ -406,17 +406,21 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
           </div>
         )}
 
-        {/* Results grid */}
+        {/* Results grid. Cells share 1px hairlines: each cell draws its own top and left
+            border, and the grid is pulled 1px up and left so its outermost lines land exactly
+            on the frame's own border instead of beside it. With no gaps and no filler cells,
+            the empty slots of an incomplete last row stay plain. */}
         {filteredRims.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-            {filteredRims.map((rim, index) => (
-              <RimCard
-                key={rim.id}
-                rim={rim}
-                priority={index < 4}
-                highlighted={rim.slug === highlightSlug}
-              />
-            ))}
+          <div className="overflow-clip rounded-xl border border-border [overflow-clip-margin:1px]">
+            <div className="-ml-px -mt-px grid grid-cols-2 min-[768px]:grid-cols-3 min-[1100px]:grid-cols-4 min-[1400px]:grid-cols-6">
+              {filteredRims.map((rim) => (
+                <RimCard
+                  key={rim.id}
+                  rim={rim}
+                  highlighted={rim.slug === highlightSlug}
+                />
+              ))}
+            </div>
           </div>
         )}
       </section>
