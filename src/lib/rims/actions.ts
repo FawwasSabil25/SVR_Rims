@@ -18,10 +18,18 @@ import { getExistingSlugs } from "@/lib/rims/query";
 import { processRimImage } from "@/lib/images/process";
 import { validateImage } from "@/lib/images/validate";
 import { removeObjects, uploadObject } from "@/lib/storage";
+import { ASSET_ID_PATTERN, isAllowedImageHost } from "@/lib/roblox/guards";
+import { describeThumbnailState, fetchThumbnailInfo } from "@/lib/roblox/thumbnails";
 
 type RimStatus = "draft" | "published";
 type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
 type ProcessedImage = Awaited<ReturnType<typeof processRimImage>>;
+
+export type PreviewResult = {
+  state: string | null;
+  previewUrl: string | null;
+  error: string | null;
+};
 
 function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : "Unknown error.";
@@ -60,6 +68,34 @@ async function storeImage(supabase: AdminClient, rimId: string, image: Processed
   }
 
   return { fullKey, thumbKey };
+}
+
+// Preview only: returns the thumbnail URL for the admin form. Downloads nothing.
+export async function previewRobloxThumbnail(assetId: string): Promise<PreviewResult> {
+  await requireAdmin();
+
+  const trimmed = (assetId ?? "").trim();
+  if (!ASSET_ID_PATTERN.test(trimmed)) {
+    return { state: null, previewUrl: null, error: "Asset ID must be digits only, 1 to 20 characters." };
+  }
+
+  const result = await fetchThumbnailInfo(trimmed);
+  if (!result.ok) {
+    return { state: null, previewUrl: null, error: result.error };
+  }
+
+  const { state, imageUrl } = result.info;
+  const stateCheck = describeThumbnailState(state);
+  if (!stateCheck.ok) {
+    return { state, previewUrl: null, error: stateCheck.error };
+  }
+
+  // Completed is not enough on its own: the URL must also be on the allowed host
+  if (!imageUrl || !isAllowedImageHost(imageUrl)) {
+    return { state, previewUrl: null, error: "The thumbnail is not on an allowed host." };
+  }
+
+  return { state, previewUrl: imageUrl, error: null };
 }
 
 export async function createRim(formData: FormData) {

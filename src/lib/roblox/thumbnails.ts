@@ -11,6 +11,20 @@ export type ThumbnailInfoResult =
   | { ok: true; info: ThumbnailInfo }
   | { ok: false; error: string };
 
+export type ThumbnailStateCheck = { ok: true } | { ok: false; error: string };
+
+// Only Completed may continue; every other value, including unknown ones, stops the import
+export function describeThumbnailState(state: string | null): ThumbnailStateCheck {
+  if (state === "Completed") return { ok: true };
+  if (state === "Pending") {
+    return { ok: false, error: "The thumbnail is not ready yet. Try again later." };
+  }
+  if (state === "Blocked" || state === "InReview") {
+    return { ok: false, error: "Roblox blocked or is reviewing this thumbnail." };
+  }
+  return { ok: false, error: `Unknown thumbnail state: ${state}` };
+}
+
 // Read data[0] defensively: unknown shapes return null instead of throwing
 function parseThumbnailInfo(payload: unknown): ThumbnailInfo | null {
   if (typeof payload !== "object" || payload === null) return null;
