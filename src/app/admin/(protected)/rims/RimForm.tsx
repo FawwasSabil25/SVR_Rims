@@ -4,6 +4,8 @@ import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { LUGS_LABELS, CONSTRUCTION_LABELS, PROFILE_LABELS, STATUS_LABELS } from "@/lib/rims/labels";
 import { getPublicUrl } from "@/lib/storage";
 import { previewRobloxThumbnail, type RimFormState } from "@/lib/rims/actions";
+import { quickAddBrand, quickAddColor, quickAddFinish, quickAddTag } from "@/lib/admin/actions";
+import QuickAdd from "./QuickAdd";
 
 interface Tag {
   id: string;
@@ -62,6 +64,12 @@ export default function RimForm({
     initialData?.style_tags ?? []
   );
 
+  // Master data lists are state so quick add can extend them without leaving the page
+  const [brandOptions, setBrandOptions] = useState(brands);
+  const [colorOptions, setColorOptions] = useState(colors);
+  const [finishOptions, setFinishOptions] = useState(finishes);
+  const [tagOptions, setTagOptions] = useState<Tag[]>(tags);
+
   // Image preview for existing images
   const [previewImage, setPreviewImage] = useState<string | null>(
     initialData?.image_key ? getPublicUrl(initialData.image_key) : null
@@ -100,11 +108,12 @@ export default function RimForm({
     });
   };
 
-  const buildTags = tags.filter((t: Tag) => t.kind === "build");
-  const styleTags = tags.filter((t: Tag) => t.kind === "style");
+  const buildTags = tagOptions.filter((t: Tag) => t.kind === "build");
+  const styleTags = tagOptions.filter((t: Tag) => t.kind === "style");
 
+  // Edit only: the create form always generates the slug on the server
   const [generatedSlug, setGeneratedSlug] = useState("");
-  if (!slug && name && !generatedSlug) {
+  if (initialData?.id && !slug && name && !generatedSlug) {
     const generated = name
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
@@ -137,23 +146,25 @@ export default function RimForm({
         </p>
       </div>
 
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700">
-          Slug *
-        </label>
-        <input
-          type="text"
-          name="slug"
-          required
-          value={slug}
-          onChange={(e) => setSlug(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-          placeholder="e.g. bbs-rs"
-        />
-        <p className="mt-1 text-xs text-gray-500">
-          URL-friendly identifier. Lowercase, hyphens only.
-        </p>
-      </div>
+      {initialData?.id && (
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-700">
+            Slug *
+          </label>
+          <input
+            type="text"
+            name="slug"
+            required
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+            placeholder="e.g. bbs-rs"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            URL-friendly identifier. Lowercase, hyphens only.
+          </p>
+        </div>
+      )}
 
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700">
@@ -212,9 +223,19 @@ export default function RimForm({
       </div>
 
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700">
-          Color
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label className="block text-sm font-medium text-gray-700">
+            Color
+          </label>
+          <QuickAdd
+            label="Color"
+            add={quickAddColor}
+            onAdded={(item) => {
+              setColorOptions((prev) => [...prev, item]);
+              setColorId(item.id);
+            }}
+          />
+        </div>
         <select
           name="color_id"
           value={colorId}
@@ -222,7 +243,7 @@ export default function RimForm({
           className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
         >
           <option value="">Unknown</option>
-          {colors.map((c) => (
+          {colorOptions.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
@@ -231,9 +252,19 @@ export default function RimForm({
       </div>
 
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700">
-          Surface Finish
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label className="block text-sm font-medium text-gray-700">
+            Surface Finish
+          </label>
+          <QuickAdd
+            label="Finish"
+            add={quickAddFinish}
+            onAdded={(item) => {
+              setFinishOptions((prev) => [...prev, item]);
+              setFinishId(item.id);
+            }}
+          />
+        </div>
         <select
           name="finish_id"
           value={finishId}
@@ -241,7 +272,7 @@ export default function RimForm({
           className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
         >
           <option value="">Unknown</option>
-          {finishes.map((f) => (
+          {finishOptions.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
             </option>
@@ -250,9 +281,19 @@ export default function RimForm({
       </div>
 
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700">
-          Brand
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label className="block text-sm font-medium text-gray-700">
+            Brand
+          </label>
+          <QuickAdd
+            label="Brand"
+            add={quickAddBrand}
+            onAdded={(item) => {
+              setBrandOptions((prev) => [...prev, item]);
+              setBrandId(item.id);
+            }}
+          />
+        </div>
         <select
           name="brand_id"
           value={brandId}
@@ -260,7 +301,7 @@ export default function RimForm({
           className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
         >
           <option value="">Unknown</option>
-          {brands.map((b) => (
+          {brandOptions.map((b) => (
             <option key={b.id} value={b.id}>
               {b.name}
             </option>
@@ -334,7 +375,17 @@ export default function RimForm({
 
         <div className="mt-2 space-y-4">
           <div>
-            <p className="text-xs font-medium text-gray-700">Build Tags</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-gray-700">Build Tags</p>
+              <QuickAdd
+                label="Build tag"
+                add={(tagName) => quickAddTag(tagName, "build")}
+                onAdded={(item) => {
+                  setTagOptions((prev) => [...prev, { ...item, kind: "build" }]);
+                  setBuildTagIds((prev) => [...prev, item.id]);
+                }}
+              />
+            </div>
             <div className="mt-1 grid gap-2 sm:grid-cols-2">
               {buildTags.map((tag) => (
                 <label
@@ -363,7 +414,17 @@ export default function RimForm({
           </div>
 
           <div>
-            <p className="text-xs font-medium text-gray-700">Style Tags</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-gray-700">Style Tags</p>
+              <QuickAdd
+                label="Style tag"
+                add={(tagName) => quickAddTag(tagName, "style")}
+                onAdded={(item) => {
+                  setTagOptions((prev) => [...prev, { ...item, kind: "style" }]);
+                  setStyleTagIds((prev) => [...prev, item.id]);
+                }}
+              />
+            </div>
             <div className="mt-1 grid gap-2 sm:grid-cols-2">
               {styleTags.map((tag) => (
                 <label

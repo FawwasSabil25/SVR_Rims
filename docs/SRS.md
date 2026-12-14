@@ -7,9 +7,9 @@ Status: living document. Sections are added stage by stage. Source of truth for 
 | # | Decision |
 | --- | --- |
 | I1 | Storage is Supabase Storage for the MVP. Cloudflare R2 is a later migration option (PRD section 11 changes accordingly). All storage calls go through one module, `src/lib/storage/`, so migrating later means rewriting only that module. |
-| I2 | The owner uploads ONE source image. The server produces two WebP files: a full preview and a thumbnail. The original is not stored (the owner keeps originals). |
+| I2 | Each rim has ONE source image. By default the server fetches it from the Roblox thumbnail of the rim's Asset ID (Stage 5b); the owner can instead upload a file manually as a fallback. The server produces two WebP files: a full preview and a thumbnail. The original is not stored. |
 | I3 | Sizes (starting values, adjustable after looking at real results): full preview max 1200 px on the longest side, quality 80. Thumbnail max 400 px on the longest side, quality 75. Never upscale. |
-| I4 | Upload limit 2 MB. Allowed input: JPEG, PNG, WebP. |
+| I4 | Size limit 2 MB, for manual uploads and for images downloaded from Roblox. Allowed input: JPEG, PNG, WebP (checked by magic bytes, not by header or extension). |
 | I5 | Bucket `rim-images`, public for reading (the catalog needs no login). Writes only by admins through storage policies that use `public.is_admin()`. The upload runs with the signed-in admin's client, never the secret key. |
 | I6 | Object keys: `rims/<rim_id>/<random-uuid>-full.webp` and `rims/<rim_id>/<random-uuid>-thumb.webp`. A new random id per upload avoids stale caches. The database stores the keys in `rims.image_key` and `rims.thumb_key`, never full URLs. |
 | D1 | Slug is generated from Wheel Name (lowercase, hyphens). On collision append `-2`, `-3`. Slug does not change when the name is edited. The owner may edit it manually. |
@@ -517,3 +517,59 @@ New random id per upload (cache-busting).
 
 ### Out of scope (Stage 6)
 Pagination, sorting, URL-synced filters, a separate detail page, per-rim metadata, sitemap, robots, structured data, analytics.
+
+## Roblox import (Stage 5b)
+
+### Goal
+
+The owner enters a Roblox Asset ID in the rim form and the server fetches the thumbnail and stores it through the existing image pipeline. The catalog never loads images from Roblox. Manual upload stays as a fallback.
+
+### Source
+
+- Endpoint: `GET https://thumbnails.roblox.com/v1/assets?assetIds=<id>&size=700x700&format=Png&isCircular=false`. Works without cookie or key (verified by the owner on 2026-12-14). Stability is not guaranteed by Roblox, which is why the result is always copied to our own storage.
+- Response: `data[0]` with `targetId`, `state`, `imageUrl`, `version`.
+- `state` values seen: `Completed` and `Blocked`. The full list is unknown. Only `Completed` continues; every other value, including unknown ones, stops the import with a message. A `Blocked` thumbnail still returns a downloadable placeholder, which must never be stored.
+- `imageUrl` hosts seen: `tr.rbxcdn.com` and `t6.rbxcdn.com`.
+
+### Rules
+
+- The client sends only the Asset ID (digits, 1 to 20 characters). The server builds the Roblox URL. No client-supplied URL is accepted or followed.
+- Download guards: https only; exact host allowlist (never `endsWith` or `includes`); redirects not followed; 10 second timeout; HTTP 200 only; stream with a 2 MB cap; magic bytes must be PNG, JPEG, or WebP; then the existing sharp pixel limit.
+- The preview action returns only `{ state, previewUrl }` for the admin form. On save the server fetches again by Asset ID and ignores the preview URL.
+- If the owner picked a manual file, the file wins.
+- On failure during create, nothing is written. On failure during update, the existing image stays. New files are uploaded before old ones are deleted.
+- Expected create and update errors are returned to the form, not thrown.
+- No schema change. No API key. The Roblox code lives in `src/lib/roblox/`, imports nothing from Supabase or `src/lib/auth`, and is never imported by public pages.
+
+### Not included
+
+- Fetching the asset name or other metadata (needs an API key and is untested).
+- User submissions, `owner_id`, moderation, bulk or automatic refresh, sync timestamps.
+
+## Quick add (Stage 5d)
+
+### Behaviour
+
+- The rim form (create and edit) has a small "+ Add" control next to Brand, Color, Surface Finish, Build Tags, and Style Tags. Saving adds the master-data item without leaving the page, appends it to the matching list, and selects it (the select value, or the new tag's checkbox).
+- Nothing else typed in the rim form changes: name, Asset ID, other selects, checked tags, the chosen file, and the Roblox preview all stay as they are. The rim is not saved by a quick add.
+- No nested form. The control renders no `<form>` element and every button is `type="button"`. `Enter` in the add input adds the item (the event is prevented before the browser can submit the rim form); `Escape` closes the input.
+
+### Rules
+
+- `src/lib/admin/actions.ts` gains `quickAddBrand`, `quickAddColor`, `quickAddFinish`, and `quickAddTag`. Each calls `requireAdmin()` first, outside the `try`, then reuses the existing Stage 3 create action, so trim, 1 to 60 characters, and the case-insensitive duplicate check are not duplicated.
+- Errors are returned as values (`{ ok: false, error }`), never thrown, and are shown next to the control. Success returns the new row as `{ ok: true, item: { id, name } }`.
+- The new row is loaded with an exact `eq("name", …)` match (plus `kind` for tags), never a pattern, so a name containing `%` or `_` cannot select a different row.
+- A new tag takes its kind from the group it was added in. `createTag` now inserts `kind`; without it the insert violated the `not null` column.
+- New colors and finishes are inserted with `sort_order` one above the current maximum, so they go last.
+- The Stage 3 create actions keep returning nothing, so the master-data pages are unchanged. Rename and delete stay there; quick add only creates.
+- No schema change, no new dependency, no design polish.
+
+### Slug on create
+
+- The create form no longer shows a slug field. `createRim` ignores any posted slug and always calls `generateSlug(name, existingSlugs)`, so the slug always comes from the Wheel Name and collisions get `-2`, `-3`.
+- The edit page keeps the slug field and `updateRim` keeps validating and saving the typed slug.
+
+### Tag submission fix
+
+- `createRim` and `updateRim` now read `build_tags` and `style_tags` with `formData.getAll`, not `get`. The form renders one checkbox per tag, so `get` kept only the first selected tag. Every id is still validated as a UUID, and the existing `rim_tags` insert/remove diff is unchanged.
+
