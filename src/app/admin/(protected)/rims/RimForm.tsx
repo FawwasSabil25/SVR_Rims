@@ -383,52 +383,57 @@ export default function RimForm({
 
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700">
-          Image (Or upload manually)
+          Image
         </label>
-        <input
-          type="file"
-          name="image"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            setFileChosen(!!file);
-            if (file) {
-              const maxSize = 2 * 1024 * 1024; // 2 MB
-              if (file.size > maxSize) {
-                setFileError("Image size exceeds 2 MB. Please choose a smaller file.");
-              } else {
-                setFileError(null);
-                const url = URL.createObjectURL(file);
-                setPreviewImage(url);
+        <details className="mt-1 rounded-md border border-gray-200 bg-gray-50 p-3">
+          <summary className="cursor-pointer text-sm font-medium text-gray-700">
+            Upload manually instead (fallback)
+          </summary>
+          <input
+            type="file"
+            name="image"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              setFileChosen(!!file);
+              if (file) {
+                const maxSize = 2 * 1024 * 1024; // 2 MB
+                if (file.size > maxSize) {
+                  setFileError("Image size exceeds 2 MB. Please choose a smaller file.");
+                } else {
+                  setFileError(null);
+                  const url = URL.createObjectURL(file);
+                  setPreviewImage(url);
+                }
               }
-            }
-          }}
-          className="mt-1 block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-        />
-        {fileError && (
-          <p className="mt-1 text-xs text-red-600">{fileError}</p>
-        )}
-        {previewImage && (
-          <div className="mt-2">
-            <p className="text-xs text-gray-700">Preview:</p>
-            <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-gray-200">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewImage}
-                alt="Preview"
-                className="h-full w-auto object-cover"
-              />
+            }}
+            className="mt-2 block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+          />
+          {fileError && (
+            <p className="mt-1 text-xs text-red-600">{fileError}</p>
+          )}
+          {previewImage && (
+            <div className="mt-2">
+              <p className="text-xs text-gray-700">Preview:</p>
+              <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-gray-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewImage}
+                  alt="Preview"
+                  className="h-full w-auto object-cover"
+                />
+              </div>
             </div>
-          </div>
-        )}
-        <p className="mt-1 text-xs text-gray-500">
-          JPEG, PNG, or WebP. Max 2 MB. Original will not be stored.
-        </p>
-        {fileChosen && useRobloxImage && (
-          <p className="mt-1 text-xs text-gray-600">
-            The uploaded file will be used instead of the Roblox thumbnail.
+          )}
+          <p className="mt-1 text-xs text-gray-500">
+            JPEG, PNG, or WebP. Max 2 MB. Original will not be stored.
           </p>
-        )}
+          {fileChosen && useRobloxImage && (
+            <p className="mt-1 text-xs text-gray-600">
+              The uploaded file will be used instead of the Roblox thumbnail.
+            </p>
+          )}
+        </details>
         {initialData?.image_key && !previewImage && (
           <div className="mt-2">
             <p className="text-xs text-gray-700">Current image:</p>
