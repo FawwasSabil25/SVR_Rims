@@ -159,40 +159,40 @@ export async function createRim(
   const status = formData.get("status") as RimStatus;
 
   const nameError = validateName(name);
-  if (nameError) throw new Error(nameError);
+  if (nameError) return { error: nameError };
 
   const assetIdError = validateAssetId(assetId);
-  if (assetIdError) throw new Error(assetIdError);
+  if (assetIdError) return { error: assetIdError };
 
   // Slug: generated from the name unless the owner typed one
   const existingSlugs = await getExistingSlugs(supabase);
   const slug = slugInput || generateSlug(name, existingSlugs);
   const slugError = validateSlug(slug);
-  if (slugError) throw new Error(slugError);
+  if (slugError) return { error: slugError };
   if (slugInput && existingSlugs.includes(slugInput)) {
-    throw new Error("A rim with this slug already exists.");
+    return { error: "A rim with this slug already exists." };
   }
 
   if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", ""].includes(lugsPattern)) {
-    throw new Error("Invalid lugs pattern.");
+    return { error: "Invalid lugs pattern." };
   }
   if (!["monoblock", "2_piece", "3_piece", ""].includes(construction)) {
-    throw new Error("Invalid rim construction.");
+    return { error: "Invalid rim construction." };
   }
   if (!["flat", "dish", "deep_dish", ""].includes(profile)) {
-    throw new Error("Invalid rim profile.");
+    return { error: "Invalid rim profile." };
   }
   if (status !== "draft" && status !== "published") {
-    throw new Error("Invalid status.");
+    return { error: "Invalid status." };
   }
 
-  if (colorId && !isUuid(colorId)) throw new Error("Invalid color.");
-  if (finishId && !isUuid(finishId)) throw new Error("Invalid finish.");
-  if (brandId && !isUuid(brandId)) throw new Error("Invalid brand.");
+  if (colorId && !isUuid(colorId)) return { error: "Invalid color." };
+  if (finishId && !isUuid(finishId)) return { error: "Invalid finish." };
+  if (brandId && !isUuid(brandId)) return { error: "Invalid brand." };
 
   const allTagIds = [...buildTagIds, ...styleTagIds];
   for (const tagId of allTagIds) {
-    if (!isUuid(tagId)) throw new Error("Invalid tag.");
+    if (!isUuid(tagId)) return { error: "Invalid tag." };
   }
 
   // Image: the manual file wins; otherwise an explicit Roblox flag imports by Asset ID.
@@ -200,13 +200,16 @@ export async function createRim(
   const file = getImageFile(formData);
   const useRobloxImage = !file && formData.get("use_roblox_image") === "1";
   if (status === "published" && !file && !useRobloxImage) {
-    throw new Error("Cannot publish rim without an image. Please choose an image.");
+    return { error: "Cannot publish rim without an image. Please choose an image." };
   }
   let image: ProcessedImage | null = null;
   if (file) {
-    image = await prepareImage(file);
+    try {
+      image = await prepareImage(file);
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
   } else if (useRobloxImage) {
-    // R7: return the error so the form keeps what the owner typed instead of crashing
     try {
       image = await importRobloxImage(assetId.trim());
     } catch (e) {
@@ -236,23 +239,32 @@ export async function createRim(
 
   if (insertError) {
     if (insertError.code === "23505") {
-      throw new Error("A rim with this slug already exists. Please choose a different name or slug.");
+      return { error: "A rim with this slug already exists. Please choose a different name or slug." };
     }
-    throw new Error("Failed to create rim.");
+    return { error: "Failed to create rim." };
   }
+
+  // From here the draft row exists. Any failure redirects to its edit page instead of
+  // returning an error, so the owner cannot resubmit and create a duplicate.
+  const savedDraft: () => never = () => {
+    revalidatePath("/admin/rims");
+    revalidatePath("/");
+    revalidatePath("/rims", "layout");
+    redirect(`/admin/rims/${createdRim.id}/edit`);
+  };
 
   if (allTagIds.length > 0) {
     const tagRows = allTagIds.map((tagId) => ({ rim_id: createdRim.id, tag_id: tagId }));
     const { error: tagsError } = await supabase.from("rim_tags").insert(tagRows);
-    if (tagsError) throw new Error("Rim saved as a draft, but saving its tags failed.");
+    if (tagsError) savedDraft();
   }
 
   if (image) {
     let keys: { fullKey: string; thumbKey: string };
     try {
       keys = await storeImage(supabase, createdRim.id, image);
-    } catch (e) {
-      throw new Error(`Rim saved as a draft, but the image upload failed. ${errorMessage(e)}`);
+    } catch {
+      savedDraft();
     }
 
     const { error: attachError } = await supabase
@@ -266,7 +278,7 @@ export async function createRim(
 
     if (attachError) {
       await removeObjects(supabase, [keys.fullKey, keys.thumbKey]);
-      throw new Error("Rim saved as a draft, but attaching the image failed.");
+      savedDraft();
     }
   }
 
@@ -296,42 +308,42 @@ export async function updateRim(
   const styleTagIds = ((formData.get("style_tags") ?? "") as string).split(",").filter(Boolean);
   const status = formData.get("status") as RimStatus;
 
-  if (!isUuid(id)) throw new Error("Invalid rim ID.");
+  if (!isUuid(id)) return { error: "Invalid rim ID." };
 
   const nameError = validateName(name);
-  if (nameError) throw new Error(nameError);
+  if (nameError) return { error: nameError };
 
   const assetIdError = validateAssetId(assetId);
-  if (assetIdError) throw new Error(assetIdError);
+  if (assetIdError) return { error: assetIdError };
 
   const slugError = validateSlug(slug);
-  if (slugError) throw new Error(slugError);
+  if (slugError) return { error: slugError };
 
   const existingSlugs = await getExistingSlugs(supabase, id);
   if (existingSlugs.includes(slug)) {
-    throw new Error("A rim with this slug already exists.");
+    return { error: "A rim with this slug already exists." };
   }
 
   if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", ""].includes(lugsPattern)) {
-    throw new Error("Invalid lugs pattern.");
+    return { error: "Invalid lugs pattern." };
   }
   if (!["monoblock", "2_piece", "3_piece", ""].includes(construction)) {
-    throw new Error("Invalid rim construction.");
+    return { error: "Invalid rim construction." };
   }
   if (!["flat", "dish", "deep_dish", ""].includes(profile)) {
-    throw new Error("Invalid rim profile.");
+    return { error: "Invalid rim profile." };
   }
   if (status !== "draft" && status !== "published") {
-    throw new Error("Invalid status.");
+    return { error: "Invalid status." };
   }
 
-  if (colorId && !isUuid(colorId)) throw new Error("Invalid color.");
-  if (finishId && !isUuid(finishId)) throw new Error("Invalid finish.");
-  if (brandId && !isUuid(brandId)) throw new Error("Invalid brand.");
+  if (colorId && !isUuid(colorId)) return { error: "Invalid color." };
+  if (finishId && !isUuid(finishId)) return { error: "Invalid finish." };
+  if (brandId && !isUuid(brandId)) return { error: "Invalid brand." };
 
   const allTagIds = [...buildTagIds, ...styleTagIds];
   for (const tagId of allTagIds) {
-    if (!isUuid(tagId)) throw new Error("Invalid tag.");
+    if (!isUuid(tagId)) return { error: "Invalid tag." };
   }
 
   // Current image keys (needed for the publish rule and for removing the old files)
@@ -340,7 +352,7 @@ export async function updateRim(
     .select("image_key, thumb_key")
     .eq("id", id)
     .single();
-  if (rimError) throw new Error("Failed to load rim.");
+  if (rimError) return { error: "Failed to load rim." };
 
   // New image (optional): the manual file wins; otherwise an explicit Roblox flag imports
   // by Asset ID. All fetching and processing happens before touching anything.
@@ -348,9 +360,12 @@ export async function updateRim(
   const useRobloxImage = !file && formData.get("use_roblox_image") === "1";
   let image: ProcessedImage | null = null;
   if (file) {
-    image = await prepareImage(file);
+    try {
+      image = await prepareImage(file);
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
   } else if (useRobloxImage) {
-    // R7: return the error so the existing image stays and nothing is written
     try {
       image = await importRobloxImage(assetId.trim());
     } catch (e) {
@@ -359,7 +374,7 @@ export async function updateRim(
   }
 
   if (status === "published" && !image && !canPublish(existingRim?.image_key ?? null)) {
-    throw new Error("Cannot publish rim without an image. Please choose an image.");
+    return { error: "Cannot publish rim without an image. Please choose an image." };
   }
 
   const updateData: Record<string, unknown> = {
@@ -378,7 +393,11 @@ export async function updateRim(
   // Upload the new files first; the database only points to them once they exist
   let newKeys: { fullKey: string; thumbKey: string } | null = null;
   if (image) {
-    newKeys = await storeImage(supabase, id, image);
+    try {
+      newKeys = await storeImage(supabase, id, image);
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
     updateData.image_key = newKeys.fullKey;
     updateData.thumb_key = newKeys.thumbKey;
   }
@@ -388,9 +407,9 @@ export async function updateRim(
   if (updateError) {
     if (newKeys) await removeObjects(supabase, [newKeys.fullKey, newKeys.thumbKey]);
     if (updateError.code === "23505") {
-      throw new Error("A rim with this slug already exists.");
+      return { error: "A rim with this slug already exists." };
     }
-    throw new Error("Failed to update rim.");
+    return { error: "Failed to update rim." };
   }
 
   // Remove the previous files only after the database points to the new ones (best-effort)
@@ -414,7 +433,7 @@ export async function updateRim(
   if (tagsToAdd.length > 0) {
     const tagRows = tagsToAdd.map((tagId) => ({ rim_id: id, tag_id: tagId }));
     const { error: insertError } = await supabase.from("rim_tags").insert(tagRows);
-    if (insertError) throw new Error("Failed to add tags.");
+    if (insertError) return { error: "Rim updated, but adding the new tags failed." };
   }
 
   if (tagsToRemove.length > 0) {
@@ -423,7 +442,7 @@ export async function updateRim(
       .delete()
       .eq("rim_id", id)
       .in("tag_id", tagsToRemove);
-    if (deleteError) throw new Error("Failed to remove tags.");
+    if (deleteError) return { error: "Rim updated, but removing the old tags failed." };
   }
 
   revalidatePath("/admin/rims");

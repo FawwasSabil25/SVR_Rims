@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { LUGS_LABELS, CONSTRUCTION_LABELS, PROFILE_LABELS, STATUS_LABELS } from "@/lib/rims/labels";
 import { getPublicUrl } from "@/lib/storage";
 import { previewRobloxThumbnail, type RimFormState } from "@/lib/rims/actions";
@@ -77,6 +77,15 @@ export default function RimForm({
 
   // Import failures come back as state so the typed values stay on screen
   const [formState, formAction] = useActionState(action, { error: null });
+  const [isSubmitting, startSubmit] = useTransition();
+
+  // Submit by hand: React 19 resets the form after a form action, which would wipe the
+  // typed values and the chosen file. preventDefault keeps the DOM exactly as the owner left it.
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startSubmit(() => formAction(formData));
+  };
 
   const handleFetchThumbnail = () => {
     startFetch(async () => {
@@ -107,7 +116,7 @@ export default function RimForm({
   }
 
   return (
-    <form action={formAction}>
+    <form onSubmit={handleSubmit}>
       {initialData?.id && <input type="hidden" name="id" value={initialData.id} />}
 
       <div className="mb-4">
@@ -490,9 +499,14 @@ export default function RimForm({
       <div className="flex justify-end gap-2">
         <button
           type="submit"
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          disabled={isSubmitting}
+          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {initialData ? "Update Rim" : "Create Rim"}
+          {isSubmitting
+            ? "Saving..."
+            : initialData
+              ? "Update Rim"
+              : "Create Rim"}
         </button>
       </div>
     </form>
