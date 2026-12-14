@@ -16,10 +16,6 @@ export const metadata: Metadata = {
 
 const navItems = [
   { name: "Dashboard", href: "/admin" },
-  { name: "Brands", href: "/admin/brands" },
-  { name: "Colors", href: "/admin/colors" },
-  { name: "Finishes", href: "/admin/finishes" },
-  { name: "Tags", href: "/admin/tags" },
   { name: "Rims", href: "/admin/rims" },
 ];
 
