@@ -1,11 +1,30 @@
 @import "tailwindcss";
 
 :root {
+  /* Public catalog palette, neutral baseline until Stage 7c. */
+  --bg: #111214;
+  --surface: #1A1C20;
+  --border: #2A2D33;
+  --text: #F2F3F5;
+  --muted: #9AA0AA;
+  --accent: #FF7A1A;
+  --accent-text: #111214;
+  --focus: #FF7A1A;
+
+  /* Admin shell keeps the original page colors until Stage 7d. */
   --background: #ffffff;
   --foreground: #171717;
 }
 
 @theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -23,4 +42,24 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Public catalog shell. Scoped so the admin UI is unchanged until Stage 7d. */
+.catalog-shell {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.catalog-shell :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-shell *,
+  .catalog-shell *::before,
+  .catalog-shell *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

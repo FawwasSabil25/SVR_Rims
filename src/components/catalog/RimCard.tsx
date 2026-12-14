@@ -82,14 +82,14 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
   return (
     <div
       id={`rim-${rim.slug}`}
-      className={`relative overflow-hidden rounded-xl border bg-[#1A1C20] transition-colors duration-150 ${
+      className={`relative overflow-hidden rounded-xl border bg-surface transition-colors duration-150 ${
         highlighted
-          ? "border-[#FF7A1A] bg-[#202329] ring-2 ring-[#FF7A1A]"
-          : "border-[#2A2D33] hover:border-[#3A3D43]"
+          ? "border-accent bg-[color-mix(in_srgb,var(--surface),var(--text)_5%)] ring-2 ring-accent"
+          : "border-border hover:border-muted/40"
       }`}
     >
       {/* Thumbnail - square aspect ratio */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[#111214]">
+      <div className="relative aspect-square w-full overflow-hidden bg-bg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={rim.thumbUrl}
@@ -103,16 +103,16 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
       {/* Card content */}
       <div className="flex flex-col gap-3 p-4">
         {/* Wheel Name */}
-        <h3 className="text-lg font-semibold text-[#F2F3F5]">{rim.name}</h3>
+        <h3 className="text-lg font-semibold text-text">{rim.name}</h3>
 
         {/* Brand */}
         {rim.brand && (
-          <p className="text-sm text-[#9AA0AA]">{rim.brand}</p>
+          <p className="text-sm text-muted">{rim.brand}</p>
         )}
 
         {/* Spec line - only show known values */}
         {rim.color || rim.finish || rim.lugs || rim.construction || rim.profile ? (
-          <p className="text-sm text-[#9AA0AA]">
+          <p className="text-sm text-muted">
             {[
               rim.color && `Color: ${rim.color}`,
               rim.finish && `Finish: ${rim.finish}`,
@@ -131,7 +131,7 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
             {rim.buildTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full border border-[#2A2D33] bg-[#1A1C20] px-2.5 py-0.5 text-xs text-[#9AA0AA]"
+                className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted"
               >
                 {tag}
               </span>
@@ -139,7 +139,7 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
             {rim.styleTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full border border-[#2A2D33] bg-[#1A1C20] px-2.5 py-0.5 text-xs text-[#9AA0AA]"
+                className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted"
               >
                 {tag}
               </span>
@@ -152,10 +152,10 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
           <button
             type="button"
             onClick={handleCopy}
-            className={`flex w-full items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold transition-colors duration-150 min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7A1A] ${
+            className={`flex min-h-[44px] w-full items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold transition-colors duration-150 ${
               copied
-                ? "bg-[#1A1C20] border border-[#FF7A1A] text-[#FF7A1A]"
-                : "bg-[#FF7A1A] text-[#111214] hover:bg-[#e66b15]"
+                ? "border border-accent bg-surface text-accent"
+                : "bg-accent text-accent-text hover:bg-accent/90"
             }`}
           >
             {copied ? "Copied" : "Copy Asset ID"}
@@ -163,13 +163,13 @@ export default function RimCard({ rim, priority = false, highlighted = false }: 
 
           {copyError && (
             <div className="mt-2 flex flex-col gap-2">
-              <p className="text-xs text-[#FF7A1A]">{copyError}</p>
+              <p className="text-xs text-accent">{copyError}</p>
               <input
                 ref={inputRef}
                 type="text"
                 readOnly
                 value={rim.assetId}
-                className="w-full min-h-[44px] rounded-md border border-[#2A2D33] bg-[#111214] px-3 py-2 text-sm text-[#F2F3F5] focus:border-[#FF7A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7A1A]"
+                className="w-full min-h-[44px] rounded-md border border-border bg-bg px-3 py-2 text-sm text-text focus:border-accent"
               />
             </div>
           )}

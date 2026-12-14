@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { PublishedRim } from "@/lib/catalog/query";
 import { matchesSearch, matchesFilters, buildFilterOptions, FilterState } from "@/lib/catalog/filter";
 import RimCard, { specLabel } from "./RimCard";
@@ -79,10 +80,10 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         type="button"
         onClick={() => handleToggleFilter(group, value)}
         aria-pressed={isActive}
-        className={`min-h-[40px] px-3 py-2 rounded-full text-sm font-medium transition-colors duration-150 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7A1A] ${
+        className={`min-h-[40px] rounded-full border px-3 py-2 text-sm font-medium transition-colors duration-150 ${
           isActive
-            ? "border-[#FF7A1A] text-[#FF7A1A] bg-[#FF7A1A]/10"
-            : "border-[#2A2D33] text-[#9AA0AA] bg-[#1A1C20] hover:border-[#3A3D43] hover:text-[#F2F3F5]"
+            ? "border-accent bg-accent/10 text-accent"
+            : "border-border bg-surface text-muted hover:border-muted/40 hover:text-text"
         }`}
       >
         {label}
@@ -91,33 +92,73 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 pb-12 relative">
+    <div className="mx-auto w-full max-w-[1400px] px-4 pt-24 pb-12 md:px-6">
       {/* Skip link */}
       <a
         href="#results"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 rounded-md bg-[#FF7A1A] px-3 py-2 text-[#111214]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 rounded-md bg-accent px-3 py-2 text-accent-text"
       >
         Skip to results
       </a>
 
-      {/* Header section */}
-      <section className="mt-8 mb-8">
-        <h1 className="text-3xl md:text-4xl font-bold text-[#F2F3F5] mb-3">CDID Rim Showcase</h1>
-        <p className="text-[#9AA0AA] text-lg">Custom rims for Car Driving Indonesia. Search, filter, and copy the Asset ID.</p>
+      <header className="mb-8 md:mb-10">
+        <nav aria-label="Breadcrumb" className="text-[13px] text-muted">
+          <ol className="flex items-center gap-2">
+            <li>Home</li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="text-text">
+              Catalog
+            </li>
+          </ol>
+        </nav>
 
-        {/* Search box */}
-        <div className="mt-6">
-          <label htmlFor="search" className="sr-only">Search rims by name or brand</label>
-          <input
-            id="search"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or brand..."
-            className="w-full px-4 py-3 rounded-lg bg-[#1A1C20] border border-[#2A2D33] text-[#F2F3F5] placeholder-[#9AA0AA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7A1A] transition-colors duration-150"
-          />
+        <div className="mt-4 flex flex-col gap-6 md:mt-6 md:flex-row md:items-end md:justify-between md:gap-12">
+          <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-text md:text-5xl lg:text-6xl">
+            All rims
+          </h1>
+
+          <div className="w-full md:max-w-[440px]">
+            <p className="text-muted">
+              Custom rims for Car Driving Indonesia. Search, filter, and copy the Asset ID.
+            </p>
+
+            {/* Search box */}
+            <div className="mt-4">
+              <label htmlFor="search" className="sr-only">
+                Search rims by name or brand
+              </label>
+              <input
+                id="search"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by name or brand..."
+                className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-text transition-colors duration-150 placeholder:text-muted"
+              />
+            </div>
+          </div>
         </div>
-      </section>
+      </header>
+
+      {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-32px)] max-w-[1400px] items-center justify-between rounded-full border border-border bg-surface/80 px-2 backdrop-blur-md md:w-[calc(100%-48px)]"
+      >
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] items-center rounded-full px-3 text-base font-bold text-text transition-colors duration-150 hover:bg-bg"
+        >
+          SVR RIMS
+        </Link>
+        <Link
+          href="/catalog"
+          aria-current="page"
+          className="inline-flex min-h-[44px] items-center rounded-full px-3 text-sm text-text transition-colors duration-150 hover:bg-bg"
+        >
+          Catalog
+        </Link>
+      </nav>
 
       {/* Filter section */}
       <div className="mb-6">
@@ -125,14 +166,14 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
-          className="md:hidden w-full mb-4 px-4 py-3 rounded-lg bg-[#1A1C20] border border-[#2A2D33] text-[#F2F3F5] flex items-center justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7A1A]"
+          className="mb-4 flex w-full items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-text md:hidden"
           aria-expanded={showFilters}
           aria-controls="filter-panel"
         >
           <span className="font-medium">
             Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
           </span>
-          <span className="text-[#9AA0AA]">{showFilters ? "−" : "+"}</span>
+          <span className="text-muted">{showFilters ? "−" : "+"}</span>
         </button>
 
         {/* Filter panel */}
@@ -146,7 +187,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
 
               return (
                 <fieldset key={key} className="border-none p-0 m-0">
-                  <legend className="text-xs font-semibold text-[#9AA0AA] uppercase tracking-wider mb-3">
+                  <legend className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
                     {label}
                   </legend>
                   <div className="flex flex-wrap gap-2">
@@ -161,7 +202,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
 
       {/* Results bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-3">
-        <p aria-live="polite" className="text-[#F2F3F5] font-medium">
+        <p aria-live="polite" className="font-medium text-text">
           {filteredRims.length === 1
             ? "1 rim"
             : `${filteredRims.length} rims`}
@@ -171,7 +212,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
           <button
             type="button"
             onClick={handleClearAll}
-            className="px-4 py-2 rounded-lg border border-[#2A2D33] text-[#9AA0AA] hover:text-[#F2F3F5] hover:border-[#3A3D43] hover:bg-[#1A1C20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7A1A] transition-colors duration-150"
+            className="rounded-lg border border-border px-4 py-2 text-muted transition-colors duration-150 hover:border-muted/40 hover:bg-surface hover:text-text"
           >
             Clear all
           </button>
@@ -179,22 +220,22 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
       </div>
 
       {/* Results container - always rendered */}
-      <div id="results" tabIndex={-1} className="min-h-[200px]">
+      <div id="results" tabIndex={-1} className="min-h-[200px] scroll-mt-24">
         {/* Empty state: no published rims */}
         {rims.length === 0 && (
           <div className="py-12 text-center">
-            <p className="text-[#9AA0AA] text-lg">No rims published yet.</p>
+            <p className="text-lg text-muted">No rims published yet.</p>
           </div>
         )}
 
         {/* Empty state: no results */}
         {rims.length > 0 && filteredRims.length === 0 && (
           <div className="py-12 text-center">
-            <p className="text-[#9AA0AA] text-lg mb-4">No rims match your search or filters.</p>
+            <p className="mb-4 text-lg text-muted">No rims match your search or filters.</p>
             <button
               type="button"
               onClick={handleClearAll}
-              className="px-4 py-2 rounded-lg bg-[#FF7A1A] text-[#111214] font-medium hover:bg-[#e66b15] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7A1A] transition-colors duration-150"
+              className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-text transition-colors duration-150 hover:bg-accent/90"
             >
               Clear all
             </button>
