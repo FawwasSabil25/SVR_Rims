@@ -63,6 +63,7 @@ export async function createBrand(formData: FormData) {
 
   revalidatePath("/admin/brands");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -101,6 +102,7 @@ export async function createColor(formData: FormData) {
 
   revalidatePath("/admin/colors");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -139,6 +141,7 @@ export async function createFinish(formData: FormData) {
 
   revalidatePath("/admin/finishes");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -168,6 +171,7 @@ export async function createTag(formData: FormData) {
 
   revalidatePath("/admin/tags");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -198,6 +202,7 @@ export async function updateBrand(formData: FormData) {
 
   revalidatePath("/admin/brands");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -226,6 +231,7 @@ export async function updateColor(formData: FormData) {
 
   revalidatePath("/admin/colors");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -254,6 +260,7 @@ export async function updateFinish(formData: FormData) {
 
   revalidatePath("/admin/finishes");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -282,6 +289,7 @@ export async function updateTag(formData: FormData) {
 
   revalidatePath("/admin/tags");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -315,6 +323,7 @@ export async function deleteBrand(formData: FormData) {
 
   revalidatePath("/admin/brands");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -346,6 +355,7 @@ export async function deleteColor(formData: FormData) {
 
   revalidatePath("/admin/colors");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -377,6 +387,7 @@ export async function deleteFinish(formData: FormData) {
 
   revalidatePath("/admin/finishes");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -408,6 +419,7 @@ export async function deleteTag(formData: FormData) {
 
   revalidatePath("/admin/tags");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -433,6 +445,7 @@ export async function reorderColor(formData: FormData) {
 
   revalidatePath("/admin/colors");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 
@@ -456,6 +469,7 @@ export async function reorderFinish(formData: FormData) {
 
   revalidatePath("/admin/finishes");
   revalidatePath("/");
+  revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
 }
 

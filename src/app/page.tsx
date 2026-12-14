@@ -1,12 +1,6 @@
-import CatalogPage from "@/components/catalog/CatalogPage";
+import { redirect } from "next/navigation";
 
-export const revalidate = 60;
-
-export const metadata = {
-  title: "CDID Rim Showcase",
-  description: "Browse custom rims for Car Driving Indonesia, filter by specs, and copy the Roblox Asset ID.",
-};
-
+// Temporary: the homepage arrives in Stage 7b. Metadata now lives on /catalog.
 export default function Home() {
-  return <CatalogPage />;
+  redirect("/catalog");
 }
