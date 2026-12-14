@@ -18,10 +18,28 @@ import { getExistingSlugs } from "@/lib/rims/query";
 import { processRimImage } from "@/lib/images/process";
 import { validateImage } from "@/lib/images/validate";
 import { removeObjects, uploadObject } from "@/lib/storage";
+import { ASSET_ID_PATTERN, isAllowedImageHost, type SniffedImageType } from "@/lib/roblox/guards";
+import { describeThumbnailState, fetchThumbnailInfo } from "@/lib/roblox/thumbnails";
+import { downloadThumbnail } from "@/lib/roblox/download";
 
 type RimStatus = "draft" | "published";
 type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
 type ProcessedImage = Awaited<ReturnType<typeof processRimImage>>;
+
+export type PreviewResult = {
+  state: string | null;
+  previewUrl: string | null;
+  error: string | null;
+};
+
+// Rim form state: an import failure is returned, not thrown, so the form keeps what was typed
+export type RimFormState = { error: string | null };
+
+const SNIFFED_MIME: Record<SniffedImageType, string> = {
+  png: "image/png",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+};
 
 function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : "Unknown error.";
@@ -62,7 +80,69 @@ async function storeImage(supabase: AdminClient, rimId: string, image: Processed
   return { fullKey, thumbKey };
 }
 
-export async function createRim(formData: FormData) {
+// Roblox import: fetch info, check state and host, download, then run the existing image
+// pipeline. Throws on any failure so the caller writes nothing.
+async function importRobloxImage(assetId: string): Promise<ProcessedImage> {
+  if (!ASSET_ID_PATTERN.test(assetId)) {
+    throw new Error("Asset ID must be digits only, 1 to 20 characters.");
+  }
+
+  const info = await fetchThumbnailInfo(assetId);
+  if (!info.ok) throw new Error(info.error);
+
+  const stateCheck = describeThumbnailState(info.info.state);
+  if (!stateCheck.ok) throw new Error(stateCheck.error);
+
+  const { imageUrl } = info.info;
+  if (!imageUrl || !isAllowedImageHost(imageUrl)) {
+    throw new Error("The thumbnail is not on an allowed host.");
+  }
+
+  const download = await downloadThumbnail(imageUrl);
+  if (!download.ok) throw new Error(download.error);
+
+  const check = validateImage(SNIFFED_MIME[download.image.type], download.image.bytes.length);
+  if (!check.ok) throw new Error(check.error);
+
+  try {
+    return await processRimImage(Buffer.from(download.image.bytes));
+  } catch {
+    throw new Error("Could not read this image. Try a different Asset ID.");
+  }
+}
+
+// Preview only: returns the thumbnail URL for the admin form. Downloads nothing.
+export async function previewRobloxThumbnail(assetId: string): Promise<PreviewResult> {
+  await requireAdmin();
+
+  const trimmed = (assetId ?? "").trim();
+  if (!ASSET_ID_PATTERN.test(trimmed)) {
+    return { state: null, previewUrl: null, error: "Asset ID must be digits only, 1 to 20 characters." };
+  }
+
+  const result = await fetchThumbnailInfo(trimmed);
+  if (!result.ok) {
+    return { state: null, previewUrl: null, error: result.error };
+  }
+
+  const { state, imageUrl } = result.info;
+  const stateCheck = describeThumbnailState(state);
+  if (!stateCheck.ok) {
+    return { state, previewUrl: null, error: stateCheck.error };
+  }
+
+  // Completed is not enough on its own: the URL must also be on the allowed host
+  if (!imageUrl || !isAllowedImageHost(imageUrl)) {
+    return { state, previewUrl: null, error: "The thumbnail is not on an allowed host." };
+  }
+
+  return { state, previewUrl: imageUrl, error: null };
+}
+
+export async function createRim(
+  _prevState: RimFormState,
+  formData: FormData
+): Promise<RimFormState> {
   const { supabase } = await requireAdmin();
 
   const name = formData.get("name") as string;
@@ -79,48 +159,63 @@ export async function createRim(formData: FormData) {
   const status = formData.get("status") as RimStatus;
 
   const nameError = validateName(name);
-  if (nameError) throw new Error(nameError);
+  if (nameError) return { error: nameError };
 
   const assetIdError = validateAssetId(assetId);
-  if (assetIdError) throw new Error(assetIdError);
+  if (assetIdError) return { error: assetIdError };
 
   // Slug: generated from the name unless the owner typed one
   const existingSlugs = await getExistingSlugs(supabase);
   const slug = slugInput || generateSlug(name, existingSlugs);
   const slugError = validateSlug(slug);
-  if (slugError) throw new Error(slugError);
+  if (slugError) return { error: slugError };
   if (slugInput && existingSlugs.includes(slugInput)) {
-    throw new Error("A rim with this slug already exists.");
+    return { error: "A rim with this slug already exists." };
   }
 
   if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", ""].includes(lugsPattern)) {
-    throw new Error("Invalid lugs pattern.");
+    return { error: "Invalid lugs pattern." };
   }
   if (!["monoblock", "2_piece", "3_piece", ""].includes(construction)) {
-    throw new Error("Invalid rim construction.");
+    return { error: "Invalid rim construction." };
   }
   if (!["flat", "dish", "deep_dish", ""].includes(profile)) {
-    throw new Error("Invalid rim profile.");
+    return { error: "Invalid rim profile." };
   }
   if (status !== "draft" && status !== "published") {
-    throw new Error("Invalid status.");
+    return { error: "Invalid status." };
   }
 
-  if (colorId && !isUuid(colorId)) throw new Error("Invalid color.");
-  if (finishId && !isUuid(finishId)) throw new Error("Invalid finish.");
-  if (brandId && !isUuid(brandId)) throw new Error("Invalid brand.");
+  if (colorId && !isUuid(colorId)) return { error: "Invalid color." };
+  if (finishId && !isUuid(finishId)) return { error: "Invalid finish." };
+  if (brandId && !isUuid(brandId)) return { error: "Invalid brand." };
 
   const allTagIds = [...buildTagIds, ...styleTagIds];
   for (const tagId of allTagIds) {
-    if (!isUuid(tagId)) throw new Error("Invalid tag.");
+    if (!isUuid(tagId)) return { error: "Invalid tag." };
   }
 
-  // Image: validate and convert BEFORE inserting, so a bad file creates no rim
+  // Image: the manual file wins; otherwise an explicit Roblox flag imports by Asset ID.
+  // All fetching and processing happens BEFORE inserting, so a failure creates no rim.
   const file = getImageFile(formData);
-  if (status === "published" && !file) {
-    throw new Error("Cannot publish rim without an image. Please choose an image.");
+  const useRobloxImage = !file && formData.get("use_roblox_image") === "1";
+  if (status === "published" && !file && !useRobloxImage) {
+    return { error: "Cannot publish rim without an image. Please choose an image." };
   }
-  const image = file ? await prepareImage(file) : null;
+  let image: ProcessedImage | null = null;
+  if (file) {
+    try {
+      image = await prepareImage(file);
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
+  } else if (useRobloxImage) {
+    try {
+      image = await importRobloxImage(assetId.trim());
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
+  }
 
   // The rim is always inserted as a draft; publishing happens after the image is attached
   const insertData: Record<string, unknown> = {
@@ -144,23 +239,32 @@ export async function createRim(formData: FormData) {
 
   if (insertError) {
     if (insertError.code === "23505") {
-      throw new Error("A rim with this slug already exists. Please choose a different name or slug.");
+      return { error: "A rim with this slug already exists. Please choose a different name or slug." };
     }
-    throw new Error("Failed to create rim.");
+    return { error: "Failed to create rim." };
   }
+
+  // From here the draft row exists. Any failure redirects to its edit page instead of
+  // returning an error, so the owner cannot resubmit and create a duplicate.
+  const savedDraft: () => never = () => {
+    revalidatePath("/admin/rims");
+    revalidatePath("/");
+    revalidatePath("/rims", "layout");
+    redirect(`/admin/rims/${createdRim.id}/edit`);
+  };
 
   if (allTagIds.length > 0) {
     const tagRows = allTagIds.map((tagId) => ({ rim_id: createdRim.id, tag_id: tagId }));
     const { error: tagsError } = await supabase.from("rim_tags").insert(tagRows);
-    if (tagsError) throw new Error("Rim saved as a draft, but saving its tags failed.");
+    if (tagsError) savedDraft();
   }
 
   if (image) {
     let keys: { fullKey: string; thumbKey: string };
     try {
       keys = await storeImage(supabase, createdRim.id, image);
-    } catch (e) {
-      throw new Error(`Rim saved as a draft, but the image upload failed. ${errorMessage(e)}`);
+    } catch {
+      savedDraft();
     }
 
     const { error: attachError } = await supabase
@@ -174,7 +278,7 @@ export async function createRim(formData: FormData) {
 
     if (attachError) {
       await removeObjects(supabase, [keys.fullKey, keys.thumbKey]);
-      throw new Error("Rim saved as a draft, but attaching the image failed.");
+      savedDraft();
     }
   }
 
@@ -184,7 +288,10 @@ export async function createRim(formData: FormData) {
   redirect("/admin/rims");
 }
 
-export async function updateRim(formData: FormData) {
+export async function updateRim(
+  _prevState: RimFormState,
+  formData: FormData
+): Promise<RimFormState> {
   const { supabase } = await requireAdmin();
 
   const id = formData.get("id") as string;
@@ -201,42 +308,42 @@ export async function updateRim(formData: FormData) {
   const styleTagIds = ((formData.get("style_tags") ?? "") as string).split(",").filter(Boolean);
   const status = formData.get("status") as RimStatus;
 
-  if (!isUuid(id)) throw new Error("Invalid rim ID.");
+  if (!isUuid(id)) return { error: "Invalid rim ID." };
 
   const nameError = validateName(name);
-  if (nameError) throw new Error(nameError);
+  if (nameError) return { error: nameError };
 
   const assetIdError = validateAssetId(assetId);
-  if (assetIdError) throw new Error(assetIdError);
+  if (assetIdError) return { error: assetIdError };
 
   const slugError = validateSlug(slug);
-  if (slugError) throw new Error(slugError);
+  if (slugError) return { error: slugError };
 
   const existingSlugs = await getExistingSlugs(supabase, id);
   if (existingSlugs.includes(slug)) {
-    throw new Error("A rim with this slug already exists.");
+    return { error: "A rim with this slug already exists." };
   }
 
   if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", ""].includes(lugsPattern)) {
-    throw new Error("Invalid lugs pattern.");
+    return { error: "Invalid lugs pattern." };
   }
   if (!["monoblock", "2_piece", "3_piece", ""].includes(construction)) {
-    throw new Error("Invalid rim construction.");
+    return { error: "Invalid rim construction." };
   }
   if (!["flat", "dish", "deep_dish", ""].includes(profile)) {
-    throw new Error("Invalid rim profile.");
+    return { error: "Invalid rim profile." };
   }
   if (status !== "draft" && status !== "published") {
-    throw new Error("Invalid status.");
+    return { error: "Invalid status." };
   }
 
-  if (colorId && !isUuid(colorId)) throw new Error("Invalid color.");
-  if (finishId && !isUuid(finishId)) throw new Error("Invalid finish.");
-  if (brandId && !isUuid(brandId)) throw new Error("Invalid brand.");
+  if (colorId && !isUuid(colorId)) return { error: "Invalid color." };
+  if (finishId && !isUuid(finishId)) return { error: "Invalid finish." };
+  if (brandId && !isUuid(brandId)) return { error: "Invalid brand." };
 
   const allTagIds = [...buildTagIds, ...styleTagIds];
   for (const tagId of allTagIds) {
-    if (!isUuid(tagId)) throw new Error("Invalid tag.");
+    if (!isUuid(tagId)) return { error: "Invalid tag." };
   }
 
   // Current image keys (needed for the publish rule and for removing the old files)
@@ -245,14 +352,29 @@ export async function updateRim(formData: FormData) {
     .select("image_key, thumb_key")
     .eq("id", id)
     .single();
-  if (rimError) throw new Error("Failed to load rim.");
+  if (rimError) return { error: "Failed to load rim." };
 
-  // New image (optional): validate and convert before touching anything
+  // New image (optional): the manual file wins; otherwise an explicit Roblox flag imports
+  // by Asset ID. All fetching and processing happens before touching anything.
   const file = getImageFile(formData);
-  const image = file ? await prepareImage(file) : null;
+  const useRobloxImage = !file && formData.get("use_roblox_image") === "1";
+  let image: ProcessedImage | null = null;
+  if (file) {
+    try {
+      image = await prepareImage(file);
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
+  } else if (useRobloxImage) {
+    try {
+      image = await importRobloxImage(assetId.trim());
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
+  }
 
   if (status === "published" && !image && !canPublish(existingRim?.image_key ?? null)) {
-    throw new Error("Cannot publish rim without an image. Please choose an image.");
+    return { error: "Cannot publish rim without an image. Please choose an image." };
   }
 
   const updateData: Record<string, unknown> = {
@@ -271,7 +393,11 @@ export async function updateRim(formData: FormData) {
   // Upload the new files first; the database only points to them once they exist
   let newKeys: { fullKey: string; thumbKey: string } | null = null;
   if (image) {
-    newKeys = await storeImage(supabase, id, image);
+    try {
+      newKeys = await storeImage(supabase, id, image);
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
     updateData.image_key = newKeys.fullKey;
     updateData.thumb_key = newKeys.thumbKey;
   }
@@ -281,9 +407,9 @@ export async function updateRim(formData: FormData) {
   if (updateError) {
     if (newKeys) await removeObjects(supabase, [newKeys.fullKey, newKeys.thumbKey]);
     if (updateError.code === "23505") {
-      throw new Error("A rim with this slug already exists.");
+      return { error: "A rim with this slug already exists." };
     }
-    throw new Error("Failed to update rim.");
+    return { error: "Failed to update rim." };
   }
 
   // Remove the previous files only after the database points to the new ones (best-effort)
@@ -307,7 +433,7 @@ export async function updateRim(formData: FormData) {
   if (tagsToAdd.length > 0) {
     const tagRows = tagsToAdd.map((tagId) => ({ rim_id: id, tag_id: tagId }));
     const { error: insertError } = await supabase.from("rim_tags").insert(tagRows);
-    if (insertError) throw new Error("Failed to add tags.");
+    if (insertError) return { error: "Rim updated, but adding the new tags failed." };
   }
 
   if (tagsToRemove.length > 0) {
@@ -316,7 +442,7 @@ export async function updateRim(formData: FormData) {
       .delete()
       .eq("rim_id", id)
       .in("tag_id", tagsToRemove);
-    if (deleteError) throw new Error("Failed to remove tags.");
+    if (deleteError) return { error: "Rim updated, but removing the old tags failed." };
   }
 
   revalidatePath("/admin/rims");
