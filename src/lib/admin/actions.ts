@@ -76,7 +76,21 @@ export async function createColor(formData: FormData) {
 
   await ensureUniqueName(supabase, "colors", name);
 
-  const { error } = await supabase.from("colors").insert({ name });
+  // New colors go last in sort order
+  const { data: lastColor, error: orderError } = await supabase
+    .from("colors")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (orderError) {
+    throw new Error("Failed to read the sort order.");
+  }
+
+  const { error } = await supabase
+    .from("colors")
+    .insert({ name, sort_order: (lastColor?.sort_order ?? -1) + 1 });
 
   if (error) {
     if (error.code === "23505") {
@@ -100,7 +114,21 @@ export async function createFinish(formData: FormData) {
 
   await ensureUniqueName(supabase, "finishes", name);
 
-  const { error } = await supabase.from("finishes").insert({ name });
+  // New finishes go last in sort order
+  const { data: lastFinish, error: orderError } = await supabase
+    .from("finishes")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (orderError) {
+    throw new Error("Failed to read the sort order.");
+  }
+
+  const { error } = await supabase
+    .from("finishes")
+    .insert({ name, sort_order: (lastFinish?.sort_order ?? -1) + 1 });
 
   if (error) {
     if (error.code === "23505") {
@@ -117,14 +145,19 @@ export async function createFinish(formData: FormData) {
 export async function createTag(formData: FormData) {
   const { supabase } = await requireAdmin();
   const name = normalizeName(formData.get("name") as string);
+  const kind = formData.get("kind") as string;
 
   if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
+  if (kind !== "build" && kind !== "style") {
+    throw new Error("Invalid tag kind.");
+  }
+
   await ensureUniqueName(supabase, "tags", name);
 
-  const { error } = await supabase.from("tags").insert({ name });
+  const { error } = await supabase.from("tags").insert({ name, kind });
 
   if (error) {
     if (error.code === "23505") {
@@ -424,4 +457,104 @@ export async function reorderFinish(formData: FormData) {
   revalidatePath("/admin/finishes");
   revalidatePath("/");
   revalidatePath("/rims", "layout");
+}
+
+// QUICK ADD (Stage 5d)
+//
+// The Stage 3 create actions return nothing, so they keep working as form actions on the
+// master-data pages. These wrappers reuse them, then load the new row and return it (or the
+// error as a value) so the rim form can add and select the item without leaving the page.
+
+export type QuickAddResult =
+  | { ok: true; item: { id: string; name: string } }
+  | { ok: false; error: string };
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Failed to create item.";
+}
+
+async function loadNewItem(
+  supabase: SupabaseClient,
+  table: NameTable,
+  name: string,
+  kind?: "build" | "style"
+): Promise<QuickAddResult> {
+  // Exact match, never a pattern: a name containing % or _ must not select another row
+  let query = supabase.from(table).select("id, name").eq("name", name);
+
+  if (kind) {
+    query = query.eq("kind", kind);
+  }
+
+  const { data, error } = await query.single();
+
+  if (error || !data) {
+    return { ok: false, error: "Item was saved, but could not be loaded." };
+  }
+
+  return { ok: true, item: { id: data.id, name: data.name } };
+}
+
+export async function quickAddBrand(name: string): Promise<QuickAddResult> {
+  const { supabase } = await requireAdmin();
+  const trimmed = name.trim();
+
+  try {
+    const formData = new FormData();
+    formData.set("name", trimmed);
+    await createBrand(formData);
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) };
+  }
+
+  return loadNewItem(supabase, "brands", trimmed);
+}
+
+export async function quickAddColor(name: string): Promise<QuickAddResult> {
+  const { supabase } = await requireAdmin();
+  const trimmed = name.trim();
+
+  try {
+    const formData = new FormData();
+    formData.set("name", trimmed);
+    await createColor(formData);
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) };
+  }
+
+  return loadNewItem(supabase, "colors", trimmed);
+}
+
+export async function quickAddFinish(name: string): Promise<QuickAddResult> {
+  const { supabase } = await requireAdmin();
+  const trimmed = name.trim();
+
+  try {
+    const formData = new FormData();
+    formData.set("name", trimmed);
+    await createFinish(formData);
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) };
+  }
+
+  return loadNewItem(supabase, "finishes", trimmed);
+}
+
+export async function quickAddTag(
+  name: string,
+  kind: "build" | "style"
+): Promise<QuickAddResult> {
+  const { supabase } = await requireAdmin();
+  const trimmed = name.trim();
+
+  try {
+    const formData = new FormData();
+    formData.set("name", trimmed);
+    formData.set("kind", kind);
+    await createTag(formData);
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) };
+  }
+
+  return loadNewItem(supabase, "tags", trimmed, kind);
 }

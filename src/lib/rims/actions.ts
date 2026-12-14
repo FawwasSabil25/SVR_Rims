@@ -147,15 +147,19 @@ export async function createRim(
 
   const name = formData.get("name") as string;
   const assetId = formData.get("asset_id") as string;
-  const slugInput = ((formData.get("slug") ?? "") as string).trim();
   const colorId = formData.get("color_id") as string;
   const finishId = formData.get("finish_id") as string;
   const brandId = formData.get("brand_id") as string;
   const lugsPattern = formData.get("lugs_pattern") as string;
   const construction = formData.get("construction") as string;
   const profile = formData.get("profile") as string;
-  const buildTagIds = ((formData.get("build_tags") ?? "") as string).split(",").filter(Boolean);
-  const styleTagIds = ((formData.get("style_tags") ?? "") as string).split(",").filter(Boolean);
+  // One entry per checked box: getAll, not get, so every selected tag is kept
+  const buildTagIds = formData
+    .getAll("build_tags")
+    .filter((value): value is string => typeof value === "string" && value !== "");
+  const styleTagIds = formData
+    .getAll("style_tags")
+    .filter((value): value is string => typeof value === "string" && value !== "");
   const status = formData.get("status") as RimStatus;
 
   const nameError = validateName(name);
@@ -164,14 +168,11 @@ export async function createRim(
   const assetIdError = validateAssetId(assetId);
   if (assetIdError) return { error: assetIdError };
 
-  // Slug: generated from the name unless the owner typed one
+  // Slug: always generated from the name on create (the form has no slug field)
   const existingSlugs = await getExistingSlugs(supabase);
-  const slug = slugInput || generateSlug(name, existingSlugs);
+  const slug = generateSlug(name, existingSlugs);
   const slugError = validateSlug(slug);
   if (slugError) return { error: slugError };
-  if (slugInput && existingSlugs.includes(slugInput)) {
-    return { error: "A rim with this slug already exists." };
-  }
 
   if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", ""].includes(lugsPattern)) {
     return { error: "Invalid lugs pattern." };
@@ -239,7 +240,7 @@ export async function createRim(
 
   if (insertError) {
     if (insertError.code === "23505") {
-      return { error: "A rim with this slug already exists. Please choose a different name or slug." };
+      return { error: "A rim with this slug already exists. Please choose a different name." };
     }
     return { error: "Failed to create rim." };
   }
@@ -304,8 +305,13 @@ export async function updateRim(
   const lugsPattern = formData.get("lugs_pattern") as string;
   const construction = formData.get("construction") as string;
   const profile = formData.get("profile") as string;
-  const buildTagIds = ((formData.get("build_tags") ?? "") as string).split(",").filter(Boolean);
-  const styleTagIds = ((formData.get("style_tags") ?? "") as string).split(",").filter(Boolean);
+  // One entry per checked box: getAll, not get, so every selected tag is kept
+  const buildTagIds = formData
+    .getAll("build_tags")
+    .filter((value): value is string => typeof value === "string" && value !== "");
+  const styleTagIds = formData
+    .getAll("style_tags")
+    .filter((value): value is string => typeof value === "string" && value !== "");
   const status = formData.get("status") as RimStatus;
 
   if (!isUuid(id)) return { error: "Invalid rim ID." };
