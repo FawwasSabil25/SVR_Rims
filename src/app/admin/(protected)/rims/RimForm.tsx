@@ -48,7 +48,6 @@ export default function RimForm({
 }: RimFormProps) {
   const [name, setName] = useState(initialData?.name ?? "");
   const [assetId, setAssetId] = useState(initialData?.asset_id ?? "");
-  const [slug, setSlug] = useState(initialData?.slug ?? "");
   const [colorId, setColorId] = useState(initialData?.color_id ?? "");
   const [finishId, setFinishId] = useState(initialData?.finish_id ?? "");
   const [brandId, setBrandId] = useState(initialData?.brand_id ?? "");
@@ -111,19 +110,6 @@ export default function RimForm({
   const buildTags = tagOptions.filter((t: Tag) => t.kind === "build");
   const styleTags = tagOptions.filter((t: Tag) => t.kind === "style");
 
-  // Edit only: the create form always generates the slug on the server
-  const [generatedSlug, setGeneratedSlug] = useState("");
-  if (initialData?.id && !slug && name && !generatedSlug) {
-    const generated = name
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "rim";
-    setGeneratedSlug(generated);
-    setSlug(generated);
-  }
-
   return (
     <form onSubmit={handleSubmit}>
       {initialData?.id && <input type="hidden" name="id" value={initialData.id} />}
@@ -146,25 +132,7 @@ export default function RimForm({
         </p>
       </div>
 
-      {initialData?.id && (
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700">
-            Slug *
-          </label>
-          <input
-            type="text"
-            name="slug"
-            required
-            value={slug}
-            onChange={(e) => setSlug(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-            placeholder="e.g. bbs-rs"
-          />
-          <p className="mt-1 text-xs text-gray-500">
-            URL-friendly identifier. Lowercase, hyphens only.
-          </p>
-        </div>
-      )}
+      {initialData?.id && <input type="hidden" name="slug" value={initialData.slug} />}
 
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700">

@@ -12,7 +12,7 @@ Status: living document. Sections are added stage by stage. Source of truth for 
 | I4 | Size limit 2 MB, for manual uploads and for images downloaded from Roblox. Allowed input: JPEG, PNG, WebP (checked by magic bytes, not by header or extension). |
 | I5 | Bucket `rim-images`, public for reading (the catalog needs no login). Writes only by admins through storage policies that use `public.is_admin()`. The upload runs with the signed-in admin's client, never the secret key. |
 | I6 | Object keys: `rims/<rim_id>/<random-uuid>-full.webp` and `rims/<rim_id>/<random-uuid>-thumb.webp`. A new random id per upload avoids stale caches. The database stores the keys in `rims.image_key` and `rims.thumb_key`, never full URLs. |
-| D1 | Slug is generated from Wheel Name (lowercase, hyphens). On collision append `-2`, `-3`. Slug does not change when the name is edited. The owner may edit it manually. |
+| D1 | Slug is generated from Wheel Name (lowercase, hyphens). On collision append `-2`, `-3`. Slug does not change when the name is edited. It is never edited by hand: no form shows a slug field. |
 | D2 | Lugs Pattern, Rim Construction, Rim Profile, Status, and Tag kind are Postgres enums. Color, Surface Finish, Brand, and Tag are tables managed from the admin dashboard. |
 | D3 | Roblox Asset ID is stored as text and validated as digits only. |
 | D4 | Write access is granted by membership in the `admins` table, checked by `public.is_admin()` inside RLS policies. |
@@ -564,10 +564,11 @@ The owner enters a Roblox Asset ID in the rim form and the server fetches the th
 - The Stage 3 create actions keep returning nothing, so the master-data pages are unchanged. Rename and delete stay there; quick add only creates.
 - No schema change, no new dependency, no design polish.
 
-### Slug on create
+### Slug
 
-- The create form no longer shows a slug field. `createRim` ignores any posted slug and always calls `generateSlug(name, existingSlugs)`, so the slug always comes from the Wheel Name and collisions get `-2`, `-3`.
-- The edit page keeps the slug field and `updateRim` keeps validating and saving the typed slug.
+- Neither form shows a slug field. The create form has none, and the edit form carries the existing slug in a hidden input.
+- `createRim` ignores any posted slug and always calls `generateSlug(name, existingSlugs)`, so the slug always comes from the Wheel Name and collisions get `-2`, `-3`.
+- `updateRim` still validates and saves the posted slug, which is now always the rim's current slug, so a rename never changes the URL.
 
 ### Tag submission fix
 
