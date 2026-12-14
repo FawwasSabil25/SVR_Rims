@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { PublishedRim } from "@/lib/catalog/query";
 import { matchesSearch, matchesFilters, buildFilterOptions, FilterState } from "@/lib/catalog/filter";
@@ -15,6 +15,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<FilterState>({});
   const [showFilters, setShowFilters] = useState(false);
+  const filtersButtonRef = useRef<HTMLButtonElement>(null);
 
   const filterOptions = buildFilterOptions(rims);
 
@@ -57,13 +58,13 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
   const hasSearch = search.trim().length > 0;
   const hasActiveFilters = hasAnyFilter || hasSearch;
 
-  // Hitung jumlah filter aktif untuk tombol mobile
-  const activeFilterCount = Object.entries(selected).reduce((acc, [key, values]) => {
-    if (values && values.length > 0) {
-      return acc + values.length;
-    }
-    return acc;
-  }, 0);
+  // n for the Filters button: the number of selected values across every group. A brand
+  // picked through a brand box writes the same `selected.brand` state as the Brand chips,
+  // so it counts too. Search text is not a filter value and is not counted.
+  const activeFilterCount = Object.values(selected).reduce<number>(
+    (count, values) => count + (values?.length ?? 0),
+    0,
+  );
 
   const filteredRims = rims.filter((rim) => {
     if (!matchesSearch(rim, search)) return false;
@@ -94,6 +95,20 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
       }
     }
   }, [highlightSlug]);
+
+  // Escape closes the open Filters panel and hands focus back to the button that opened it.
+  useEffect(() => {
+    if (!showFilters) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setShowFilters(false);
+      filtersButtonRef.current?.focus();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [showFilters]);
 
   // Groups dengan opsi langsung dari filterOptions
   const groups: { key: keyof FilterState; label: string; options: string[] }[] = [
@@ -313,27 +328,45 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         </div>
       )}
 
-      {/* Filter section */}
-      <div className="mb-6">
-        {/* Mobile filter toggle */}
-        <button
-          type="button"
-          onClick={() => setShowFilters(!showFilters)}
-          className="mb-4 flex w-full items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-text md:hidden"
-          aria-expanded={showFilters}
-          aria-controls="filter-panel"
-        >
-          <span className="font-medium">
-            Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-          </span>
-          <span className="text-muted">{showFilters ? "−" : "+"}</span>
-        </button>
+      {/* Results section (P7): heading row with the count, Clear all, and the one Filters
+          button; then the panel of chip groups; then the grid. `id="results"` stays the
+          skip link target and keeps its scroll offset. */}
+      <section id="results" tabIndex={-1} className="min-h-[200px] scroll-mt-24">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 className="text-xl font-bold tracking-tight text-text md:text-2xl">All rims</h2>
+            <p aria-live="polite" className="text-sm text-muted">
+              {filteredRims.length === 1 ? "1 rim" : `${filteredRims.length} rims`}
+            </p>
+          </div>
 
-        {/* Filter panel */}
-        <div
-          id="filter-panel"
-          className={`${showFilters ? "block" : "hidden"} md:block`}
-        >
+          <div className="flex flex-wrap items-center gap-2">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="min-h-[44px] rounded-lg border border-border px-4 py-2 text-muted transition-colors duration-150 hover:border-muted/40 hover:bg-surface hover:text-text"
+              >
+                Clear all
+              </button>
+            )}
+
+            {/* One Filters button at every screen size. The panel starts closed everywhere. */}
+            <button
+              ref={filtersButtonRef}
+              type="button"
+              onClick={() => setShowFilters((open) => !open)}
+              aria-expanded={showFilters}
+              aria-controls="filter-panel"
+              className="min-h-[44px] rounded-lg border border-border bg-surface px-4 py-2 font-medium text-text transition-colors duration-150 hover:border-muted/40"
+            >
+              Filters ({activeFilterCount})
+            </button>
+          </div>
+        </div>
+
+        {/* Filter panel: the existing chip groups, unchanged. */}
+        <div id="filter-panel" className={`${showFilters ? "block" : "hidden"} mb-6`}>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {groups.map(({ key, label, options }) => {
               if (options.length === 0) return null;
@@ -351,29 +384,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
             })}
           </div>
         </div>
-      </div>
 
-      {/* Results bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-3">
-        <p aria-live="polite" className="font-medium text-text">
-          {filteredRims.length === 1
-            ? "1 rim"
-            : `${filteredRims.length} rims`}
-        </p>
-
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={handleClearAll}
-            className="rounded-lg border border-border px-4 py-2 text-muted transition-colors duration-150 hover:border-muted/40 hover:bg-surface hover:text-text"
-          >
-            Clear all
-          </button>
-        )}
-      </div>
-
-      {/* Results container - always rendered */}
-      <div id="results" tabIndex={-1} className="min-h-[200px] scroll-mt-24">
         {/* Empty state: no published rims */}
         {rims.length === 0 && (
           <div className="py-12 text-center">
@@ -408,7 +419,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
