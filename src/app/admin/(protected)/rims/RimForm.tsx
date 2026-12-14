@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { LUGS_LABELS, CONSTRUCTION_LABELS, PROFILE_LABELS, STATUS_LABELS } from "@/lib/rims/labels";
 import { getPublicUrl } from "@/lib/storage";
+import { previewRobloxThumbnail } from "@/lib/rims/actions";
 
 interface Tag {
   id: string;
@@ -66,6 +67,26 @@ export default function RimForm({
     initialData?.image_key ? getPublicUrl(initialData.image_key) : null
   );
   const [fileError, setFileError] = useState<string | null>(null);
+  const [fileChosen, setFileChosen] = useState(false);
+
+  // Roblox fetch: only the flag is submitted, never the preview URL (the server refetches on save)
+  const [robloxPreviewUrl, setRobloxPreviewUrl] = useState<string | null>(null);
+  const [robloxError, setRobloxError] = useState<string | null>(null);
+  const [isFetching, startFetch] = useTransition();
+  const useRobloxImage = robloxPreviewUrl !== null;
+
+  const handleFetchThumbnail = () => {
+    startFetch(async () => {
+      const result = await previewRobloxThumbnail(assetId.trim());
+      if (result.previewUrl) {
+        setRobloxPreviewUrl(result.previewUrl);
+        setRobloxError(null);
+      } else {
+        setRobloxPreviewUrl(null);
+        setRobloxError(result.error ?? "Could not fetch the thumbnail.");
+      }
+    });
+  };
 
   const buildTags = tags.filter((t: Tag) => t.kind === "build");
   const styleTags = tags.filter((t: Tag) => t.kind === "style");
@@ -127,15 +148,55 @@ export default function RimForm({
           Roblox Asset ID *
           <span className="font-normal text-gray-500"> (digits only)</span>
         </label>
-        <input
-          type="text"
-          name="asset_id"
-          required
-          value={assetId}
-          onChange={(e) => setAssetId(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
-          placeholder="e.g. 123456789"
-        />
+        <div className="mt-1 flex gap-2">
+          <input
+            type="text"
+            name="asset_id"
+            required
+            value={assetId}
+            onChange={(e) => {
+              setAssetId(e.target.value);
+              // The preview belongs to the previous Asset ID, so it is stale now
+              setRobloxPreviewUrl(null);
+              setRobloxError(null);
+            }}
+            className="block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+            placeholder="e.g. 123456789"
+          />
+          <button
+            type="button"
+            onClick={handleFetchThumbnail}
+            disabled={isFetching}
+            className="whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isFetching
+              ? "Fetching..."
+              : initialData?.image_key
+                ? "Refetch from Roblox"
+                : "Fetch from Roblox"}
+          </button>
+        </div>
+        {isFetching && <p className="mt-1 text-xs text-gray-500">Fetching thumbnail...</p>}
+        {robloxError && (
+          <p role="alert" className="mt-1 text-xs text-red-600">
+            {robloxError}
+          </p>
+        )}
+        {robloxPreviewUrl && (
+          <div className="mt-2">
+            <p className="text-xs text-gray-700">Roblox thumbnail ready.</p>
+            <div className="mt-1 h-40 w-40 overflow-hidden rounded-md border border-gray-200">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={robloxPreviewUrl}
+                alt="Roblox thumbnail preview"
+                referrerPolicy="no-referrer"
+                className="h-40 w-40 object-cover"
+              />
+            </div>
+          </div>
+        )}
+        <input type="hidden" name="use_roblox_image" value={useRobloxImage ? "1" : ""} />
       </div>
 
       <div className="mb-4">
@@ -322,7 +383,7 @@ export default function RimForm({
 
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700">
-          Image
+          Image (Or upload manually)
         </label>
         <input
           type="file"
@@ -330,6 +391,7 @@ export default function RimForm({
           accept="image/jpeg,image/png,image/webp"
           onChange={(e) => {
             const file = e.target.files?.[0];
+            setFileChosen(!!file);
             if (file) {
               const maxSize = 2 * 1024 * 1024; // 2 MB
               if (file.size > maxSize) {
@@ -362,6 +424,11 @@ export default function RimForm({
         <p className="mt-1 text-xs text-gray-500">
           JPEG, PNG, or WebP. Max 2 MB. Original will not be stored.
         </p>
+        {fileChosen && useRobloxImage && (
+          <p className="mt-1 text-xs text-gray-600">
+            The uploaded file will be used instead of the Roblox thumbnail.
+          </p>
+        )}
         {initialData?.image_key && !previewImage && (
           <div className="mt-2">
             <p className="text-xs text-gray-700">Current image:</p>
