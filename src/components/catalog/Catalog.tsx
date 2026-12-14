@@ -17,6 +17,34 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
   const [showFilters, setShowFilters] = useState(false);
 
   const filterOptions = buildFilterOptions(rims);
+
+  // Key numbers and the round rim row read the full published list (`rims`), never
+  // the filtered list, so they stay fixed while search and filters change.
+  const stats = [
+    { label: "rims", value: rims.length },
+    {
+      label: "brands",
+      value: new Set(rims.map((rim) => rim.brand).filter((brand): brand is string => !!brand)).size,
+    },
+    {
+      label: "colors",
+      value: new Set(rims.map((rim) => rim.color).filter((color): color is string => !!color)).size,
+    },
+  ].filter((stat) => stat.value > 0);
+
+  // `rims` already arrives newest first from getPublishedRims().
+  const newestRims = rims.slice(0, 10);
+
+  const brandCounts = new Map<string, number>();
+  for (const rim of rims) {
+    if (rim.brand) brandCounts.set(rim.brand, (brandCounts.get(rim.brand) ?? 0) + 1);
+  }
+  const brandPicker = filterOptions.brands.map((brand) => ({
+    brand,
+    count: brandCounts.get(brand) ?? 0,
+  }));
+  const hasBrandFilter = !!selected.brand?.length;
+
   const hasAnyFilter = Object.values(selected).some((v) => v && v.length > 0);
   const hasSearch = search.trim().length > 0;
   const hasActiveFilters = hasAnyFilter || hasSearch;
@@ -159,6 +187,83 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
           Catalog
         </Link>
       </nav>
+
+      {/* Key numbers from the full list (P4). A zero count is not shown. */}
+      {stats.length > 0 && (
+        <div className="mb-8 flex flex-wrap items-baseline gap-x-10 gap-y-3 border-y border-border py-4">
+          {stats.map(({ label, value }) => (
+            <p key={label} className="flex items-baseline gap-2">
+              <span className="text-2xl font-semibold text-text">{value}</span>
+              <span className="text-[13px] text-muted">{label}</span>
+            </p>
+          ))}
+        </div>
+      )}
+
+      {/* Round rim row: the 10 newest rims (P5). Scrolls inside its own container. */}
+      {newestRims.length > 0 && (
+        <ul aria-label="Newest rims" className="mb-8 flex gap-4 overflow-x-auto pb-2">
+          {newestRims.map((rim, index) => (
+            <li key={rim.id} className="shrink-0">
+              <Link href={`/rims/${rim.slug}`} className="group flex w-20 flex-col items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={rim.thumbUrl}
+                  alt={rim.name}
+                  width={80}
+                  height={80}
+                  loading={index < 4 ? "eager" : "lazy"}
+                  decoding="async"
+                  className="h-20 w-20 rounded-full border border-border object-cover"
+                />
+                <span className="line-clamp-2 text-center text-[13px] text-muted transition-colors duration-150 group-hover:text-text">
+                  {rim.name}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Brand picker: writes the same `selected.brand` state as the Brand chips (P6). */}
+      {brandPicker.length > 0 && (
+        <div role="group" aria-label="Filter by brand" className="mb-8 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setSelected((prev) => ({ ...prev, brand: undefined }))}
+            aria-pressed={!hasBrandFilter}
+            className={`min-h-[44px] rounded-lg border px-4 py-2 text-left transition-colors duration-150 ${
+              hasBrandFilter
+                ? "border-border bg-surface text-text hover:border-muted/40"
+                : "border-accent bg-accent/10 text-accent"
+            }`}
+          >
+            <span className="block text-sm font-medium">All</span>
+          </button>
+
+          {brandPicker.map(({ brand, count }) => {
+            const isActive = !!selected.brand?.includes(brand);
+            return (
+              <button
+                key={brand}
+                type="button"
+                onClick={() => handleToggleFilter("brand", brand)}
+                aria-pressed={isActive}
+                className={`min-h-[44px] rounded-lg border px-4 py-2 text-left transition-colors duration-150 ${
+                  isActive
+                    ? "border-accent bg-accent/10 text-accent"
+                    : "border-border bg-surface text-text hover:border-muted/40"
+                }`}
+              >
+                <span className="block text-sm font-medium">{brand}</span>
+                <span className={`block text-[13px] ${isActive ? "text-accent" : "text-muted"}`}>
+                  {count} {count === 1 ? "rim" : "rims"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Filter section */}
       <div className="mb-6">
