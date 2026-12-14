@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { LUGS_LABELS, CONSTRUCTION_LABELS, PROFILE_LABELS, STATUS_LABELS } from "@/lib/rims/labels";
 import { getPublicUrl } from "@/lib/storage";
-import { previewRobloxThumbnail } from "@/lib/rims/actions";
+import { previewRobloxThumbnail, type RimFormState } from "@/lib/rims/actions";
 
 interface Tag {
   id: string;
@@ -33,7 +33,7 @@ interface RimFormProps {
   colors: Array<{ id: string; name: string }>;
   finishes: Array<{ id: string; name: string }>;
   tags: Tag[];
-  action: (formData: FormData) => Promise<void>;
+  action: (prevState: RimFormState, formData: FormData) => Promise<RimFormState>;
 }
 
 export default function RimForm({
@@ -75,6 +75,9 @@ export default function RimForm({
   const [isFetching, startFetch] = useTransition();
   const useRobloxImage = robloxPreviewUrl !== null;
 
+  // Import failures come back as state so the typed values stay on screen
+  const [formState, formAction] = useActionState(action, { error: null });
+
   const handleFetchThumbnail = () => {
     startFetch(async () => {
       const result = await previewRobloxThumbnail(assetId.trim());
@@ -104,7 +107,7 @@ export default function RimForm({
   }
 
   return (
-    <form action={action}>
+    <form action={formAction}>
       {initialData?.id && <input type="hidden" name="id" value={initialData.id} />}
 
       <div className="mb-4">
@@ -465,17 +468,24 @@ export default function RimForm({
             </option>
           ))}
         </select>
-        {status === "published" && !initialData?.image_key && !previewImage && (
+        {status === "published" && !initialData?.image_key && !previewImage && !robloxPreviewUrl && (
           <p className="mt-1 text-xs text-red-600">
             [WARNING] Image required to publish. Please upload an image first.
           </p>
         )}
-        {status === "published" && (initialData?.image_key || previewImage) && (
-          <p className="mt-1 text-xs text-green-600">
-            [OK] Image uploaded, ready to publish.
-          </p>
-        )}
+        {status === "published" &&
+          (initialData?.image_key || previewImage || robloxPreviewUrl) && (
+            <p className="mt-1 text-xs text-green-600">
+              [OK] Image ready to publish.
+            </p>
+          )}
       </div>
+
+      {formState.error && (
+        <p role="alert" className="mb-6 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          {formState.error}
+        </p>
+      )}
 
       <div className="flex justify-end gap-2">
         <button

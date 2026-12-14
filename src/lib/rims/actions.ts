@@ -32,6 +32,9 @@ export type PreviewResult = {
   error: string | null;
 };
 
+// Rim form state: an import failure is returned, not thrown, so the form keeps what was typed
+export type RimFormState = { error: string | null };
+
 const SNIFFED_MIME: Record<SniffedImageType, string> = {
   png: "image/png",
   jpeg: "image/jpeg",
@@ -136,7 +139,10 @@ export async function previewRobloxThumbnail(assetId: string): Promise<PreviewRe
   return { state, previewUrl: imageUrl, error: null };
 }
 
-export async function createRim(formData: FormData) {
+export async function createRim(
+  _prevState: RimFormState,
+  formData: FormData
+): Promise<RimFormState> {
   const { supabase } = await requireAdmin();
 
   const name = formData.get("name") as string;
@@ -196,11 +202,17 @@ export async function createRim(formData: FormData) {
   if (status === "published" && !file && !useRobloxImage) {
     throw new Error("Cannot publish rim without an image. Please choose an image.");
   }
-  const image = file
-    ? await prepareImage(file)
-    : useRobloxImage
-      ? await importRobloxImage(assetId.trim())
-      : null;
+  let image: ProcessedImage | null = null;
+  if (file) {
+    image = await prepareImage(file);
+  } else if (useRobloxImage) {
+    // R7: return the error so the form keeps what the owner typed instead of crashing
+    try {
+      image = await importRobloxImage(assetId.trim());
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
+  }
 
   // The rim is always inserted as a draft; publishing happens after the image is attached
   const insertData: Record<string, unknown> = {
@@ -264,7 +276,10 @@ export async function createRim(formData: FormData) {
   redirect("/admin/rims");
 }
 
-export async function updateRim(formData: FormData) {
+export async function updateRim(
+  _prevState: RimFormState,
+  formData: FormData
+): Promise<RimFormState> {
   const { supabase } = await requireAdmin();
 
   const id = formData.get("id") as string;
@@ -331,11 +346,17 @@ export async function updateRim(formData: FormData) {
   // by Asset ID. All fetching and processing happens before touching anything.
   const file = getImageFile(formData);
   const useRobloxImage = !file && formData.get("use_roblox_image") === "1";
-  const image = file
-    ? await prepareImage(file)
-    : useRobloxImage
-      ? await importRobloxImage(assetId.trim())
-      : null;
+  let image: ProcessedImage | null = null;
+  if (file) {
+    image = await prepareImage(file);
+  } else if (useRobloxImage) {
+    // R7: return the error so the existing image stays and nothing is written
+    try {
+      image = await importRobloxImage(assetId.trim());
+    } catch (e) {
+      return { error: errorMessage(e) };
+    }
+  }
 
   if (status === "published" && !image && !canPublish(existingRim?.image_key ?? null)) {
     throw new Error("Cannot publish rim without an image. Please choose an image.");

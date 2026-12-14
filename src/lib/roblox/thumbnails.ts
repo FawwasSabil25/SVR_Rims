@@ -62,7 +62,7 @@ export async function fetchThumbnailInfo(assetId: string): Promise<ThumbnailInfo
   }
 
   if (response.status !== 200) {
-    return { ok: false, error: `Roblox returned HTTP ${response.status}.` };
+    return { ok: false, error: "Roblox returned an unexpected response. Try again in a moment." };
   }
 
   let payload: unknown;

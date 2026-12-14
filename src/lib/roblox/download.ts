@@ -32,7 +32,7 @@ export async function downloadThumbnail(imageUrl: string): Promise<DownloadResul
 
   // Guard 4: HTTP 200 only
   if (response.status !== 200) {
-    return { ok: false, error: `Thumbnail download failed (HTTP ${response.status}).` };
+    return { ok: false, error: "Could not download the thumbnail from Roblox." };
   }
 
   if (!response.body) {
