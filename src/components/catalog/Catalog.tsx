@@ -128,7 +128,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 pt-24 pb-12 md:px-6">
+    <div className="w-full px-4 pt-24 pb-12 md:px-6">
       {/* Skip link */}
       <a
         href="#results"
@@ -176,10 +176,10 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         </div>
       </header>
 
-      {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). */}
+      {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). Its width matches the content gutters (16px, 24px) so the two line up edge to edge. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-32px)] max-w-[1400px] items-center justify-between rounded-full border border-border bg-surface/80 px-2 backdrop-blur-md md:w-[calc(100%-48px)]"
+        className="fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-32px)] items-center justify-between rounded-full border border-border bg-surface/80 px-2 backdrop-blur-md md:w-[calc(100%-48px)]"
       >
         <Link
           href="/"
