@@ -210,10 +210,11 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
 
       {/* Round rim layers (P5): every rim, three looping rows, thumbnails only. The
           name appears on hover or keyboard focus, the hovered rim grows slightly, and
-          the row pauses while hovered. Rows 2 and 3 and every duplicated copy are
-          hidden from assistive tech so the links are announced once. */}
+          the row pauses while hovered. The strip is full-bleed so the wheels run to both
+          screen edges. Rows 2 and 3 and every duplicated copy are hidden from assistive
+          tech so the links are announced once. */}
       {marqueeBase.length > 0 && (
-        <div className="mb-8 flex flex-col gap-4">
+        <div className="catalog-bleed mb-8 flex flex-col gap-4">
           {marqueeLayers.map((layer, layerIndex) => {
             const isExposedLayer = layerIndex === 0;
             const doubled = [...layer, ...layer];
@@ -221,7 +222,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
             return (
               <div
                 key={layerIndex}
-                className="overflow-hidden px-1 py-2"
+                className="overflow-hidden py-2"
                 aria-hidden={isExposedLayer ? undefined : true}
               >
                 <ul

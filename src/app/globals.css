@@ -49,11 +49,22 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  /* The round rim strip is full-bleed (see .catalog-bleed). `clip` cuts the few pixels
+     of 100vw that sit under a classic scrollbar, so the page never scrolls sideways,
+     without turning the shell into a scroll container. */
+  overflow-x: clip;
 }
 
 .catalog-shell :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Breaks a block out of the 1400px content column so it reaches both screen edges.
+   The parent keeps its padding; the negative inline margins cancel the centring and
+   the padding, leaving a box exactly as wide as the viewport. */
+.catalog-bleed {
+  margin-inline: calc(50% - 50vw);
 }
 
 /* Round rim layers (Stage 7a task 3). Owner-directed motion: each layer loops
