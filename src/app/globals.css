@@ -56,6 +56,50 @@ body {
   outline-offset: 2px;
 }
 
+/* Round rim layers (Stage 7a task 3). Owner-directed motion: each layer loops
+   horizontally, pauses while hovered or focused, and stops for reduced motion. */
+@keyframes catalog-marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes catalog-marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.catalog-marquee {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.catalog-marquee-left {
+  animation-name: catalog-marquee-left;
+}
+
+.catalog-marquee-right {
+  animation-name: catalog-marquee-right;
+}
+
+.catalog-marquee:hover,
+.catalog-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-marquee {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .catalog-shell *,
   .catalog-shell *::before,

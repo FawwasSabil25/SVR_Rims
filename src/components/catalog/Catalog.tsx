@@ -18,7 +18,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
 
   const filterOptions = buildFilterOptions(rims);
 
-  // Key numbers and the round rim row read the full published list (`rims`), never
+  // Key numbers and the round rim layers read the full published list (`rims`), never
   // the filtered list, so they stay fixed while search and filters change.
   const stats = [
     { label: "rims", value: rims.length },
@@ -32,8 +32,16 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     },
   ].filter((stat) => stat.value > 0);
 
-  // `rims` already arrives newest first from getPublishedRims().
-  const newestRims = rims.slice(0, 10);
+  // Round rim layers: every published rim, in three looping layers. One layer repeats
+  // the list until it is wider than the widest screen (16 items x 96px > 1400px), then
+  // the layer is doubled so the -50% loop has no seam. Each layer starts at a different
+  // rim so the three do not look identical.
+  const marqueeRepeat = rims.length > 0 ? Math.max(1, Math.ceil(16 / rims.length)) : 0;
+  const marqueeBase = Array.from({ length: marqueeRepeat }, () => rims).flat();
+  const marqueeLayers = [0, 1, 2].map((layer) => {
+    const offset = Math.floor((marqueeBase.length * layer) / 3);
+    return [...marqueeBase.slice(offset), ...marqueeBase.slice(0, offset)];
+  });
 
   const brandCounts = new Map<string, number>();
   for (const rim of rims) {
@@ -200,29 +208,68 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         </div>
       )}
 
-      {/* Round rim row: the 10 newest rims (P5). Scrolls inside its own container. */}
-      {newestRims.length > 0 && (
-        <ul aria-label="Newest rims" className="mb-8 flex gap-4 overflow-x-auto pb-2">
-          {newestRims.map((rim, index) => (
-            <li key={rim.id} className="shrink-0">
-              <Link href={`/rims/${rim.slug}`} className="group flex w-20 flex-col items-center gap-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={rim.thumbUrl}
-                  alt={rim.name}
-                  width={80}
-                  height={80}
-                  loading={index < 4 ? "eager" : "lazy"}
-                  decoding="async"
-                  className="h-20 w-20 rounded-full border border-border object-cover"
-                />
-                <span className="line-clamp-2 text-center text-[13px] text-muted transition-colors duration-150 group-hover:text-text">
-                  {rim.name}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {/* Round rim layers (P5): every rim, three looping rows, thumbnails only. The
+          name appears on hover or keyboard focus, the hovered rim grows slightly, and
+          the row pauses while hovered. Rows 2 and 3 and every duplicated copy are
+          hidden from assistive tech so the links are announced once. */}
+      {marqueeBase.length > 0 && (
+        <div className="mb-8 flex flex-col gap-4">
+          {marqueeLayers.map((layer, layerIndex) => {
+            const isExposedLayer = layerIndex === 0;
+            const doubled = [...layer, ...layer];
+
+            return (
+              <div
+                key={layerIndex}
+                className="overflow-hidden px-1 py-2"
+                aria-hidden={isExposedLayer ? undefined : true}
+              >
+                <ul
+                  className={`flex w-max catalog-marquee ${
+                    layerIndex % 2 === 0 ? "catalog-marquee-right" : "catalog-marquee-left"
+                  }`}
+                  style={{ animationDuration: `${Math.round((layer.length * 96) / 40)}s` }}
+                >
+                  {doubled.map((rim, index) => {
+                    const isDuplicateCopy = index >= layer.length;
+                    const isHiddenLink = !isExposedLayer || isDuplicateCopy;
+                    const isEager = isExposedLayer && !isDuplicateCopy && index < 4;
+
+                    return (
+                      <li key={`${rim.id}-${index}`} className="pr-4">
+                        <Link
+                          href={`/rims/${rim.slug}`}
+                          tabIndex={isHiddenLink ? -1 : undefined}
+                          aria-hidden={isHiddenLink || undefined}
+                          className="group relative flex w-20 items-center justify-center"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={rim.thumbUrl}
+                            alt={isHiddenLink ? "" : rim.name}
+                            width={80}
+                            height={80}
+                            loading={isEager ? "eager" : "lazy"}
+                            decoding="async"
+                            className="h-20 w-20 rounded-full border border-border object-cover transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110"
+                          />
+                          {/* Name only on hover or keyboard focus; overlays the circle so
+                              the rows keep no reserved space. */}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute bottom-1 left-1/2 max-w-[7rem] -translate-x-1/2 truncate rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] text-text opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                          >
+                            {rim.name}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
       )}
 
       {/* Brand picker: writes the same `selected.brand` state as the Brand chips (P6). */}
