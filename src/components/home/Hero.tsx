@@ -3,6 +3,8 @@ import { join } from "node:path";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { HOME_PHOTOS } from "@/lib/home-photos";
+import type { PublishedRim } from "@/lib/catalog/query";
+import HeroSearch from "./HeroSearch";
 
 // One source of truth for the hero stripe geometry. The bands and the opaque
 // backing polygon are both derived from these points, so they cannot drift apart.
@@ -50,7 +52,11 @@ function publicFileExists(path?: string) {
   return existsSync(join(process.cwd(), "public", path.replace(/^\/+/, "")));
 }
 
-export default function Hero() {
+type HeroProps = {
+  rims: PublishedRim[];
+};
+
+export default function Hero({ rims }: HeroProps) {
   const [heroPhoto] = HOME_PHOTOS;
   const heroSrc = publicFileExists(heroPhoto?.src) ? heroPhoto?.src : undefined;
   const heroSrcSmall = publicFileExists(heroPhoto?.srcSmall) ? heroPhoto?.srcSmall : undefined;
@@ -127,6 +133,7 @@ export default function Hero() {
         >
           Browse catalog
         </Link>
+        <HeroSearch rims={rims} />
       </div>
     </section>
   );

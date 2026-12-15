@@ -27,7 +27,7 @@ export default async function Home() {
       <SiteNav rimCount={rims.length} brandCount={brandCount} current="home" />
       <main className="flex-1">
         <div className="w-full px-6 pt-24 pb-12 md:px-10">
-          <Hero />
+          <Hero rims={rims} />
           <RimNameStrip rims={rims} />
           <FreshArrivals rims={rims} />
           <BrowseByBrand rims={rims} />
