@@ -30,10 +30,10 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
   return (
     <section aria-label="Rim names" className="mb-16">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-muted">Jump to a rim</p>
+        <p className="text-[18px] text-muted">Jump to a rim</p>
         <Link
           href="/catalog"
-          className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-border px-4 text-sm font-semibold text-text transition-colors duration-150 hover:border-muted/40"
+          className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-border px-4 text-lg font-semibold text-text transition-colors duration-150 hover:border-muted/40"
         >
           View all
         </Link>
@@ -59,7 +59,7 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
                 <li key={rim.id} className="shrink-0 pr-14">
                   <Link
                     href={`/rims/${rim.slug}`}
-                    className="block max-w-[20ch] truncate text-[clamp(2.5rem,4vw,4.5rem)] font-semibold text-muted transition-colors duration-150 hover:text-text focus-visible:text-text"
+                    className="block max-w-[20ch] truncate text-[clamp(2rem,3vw,3.25rem)] font-semibold text-muted transition-colors duration-150 hover:text-text focus-visible:text-text"
                   >
                     {rim.name}
                   </Link>
@@ -75,7 +75,7 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
                 >
                   {names.map((rim) => (
                     <li key={`copy-${copyIndex}-${rim.id}`} className="shrink-0 pr-14">
-                      <span className="block max-w-[20ch] truncate text-[clamp(2.5rem,4vw,4.5rem)] font-semibold text-muted">
+                      <span className="block max-w-[20ch] truncate text-[clamp(2rem,3vw,3.25rem)] font-semibold text-muted">
                         {rim.name}
                       </span>
                     </li>
@@ -92,7 +92,7 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
                 <ul key={copyIndex} className="flex shrink-0 items-center">
                   {names.map((rim) => (
                     <li key={`half-${copyIndex}-${rim.id}`} className="shrink-0 pr-14">
-                      <span className="block max-w-[20ch] truncate text-[clamp(2.5rem,4vw,4.5rem)] font-semibold text-muted">
+                      <span className="block max-w-[20ch] truncate text-[clamp(2rem,3vw,3.25rem)] font-semibold text-muted">
                         {rim.name}
                       </span>
                     </li>
