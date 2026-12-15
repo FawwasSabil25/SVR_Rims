@@ -6,6 +6,7 @@ import { PublishedRim } from "@/lib/catalog/query";
 import { matchesSearch, matchesFilters, buildFilterOptions, FilterState } from "@/lib/catalog/filter";
 import RimCard, { specLabel } from "./RimCard";
 import SiteNav from "./SiteNav";
+import StatsRow from "./StatsRow";
 
 type CatalogProps = {
   rims: PublishedRim[];
@@ -19,28 +20,6 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
 
   const filterOptions = buildFilterOptions(rims);
-
-  // Key numbers and the round rim layers read the full published list (`rims`), never
-  // the filtered list, so they stay fixed while search and filters change.
-  const stats = [
-    { label: "Rims", value: rims.length },
-    {
-      label: "Brands",
-      value: new Set(rims.map((rim) => rim.brand).filter((brand): brand is string => !!brand)).size,
-    },
-    {
-      label: "Colors",
-      value: new Set(rims.map((rim) => rim.color).filter((color): color is string => !!color)).size,
-    },
-    {
-      label: "Finishes",
-      value: new Set(rims.map((rim) => rim.finish).filter((finish): finish is string => !!finish)).size,
-    },
-    {
-      label: "Newest",
-      value: rims[0]?.name ?? "",
-    },
-  ].filter((stat) => stat.value !== 0 && stat.value !== "");
 
   // Round rim layers: every published rim, in three looping layers. One layer repeats
   // the list until it is wider than the widest screen (16 items x 96px > 1400px), then
@@ -256,27 +235,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
       />
 
       {/* Key numbers from the full list (P4). A zero count is not shown. */}
-      {stats.length > 0 && (
-        <div className="mb-8 border-y border-border">
-          <dl className="grid grid-cols-1 md:grid-flow-col md:auto-cols-fr md:grid-cols-none">
-            {stats.map(({ label, value }, index) => (
-              <div
-                key={label}
-                className={`min-w-0 border-border py-5 md:border-l md:px-6 ${
-                  index === 0 ? "pl-0 pr-0 md:pl-0 md:pr-6" : "border-t pl-0 md:border-t-0"
-                }`}
-              >
-                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-                  {label}
-                </dt>
-                <dd className="mt-2 truncate text-[clamp(1.75rem,2.6vw,2.75rem)] font-bold leading-none tracking-[-0.03em] text-text">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
+      <StatsRow rims={rims} className="mb-8" />
 
       {/* Round rim layers (P5): every rim, three looping rows, thumbnails only. The
           name appears on hover or keyboard focus, the hovered rim grows slightly, and

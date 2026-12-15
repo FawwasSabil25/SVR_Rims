@@ -1,7 +1,10 @@
-export default function Stats() {
-  return (
-    <section className="mb-16">
-      <h2 className="text-xl font-bold tracking-tight text-text md:text-2xl">Stats</h2>
-    </section>
-  );
+import StatsRow from "@/components/catalog/StatsRow";
+import { PublishedRim } from "@/lib/catalog/query";
+
+type StatsProps = {
+  rims: PublishedRim[];
+};
+
+export default function Stats({ rims }: StatsProps) {
+  return <StatsRow rims={rims} className="mb-16" />;
 }
