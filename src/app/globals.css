@@ -453,16 +453,23 @@ body {
 
 @media (min-width: 1100px) {
   .home-hero {
-    /* Room for the car (57vw wide, 2:1) above the stripe plus a 2rem top gap. */
-    min-height: calc(
-      57vw / 2 + 100vw * var(--hero-stripe-drop) / var(--hero-stripe-width) + 2rem
-    );
+    /* Fill exactly the first screen; min-height lets short, tall content grow. */
+    min-height: 100vh;
+    min-height: 100svh;
   }
 
   .home-hero-content {
     order: 0;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
     width: 43%;
     padding: 7rem 1.5rem 0 2.5rem;
+  }
+
+  .home-hero-content > a {
+    align-self: flex-start;
   }
 
   .home-hero-media {
