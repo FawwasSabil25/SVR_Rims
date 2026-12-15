@@ -119,12 +119,12 @@ export default function Hero({ rims }: HeroProps) {
       {/* Layer 4: text and button sit above the image. */}
       <div className="home-hero-content">
         <h1 className="display-heading text-[clamp(2.5rem,6vw,5rem)] leading-[0.9] tracking-[-0.04em] text-text">
-          Find your style
+          From the Community,
           <br />
-          define your build.
+          For the community.
         </h1>
         <p className="mt-6 max-w-[540px] text-[18px] leading-relaxed text-muted">
-          Browse the collection of custom rims for your build, compare the specs,
+          Browse the collection of custom rims for your roblox build, compare the specs,
           and get the style you need.
         </p>
         <Link
