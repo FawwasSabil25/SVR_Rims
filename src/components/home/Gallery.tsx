@@ -6,7 +6,7 @@ export default function Gallery() {
 
   return (
     <section className="mb-16">
-      <h2 className="text-[32px] font-bold tracking-tight text-text">Gallery</h2>
+      <h2 className="display-heading text-[32px] tracking-tight text-text">Gallery</h2>
       <div className="mt-6 overflow-clip rounded-xl border border-border [overflow-clip-margin:1px]">
         <div className="-ml-px -mt-px grid grid-cols-2 min-[768px]:grid-cols-3 min-[1100px]:grid-cols-4">
           {galleryPhotos.map((photo, index) => (

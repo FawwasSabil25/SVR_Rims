@@ -316,7 +316,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
       <section id="results" tabIndex={-1} className="min-h-[200px] scroll-mt-24">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-xl font-bold tracking-tight text-text md:text-2xl">All rims</h2>
+            <h2 className="display-heading text-xl tracking-tight text-text md:text-2xl">All rims</h2>
             <p aria-live="polite" className="text-sm text-muted">
               {filteredRims.length === 1 ? "1 rim" : `${filteredRims.length} rims`}
             </p>

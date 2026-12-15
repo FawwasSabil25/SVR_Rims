@@ -165,3 +165,11 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Stage 7c display headings: bold uppercase italic in the existing family. */
+.display-heading {
+  font-family: inherit;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+}

@@ -18,7 +18,7 @@ export default function FreshArrivals({ rims }: FreshArrivalsProps) {
 
   return (
     <section className="mb-16">
-      <h1 className="text-[40px] font-bold tracking-tight text-text">Fresh arrivals</h1>
+      <h1 className="display-heading text-[40px] tracking-tight text-text">Fresh arrivals</h1>
       <div className="mt-6 overflow-clip rounded-xl border border-border [overflow-clip-margin:1px]">
         <div className="-ml-px -mt-px grid grid-cols-2 min-[768px]:grid-cols-4">
           {newest.map((rim, index) => (
