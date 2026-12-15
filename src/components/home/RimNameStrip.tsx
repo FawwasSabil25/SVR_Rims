@@ -37,8 +37,8 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
       <div
         className={
           animate
-            ? "overflow-hidden motion-reduce:overflow-x-auto"
-            : "overflow-x-auto"
+            ? "catalog-bleed overflow-hidden px-[calc((100vw_-_100%)/2)] motion-reduce:overflow-x-auto"
+            : "catalog-bleed overflow-x-auto px-[calc((100vw_-_100%)/2)]"
         }
       >
         <div
