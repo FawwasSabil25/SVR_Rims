@@ -22,15 +22,13 @@ export default async function NewRimPage() {
         </p>
       </div>
 
-      <div className="rounded-xl border border-border bg-bg p-4 sm:p-6">
-        <RimForm
-          brands={brands}
-          colors={colors}
-          finishes={finishes}
-          tags={tags}
-          action={createRim}
-        />
-      </div>
+      <RimForm
+        brands={brands}
+        colors={colors}
+        finishes={finishes}
+        tags={tags}
+        action={createRim}
+      />
     </div>
   );
 }
