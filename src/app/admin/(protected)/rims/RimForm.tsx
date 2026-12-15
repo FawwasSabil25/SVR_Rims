@@ -62,6 +62,7 @@ export default function RimForm({
   const [styleTagIds, setStyleTagIds] = useState<string[]>(
     initialData?.style_tags ?? []
   );
+  const [newTagKind, setNewTagKind] = useState<"build" | "style">("build");
 
   // Master data lists are state so quick add can extend them without leaving the page
   const [brandOptions, setBrandOptions] = useState(brands);
@@ -107,8 +108,7 @@ export default function RimForm({
     });
   };
 
-  const buildTags = tagOptions.filter((t: Tag) => t.kind === "build");
-  const styleTags = tagOptions.filter((t: Tag) => t.kind === "style");
+  const sortedTags = [...tagOptions].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
@@ -347,84 +347,59 @@ export default function RimForm({
       <section>
         <h3 className="mb-4 text-base font-semibold text-text">Tags</h3>
 
-        <div className="space-y-4">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Build Tags</p>
-              <QuickAdd
-                label="Build tag"
-                add={(tagName) => quickAddTag(tagName, "build")}
-                onAdded={(item) => {
-                  setTagOptions((prev) => [...prev, { ...item, kind: "build" }]);
-                  setBuildTagIds((prev) => [...prev, item.id]);
-                }}
-              />
-            </div>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {buildTags.map((tag) => (
-                <label
-                  key={tag.id}
-                  className="admin-choice"
-                >
-                  <input
-                    type="checkbox"
-                    name="build_tags"
-                    value={tag.id}
-                    checked={buildTagIds.includes(tag.id)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setBuildTagIds((prev) => [...prev, tag.id]);
-                      } else {
-                        setBuildTagIds((prev) =>
-                          prev.filter((id) => id !== tag.id)
-                        );
-                      }
-                    }}
-                  />
-                  <span>{tag.name}</span>
-                </label>
-              ))}
-            </div>
+            <label htmlFor="new-tag-group" className="block text-xs font-medium text-muted">
+              Internal group
+            </label>
+            <select
+              id="new-tag-group"
+              value={newTagKind}
+              onChange={(e) => setNewTagKind(e.target.value as "build" | "style")}
+              className="admin-input mt-1"
+            >
+              <option value="build">Build</option>
+              <option value="style">Style</option>
+            </select>
+            <p className="mt-1 text-xs text-muted">Not shown to visitors.</p>
           </div>
+          <QuickAdd
+            label="Tag"
+            add={(tagName) => quickAddTag(tagName, newTagKind)}
+            onAdded={(item) => {
+              setTagOptions((prev) => [...prev, { ...item, kind: newTagKind }]);
+              if (newTagKind === "build") {
+                setBuildTagIds((prev) => [...prev, item.id]);
+              } else {
+                setStyleTagIds((prev) => [...prev, item.id]);
+              }
+            }}
+          />
+        </div>
 
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Style Tags</p>
-              <QuickAdd
-                label="Style tag"
-                add={(tagName) => quickAddTag(tagName, "style")}
-                onAdded={(item) => {
-                  setTagOptions((prev) => [...prev, { ...item, kind: "style" }]);
-                  setStyleTagIds((prev) => [...prev, item.id]);
-                }}
-              />
-            </div>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {styleTags.map((tag) => (
-                <label
-                  key={tag.id}
-                  className="admin-choice"
-                >
-                  <input
-                    type="checkbox"
-                    name="style_tags"
-                    value={tag.id}
-                    checked={styleTagIds.includes(tag.id)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setStyleTagIds((prev) => [...prev, tag.id]);
-                      } else {
-                        setStyleTagIds((prev) =>
-                          prev.filter((id) => id !== tag.id)
-                        );
-                      }
-                    }}
-                  />
-                  <span>{tag.name}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {sortedTags.map((tag) => {
+            const isBuild = tag.kind === "build";
+            return (
+              <label key={tag.id} className="admin-choice">
+                <input
+                  type="checkbox"
+                  name={isBuild ? "build_tags" : "style_tags"}
+                  value={tag.id}
+                  checked={(isBuild ? buildTagIds : styleTagIds).includes(tag.id)}
+                  onChange={(e) => {
+                    const setIds = isBuild ? setBuildTagIds : setStyleTagIds;
+                    if (e.target.checked) {
+                      setIds((prev) => [...prev, tag.id]);
+                    } else {
+                      setIds((prev) => prev.filter((id) => id !== tag.id));
+                    }
+                  }}
+                />
+                <span>{tag.name}</span>
+              </label>
+            );
+          })}
         </div>
       </section>
 
