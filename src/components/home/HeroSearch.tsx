@@ -74,6 +74,7 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
         >
           <form
             role="search"
+            aria-label="Search rims"
             action="/catalog"
             method="get"
             onSubmit={handleSubmit}
