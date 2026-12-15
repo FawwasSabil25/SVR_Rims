@@ -1,14 +1,8 @@
 @import "tailwindcss";
 
+/* Shared palette, light theme (default). Used by the public pages
+   (.catalog-shell) and the admin (.admin-shell). */
 :root {
-  /* Admin shell keeps the original page colors until Stage 7d. */
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-/* Public palette, light theme (default). Scoped to .catalog-shell so the admin
-   colors above stay untouched until Stage 7d. */
-.catalog-shell {
   --bg: #FFFFFF;
   --band: #ECE6DB;
   --surface: #F6F3EE;
@@ -28,7 +22,7 @@
 }
 
 /* Dark theme: an explicit data-theme attribute always wins. */
-:root[data-theme="dark"] .catalog-shell {
+:root[data-theme="dark"] {
   --bg: #0B1020;
   --band: #0F1731;
   --surface: #131B33;
@@ -49,7 +43,7 @@
 
 /* With no theme attribute, follow the device setting (light is the default). */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .catalog-shell {
+  :root:not([data-theme]) {
     --bg: #0B1020;
     --band: #0F1731;
     --surface: #131B33;
@@ -80,27 +74,17 @@
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
   --color-accent-surface: var(--accent-surface);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Public catalog shell. Scoped so the admin UI is unchanged until Stage 7d. */
+/* Public catalog shell. */
 .catalog-shell {
   background: var(--bg);
   color: var(--text);
@@ -112,6 +96,18 @@ body {
 }
 
 .catalog-shell :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Admin shell: shared palette and type, plain and dense. */
+.admin-shell {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.admin-shell :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -170,7 +166,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .catalog-shell *,
   .catalog-shell *::before,
-  .catalog-shell *::after {
+  .catalog-shell *::after,
+  .admin-shell *,
+  .admin-shell *::before,
+  .admin-shell *::after {
     transition-duration: 0.01ms !important;
   }
 }

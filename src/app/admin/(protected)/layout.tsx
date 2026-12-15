@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { signOut } from "@/app/admin/logout/actions";
 import type { Metadata } from "next";
 import Link from "next/link";
+import ThemeToggle from "@/components/catalog/ThemeToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -41,36 +42,52 @@ export default async function ProtectedLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <h1 className="text-xl font-semibold text-gray-900">
-              Admin Dashboard
-            </h1>
-            <nav className="flex flex-wrap gap-2">
+    <div className="admin-shell flex min-h-screen flex-col">
+      <a
+        href="#admin-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-text"
+      >
+        Skip to main content
+      </a>
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6">
+          <h1 className="text-lg font-bold tracking-tight text-text">
+            Admin Dashboard
+          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <nav aria-label="Admin" className="flex flex-wrap items-center gap-1">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                  className="inline-flex min-h-[40px] items-center rounded-md px-3 text-sm font-semibold text-muted transition-colors duration-150 hover:bg-bg hover:text-text"
                 >
                   {item.name}
                 </Link>
               ))}
             </nav>
+            <ThemeToggle />
             <form action={signOut}>
               <button
                 type="submit"
-                className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="inline-flex min-h-[40px] items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90"
               >
                 Sign out
               </button>
             </form>
           </div>
         </div>
+        <div aria-hidden="true" className="pointer-events-none flex select-none flex-col gap-0.5">
+          <div className="h-[3px] bg-[var(--stripe-1)]" />
+          <div className="h-[3px] bg-[var(--stripe-2)]" />
+          <div className="h-[3px] bg-[var(--stripe-3)]" />
+        </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main
+        id="admin-main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-6 md:py-8"
+      >
         {children}
       </main>
     </div>
