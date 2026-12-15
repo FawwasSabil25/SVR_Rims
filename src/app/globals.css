@@ -1,19 +1,66 @@
 @import "tailwindcss";
 
 :root {
-  /* Public catalog palette, neutral baseline until Stage 7c. */
-  --bg: #111214;
-  --surface: #1A1C20;
-  --border: #2A2D33;
-  --text: #F2F3F5;
-  --muted: #9AA0AA;
-  --accent: #FF7A1A;
-  --accent-text: #111214;
-  --focus: #FF7A1A;
-
   /* Admin shell keeps the original page colors until Stage 7d. */
   --background: #ffffff;
   --foreground: #171717;
+}
+
+/* Public palette, light theme (default). Scoped to .catalog-shell so the admin
+   colors above stay untouched until Stage 7d. */
+.catalog-shell {
+  --bg: #FFFFFF;
+  --surface: #F6F3EE;
+  --border: #93836B;
+  --border-hover: #6F6353;
+  --text: #16181C;
+  --muted: #565C66;
+  --accent: #C62A1F;
+  --accent-text: #FFFFFF;
+  --accent-surface: #F9EAE9;
+  --focus: #C62A1F;
+  --highlight-surface: #EBE8E4;
+  --stripe-1: #D7261E;
+  --stripe-2: #F26A1B;
+  --stripe-3: #F5B800;
+}
+
+/* Dark theme: an explicit data-theme attribute always wins. */
+:root[data-theme="dark"] .catalog-shell {
+  --bg: #0B1020;
+  --surface: #131B33;
+  --border: #5B6FA9;
+  --border-hover: #7E93C7;
+  --text: #EEF2FA;
+  --muted: #9AA6C0;
+  --accent: #5AA9FF;
+  --accent-text: #0B1020;
+  --accent-surface: #131F36;
+  --focus: #5AA9FF;
+  --highlight-surface: #1E263D;
+  --stripe-1: #1F4FBF;
+  --stripe-2: #2E7BE8;
+  --stripe-3: #6CB6FF;
+}
+
+/* With no theme attribute, follow the device setting (light is the default). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .catalog-shell {
+    --bg: #0B1020;
+    --surface: #131B33;
+    --border: #5B6FA9;
+    --border-hover: #7E93C7;
+    --text: #EEF2FA;
+    --muted: #9AA6C0;
+    --accent: #5AA9FF;
+    --accent-text: #0B1020;
+    --accent-surface: #131F36;
+    --focus: #5AA9FF;
+    --highlight-surface: #1E263D;
+    --stripe-1: #1F4FBF;
+    --stripe-2: #2E7BE8;
+    --stripe-3: #6CB6FF;
+  }
 }
 
 @theme inline {
