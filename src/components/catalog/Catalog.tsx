@@ -140,8 +140,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     { key: "lugs", label: "Lugs Pattern", options: filterOptions.lugs },
     { key: "construction", label: "Rim Construction", options: filterOptions.constructions },
     { key: "profile", label: "Rim Profile", options: filterOptions.profiles },
-    { key: "buildTags", label: "Build tags", options: filterOptions.buildTags },
-    { key: "styleTags", label: "Style tags", options: filterOptions.styleTags },
+    { key: "tags", label: "Tags", options: filterOptions.tags },
   ];
 
   const renderChip = (group: keyof FilterState, value: string) => {
