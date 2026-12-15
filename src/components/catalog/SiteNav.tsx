@@ -11,7 +11,7 @@ export default function SiteNav({ rimCount, brandCount, current }: SiteNavProps)
   return (
     <nav
       aria-label="Main"
-      className="site-nav fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-48px)] items-center justify-between gap-2 rounded-full border border-nav-border bg-nav-bg px-2 py-2 backdrop-blur-md md:w-[calc(100%-80px)] md:gap-0 md:px-3"
+      className="site-nav fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-48px)] items-center justify-between gap-2 rounded-full bg-nav-bg px-2 py-2 backdrop-blur-md md:w-[calc(100%-80px)] md:gap-0 md:px-3"
     >
       <Link
         href="/"
