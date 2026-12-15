@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { signIn } from "./actions";
+import ThemeToggle from "@/components/catalog/ThemeToggle";
 
 
 
@@ -20,17 +21,20 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
+    <div className="admin-shell relative flex min-h-full flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-text">
+        <h2 className="text-center text-2xl/9 font-bold tracking-tight text-text">
           Sign in to your admin account
         </h2>
       </div>
 
-      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form action={signIn} className="space-y-6">
+      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-sm">
+        <form action={signIn} className="space-y-6 rounded-xl border border-border bg-surface p-6">
           <div>
-            <label htmlFor="email" className="block text-sm/6 font-medium text-gray-900">
+            <label htmlFor="email" className="block text-sm/6 font-medium text-text">
               Email address
             </label>
             <div className="mt-2">
@@ -40,7 +44,7 @@ export default async function LoginPage() {
                 type="email"
                 autoComplete="email"
                 required
-                className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+                className="admin-input w-full"
                 placeholder="admin@example.com"
               />
             </div>
@@ -48,7 +52,7 @@ export default async function LoginPage() {
 
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor="password" className="block text-sm/6 font-medium text-gray-900">
+              <label htmlFor="password" className="block text-sm/6 font-medium text-text">
                 Password
               </label>
             </div>
@@ -59,7 +63,7 @@ export default async function LoginPage() {
                 type="password"
                 autoComplete="current-password"
                 required
-                className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+                className="admin-input w-full"
               />
             </div>
           </div>
@@ -67,7 +71,7 @@ export default async function LoginPage() {
           <div>
             <button
               type="submit"
-              className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="admin-btn admin-btn-primary w-full"
             >
               Sign in
             </button>
