@@ -347,8 +347,7 @@ export default function RimForm({
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted">
                     {FINISH_GUIDE.map(([term, explanation]) => (
                       <li key={term}>
-                        <span className="font-medium text-text">{term}</span> (
-                        {explanation})
+                        <span className="font-medium text-text">{term}</span> ({explanation})
                       </li>
                     ))}
                   </ul>
@@ -394,12 +393,15 @@ export default function RimForm({
             group
             description="How the wheel bolts on: 4, 5, or 6 lugs (bolts), or Centerlocks (one large center nut)."
           >
-            <ChoiceChips
-              name="lugs_pattern"
-              value={lugsPattern}
-              options={LUGS_OPTIONS}
-              onChange={setLugsPattern}
-            />
+            {({ describedBy }) => (
+              <ChoiceChips
+                name="lugs_pattern"
+                value={lugsPattern}
+                options={LUGS_OPTIONS}
+                onChange={setLugsPattern}
+                describedBy={describedBy}
+              />
+            )}
           </FormField>
 
           <FormField
@@ -408,12 +410,15 @@ export default function RimForm({
             group
             description="How the wheel is built: Monoblock (one piece), 2-piece (face and barrel), or 3-piece (face, barrel, and outer lip)."
           >
-            <ChoiceChips
-              name="construction"
-              value={construction}
-              options={CONSTRUCTION_OPTIONS}
-              onChange={setConstruction}
-            />
+            {({ describedBy }) => (
+              <ChoiceChips
+                name="construction"
+                value={construction}
+                options={CONSTRUCTION_OPTIONS}
+                onChange={setConstruction}
+                describedBy={describedBy}
+              />
+            )}
           </FormField>
 
           <FormField
@@ -422,12 +427,15 @@ export default function RimForm({
             group
             description="How far the face dips inward: Flat (no dish), Dish (visible dip), or Deep Dish (deep dip with the outer lip sticking out)."
           >
-            <ChoiceChips
-              name="profile"
-              value={profile}
-              options={PROFILE_OPTIONS}
-              onChange={setProfile}
-            />
+            {({ describedBy }) => (
+              <ChoiceChips
+                name="profile"
+                value={profile}
+                options={PROFILE_OPTIONS}
+                onChange={setProfile}
+                describedBy={describedBy}
+              />
+            )}
           </FormField>
         </div>
       </FormSection>
@@ -439,37 +447,41 @@ export default function RimForm({
           group
           description="Pick everything that describes how the rim is used or how it looks. Choose what visitors would search for."
         >
-          <>
-            <ChipCheckboxes
-              items={sortedTags.map((tag) => {
-                const isBuild = tag.kind === "build";
-                return {
-                  name: isBuild ? "build_tags" : "style_tags",
-                  value: tag.id,
-                  label: tag.name,
-                  checked: (isBuild ? buildTagIds : styleTagIds).includes(tag.id),
-                  onChange: (checked: boolean) => {
-                    const setIds = isBuild ? setBuildTagIds : setStyleTagIds;
-                    if (checked) {
-                      setIds((prev) => [...prev, tag.id]);
-                    } else {
-                      setIds((prev) => prev.filter((id) => id !== tag.id));
-                    }
-                  },
-                };
-              })}
-            />
-            <div className="mt-3">
-              <QuickAdd
-                label="Tag"
-                add={(tagName) => quickAddTag(tagName, "build")}
-                onAdded={(item) => {
-                  setTagOptions((prev) => [...prev, { ...item, kind: "build" }]);
-                  setBuildTagIds((prev) => [...prev, item.id]);
-                }}
+          {({ describedBy, invalid }) => (
+            <>
+              <ChipCheckboxes
+                describedBy={describedBy}
+                invalid={invalid}
+                items={sortedTags.map((tag) => {
+                  const isBuild = tag.kind === "build";
+                  return {
+                    name: isBuild ? "build_tags" : "style_tags",
+                    value: tag.id,
+                    label: tag.name,
+                    checked: (isBuild ? buildTagIds : styleTagIds).includes(tag.id),
+                    onChange: (checked: boolean) => {
+                      const setIds = isBuild ? setBuildTagIds : setStyleTagIds;
+                      if (checked) {
+                        setIds((prev) => [...prev, tag.id]);
+                      } else {
+                        setIds((prev) => prev.filter((id) => id !== tag.id));
+                      }
+                    },
+                  };
+                })}
               />
-            </div>
-          </>
+              <div className="mt-3">
+                <QuickAdd
+                  label="Tag"
+                  add={(tagName) => quickAddTag(tagName, "build")}
+                  onAdded={(item) => {
+                    setTagOptions((prev) => [...prev, { ...item, kind: "build" }]);
+                    setBuildTagIds((prev) => [...prev, item.id]);
+                  }}
+                />
+              </div>
+            </>
+          )}
         </FormField>
       </FormSection>
 

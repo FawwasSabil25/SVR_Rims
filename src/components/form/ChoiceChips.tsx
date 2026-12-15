@@ -8,6 +8,7 @@ interface ChoiceChipsProps {
   value: string;
   options: ChoiceChipOption[];
   onChange: (value: string) => void;
+  describedBy?: string;
 }
 
 export default function ChoiceChips({
@@ -15,6 +16,7 @@ export default function ChoiceChips({
   value,
   options,
   onChange,
+  describedBy,
 }: ChoiceChipsProps) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -30,6 +32,7 @@ export default function ChoiceChips({
               value={option.value}
               checked={value === option.value}
               onChange={() => onChange(option.value)}
+              aria-describedby={describedBy}
             />
             <span className="break-words">{option.label}</span>
           </label>
