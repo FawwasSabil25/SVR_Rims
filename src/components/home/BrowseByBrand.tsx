@@ -19,7 +19,7 @@ export default function BrowseByBrand({ rims }: BrowseByBrandProps) {
 
   return (
     <section className="mb-16">
-      <h2 className="text-[32px] font-bold tracking-tight text-text">Browse by brand</h2>
+      <h2 className="display-heading text-[32px] tracking-tight text-text">Browse by brand</h2>
       <div className="mt-6 flex flex-wrap gap-2">
         {brands.map(({ brand, count }) => (
           <Link

@@ -28,7 +28,10 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
   const copies = Array.from({ length: repeats }, (_, index) => index);
 
   return (
-    <section aria-label="Rim names" className="mb-16">
+    <section
+      aria-label="Rim names"
+      className="catalog-bleed mb-16 bg-band px-[calc((100vw_-_100%)/2)] pt-10"
+    >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[18px] text-muted">Jump to a rim</p>
         <Link

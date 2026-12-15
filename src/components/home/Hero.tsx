@@ -9,7 +9,7 @@ export default function Hero() {
     <section className="mb-16">
       <div className="grid gap-10 md:grid-cols-2 md:items-center md:gap-x-12 lg:gap-x-24 xl:gap-x-36">
         <div className="min-w-0">
-          <h1 className="text-[clamp(2.5rem,6vw,5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-text">
+          <h1 className="display-heading text-[clamp(2.5rem,6vw,5rem)] leading-[0.9] tracking-[-0.04em] text-text">
             Find your style
             <br />
             define your build.

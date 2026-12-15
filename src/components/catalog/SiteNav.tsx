@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 
 type SiteNavProps = {
   rimCount: number;
@@ -22,7 +23,7 @@ export default function SiteNav({ rimCount, brandCount, current }: SiteNavProps)
         >
           SVR
         </span>
-        <span className="text-sm font-bold uppercase tracking-[0.14em]">severe.</span>
+        <span className="sr-only text-sm font-bold uppercase tracking-[0.14em] sm:not-sr-only">severe.</span>
       </Link>
       <div className="hidden items-center gap-3 md:flex">
         <span className="text-base font-bold uppercase tracking-tight text-text">All Rims</span>
@@ -54,6 +55,7 @@ export default function SiteNav({ rimCount, brandCount, current }: SiteNavProps)
         >
           Catalog
         </Link>
+        <ThemeToggle />
       </div>
     </nav>
   );
