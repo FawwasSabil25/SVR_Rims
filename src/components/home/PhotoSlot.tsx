@@ -2,12 +2,22 @@ type PhotoSlotProps = {
   src?: string;
   alt: string;
   aspectRatio: string;
+  bordered?: boolean;
+  loading?: "eager" | "lazy";
 };
 
-export default function PhotoSlot({ src, alt, aspectRatio }: PhotoSlotProps) {
+export default function PhotoSlot({
+  src,
+  alt,
+  aspectRatio,
+  bordered = true,
+  loading,
+}: PhotoSlotProps) {
   return (
     <div
-      className="w-full overflow-hidden rounded-xl border border-border bg-surface"
+      className={`w-full overflow-hidden bg-surface ${
+        bordered ? "rounded-xl border border-border" : ""
+      }`}
       style={{ aspectRatio }}
       aria-hidden={src ? undefined : true}
     >
@@ -16,6 +26,7 @@ export default function PhotoSlot({ src, alt, aspectRatio }: PhotoSlotProps) {
         <img
           src={src}
           alt={alt}
+          loading={loading}
           decoding="async"
           className="h-full w-full object-cover"
         />
