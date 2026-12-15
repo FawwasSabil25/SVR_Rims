@@ -22,10 +22,10 @@
   --stripe-1: #D7261E;
   --stripe-2: #F26A1B;
   --stripe-3: #F5B800;
-  --nav-bg: color-mix(in srgb, #12151C 80%, transparent);
-  --nav-border: color-mix(in srgb, #FFFFFF 44%, transparent);
+  --nav-bg: color-mix(in srgb, #12151C 70%, transparent);
+  --nav-border: color-mix(in srgb, #FFFFFF 52%, transparent);
   --nav-text: #F2F4F8;
-  --nav-muted: #B9C0CF;
+  --nav-muted: #D2D7E1;
   --nav-active-bg: #F2F4F8;
   --nav-active-text: #12151C;
 }
@@ -51,10 +51,10 @@
   --stripe-1: #1F4FBF;
   --stripe-2: #2E7BE8;
   --stripe-3: #6CB6FF;
-  --nav-bg: color-mix(in srgb, #1E2A4D 86%, transparent);
-  --nav-border: color-mix(in srgb, #FFFFFF 44%, transparent);
+  --nav-bg: color-mix(in srgb, #1E2A4D 74%, transparent);
+  --nav-border: color-mix(in srgb, #FFFFFF 56%, transparent);
   --nav-text: #F2F4F8;
-  --nav-muted: #B9C0CF;
+  --nav-muted: #DEE2EA;
   --nav-active-bg: #F2F4F8;
   --nav-active-text: #1E2A4D;
 }
@@ -81,10 +81,10 @@
     --stripe-1: #1F4FBF;
     --stripe-2: #2E7BE8;
     --stripe-3: #6CB6FF;
-    --nav-bg: color-mix(in srgb, #1E2A4D 86%, transparent);
-    --nav-border: color-mix(in srgb, #FFFFFF 44%, transparent);
+    --nav-bg: color-mix(in srgb, #1E2A4D 74%, transparent);
+    --nav-border: color-mix(in srgb, #FFFFFF 56%, transparent);
     --nav-text: #F2F4F8;
-    --nav-muted: #B9C0CF;
+    --nav-muted: #DEE2EA;
     --nav-active-bg: #F2F4F8;
     --nav-active-text: #1E2A4D;
   }
