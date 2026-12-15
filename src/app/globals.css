@@ -381,3 +381,97 @@ body {
   font-style: italic;
   text-transform: uppercase;
 }
+
+/* Homepage hero backdrop (ui-tweaks). The wrapper is full-bleed and starts at
+   the top of the page; its layers are: page background, car image, stripe with
+   an opaque --bg backing polygon, then the text/button. */
+:root {
+  /* Vertical nudge for the hero car at 1100px and up: negative lifts it, positive lowers it. */
+  --hero-car-offset: 0px;
+}
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: -6rem; /* cancels the page's pt-24 so the photo reaches the top edge */
+  margin-bottom: 4rem;
+  background: var(--bg);
+}
+
+.home-hero-content {
+  position: relative;
+  z-index: 2;
+  order: 1;
+  padding: 7rem 1.5rem 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .home-hero-content {
+    padding-inline: 2.5rem;
+  }
+}
+
+.home-hero-media {
+  position: relative;
+  z-index: 0;
+  order: 2;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, black 12%, black 100%),
+    linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, black 12%, black 100%),
+    linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.home-hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.home-hero-stripe {
+  position: relative;
+  z-index: 1;
+  order: 3;
+  /* Below 720px the 80px minimum crops the stripe sides a little; from 720px up
+     the height matches the viewBox ratio exactly so no band is cropped. */
+  height: max(5rem, calc(100vw * var(--hero-stripe-height) / var(--hero-stripe-width)));
+  margin-top: auto; /* keeps the stripe at the hero's bottom edge when min-height adds room */
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-width: 1100px) {
+  .home-hero {
+    /* Room for the car (57vw wide, 2:1) above the stripe plus a 2rem top gap. */
+    min-height: calc(
+      57vw / 2 + 100vw * var(--hero-stripe-drop) / var(--hero-stripe-width) + 2rem
+    );
+  }
+
+  .home-hero-content {
+    order: 0;
+    width: 43%;
+    padding: 7rem 1.5rem 0 2.5rem;
+  }
+
+  .home-hero-media {
+    position: absolute;
+    right: 0;
+    bottom: calc(
+      100vw * var(--hero-stripe-drop) / var(--hero-stripe-width) -
+        var(--hero-car-offset)
+    );
+    width: 57%;
+  }
+}
