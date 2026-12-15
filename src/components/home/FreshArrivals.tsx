@@ -26,7 +26,7 @@ export default function FreshArrivals({ rims }: FreshArrivalsProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute z-10 -inset-px border border-transparent transition-colors duration-150 group-hover:border-muted/40"
               />
-              <div className="aspect-square w-full bg-surface p-3">
+              <div className="mx-auto aspect-square w-full max-w-[200px] bg-surface p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={rim.thumbUrl}
