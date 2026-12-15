@@ -50,7 +50,7 @@ export default async function EditRimPage({ params }: { params: Promise<{ id: st
         </p>
       </div>
 
-      <div className="rounded-md border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-bg p-4 sm:p-6">
         <RimForm
           initialData={{
             id: rim.id,
