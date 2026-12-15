@@ -13,14 +13,18 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
   // Fewer than 6 names is too short to loop; keep the row static.
   const animate = names.length >= 6;
   // Repeat the list inside each half so a half is wider than the widest screen
-  // (at least 3000px). The 9px per character estimate stays under the rendered width.
-  const copyChars = names.reduce((total, rim) => total + Math.min(rim.name.length, 24), 0);
-  const copyWidthEstimate = copyChars * 9 + names.length * 40;
+  // (at least 3000px). The 32px per character estimate stays under the rendered
+  // width at the 72px desktop size.
+  const copyChars = names.reduce((total, rim) => total + Math.min(rim.name.length, 20), 0);
+  const copyWidthEstimate = copyChars * 32 + names.length * 56;
   const repeats = animate
     ? Math.max(1, Math.ceil(24 / names.length), Math.ceil(3000 / copyWidthEstimate))
     : 1;
-  // Keep the original speed (one copy per name * 2s) as the track gets longer.
-  const duration = `${names.length * repeats * 2}s`;
+  // Keep the old pixel speed (estimated from the 20px text and 40px gap) as the
+  // larger type makes each copy longer.
+  const oldCopyWidthEstimate = copyChars * 9 + names.length * 40;
+  const oldSpeed = oldCopyWidthEstimate / (names.length * 2);
+  const duration = `${((repeats * copyWidthEstimate) / oldSpeed).toFixed(1)}s`;
   const copies = Array.from({ length: repeats }, (_, index) => index);
 
   return (
@@ -37,8 +41,8 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
       <div
         className={
           animate
-            ? "catalog-bleed overflow-hidden px-[calc((100vw_-_100%)/2)] motion-reduce:overflow-x-auto"
-            : "catalog-bleed overflow-x-auto px-[calc((100vw_-_100%)/2)]"
+            ? "catalog-bleed overflow-hidden px-[calc((100vw_-_100%)/2)] py-10 motion-reduce:overflow-x-auto"
+            : "catalog-bleed overflow-x-auto px-[calc((100vw_-_100%)/2)] py-10"
         }
       >
         <div
@@ -52,10 +56,10 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
           <div className="flex shrink-0 items-center">
             <ul className="flex shrink-0 items-center">
               {names.map((rim) => (
-                <li key={rim.id} className="shrink-0 pr-10">
+                <li key={rim.id} className="shrink-0 pr-14">
                   <Link
                     href={`/rims/${rim.slug}`}
-                    className="block max-w-[24ch] truncate text-xl font-semibold text-muted transition-colors duration-150 hover:text-text focus-visible:text-text"
+                    className="block max-w-[20ch] truncate text-[clamp(2.5rem,4vw,4.5rem)] font-semibold text-muted transition-colors duration-150 hover:text-text focus-visible:text-text"
                   >
                     {rim.name}
                   </Link>
@@ -70,8 +74,8 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
                   className="flex shrink-0 items-center motion-reduce:hidden"
                 >
                   {names.map((rim) => (
-                    <li key={`copy-${copyIndex}-${rim.id}`} className="shrink-0 pr-10">
-                      <span className="block max-w-[24ch] truncate text-xl font-semibold text-muted">
+                    <li key={`copy-${copyIndex}-${rim.id}`} className="shrink-0 pr-14">
+                      <span className="block max-w-[20ch] truncate text-[clamp(2.5rem,4vw,4.5rem)] font-semibold text-muted">
                         {rim.name}
                       </span>
                     </li>
@@ -87,8 +91,8 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
               {copies.map((copyIndex) => (
                 <ul key={copyIndex} className="flex shrink-0 items-center">
                   {names.map((rim) => (
-                    <li key={`half-${copyIndex}-${rim.id}`} className="shrink-0 pr-10">
-                      <span className="block max-w-[24ch] truncate text-xl font-semibold text-muted">
+                    <li key={`half-${copyIndex}-${rim.id}`} className="shrink-0 pr-14">
+                      <span className="block max-w-[20ch] truncate text-[clamp(2.5rem,4vw,4.5rem)] font-semibold text-muted">
                         {rim.name}
                       </span>
                     </li>

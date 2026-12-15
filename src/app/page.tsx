@@ -2,7 +2,6 @@ import Footer from "@/components/catalog/Footer";
 import SiteNav from "@/components/catalog/SiteNav";
 import Hero from "@/components/home/Hero";
 import RimNameStrip from "@/components/home/RimNameStrip";
-import Stats from "@/components/home/Stats";
 import FreshArrivals from "@/components/home/FreshArrivals";
 import BrowseByBrand from "@/components/home/BrowseByBrand";
 import Gallery from "@/components/home/Gallery";
@@ -30,7 +29,6 @@ export default async function Home() {
         <div className="w-full px-6 pt-24 pb-12 md:px-10">
           <Hero />
           <RimNameStrip rims={rims} />
-          <Stats rims={rims} />
           <FreshArrivals rims={rims} />
           <BrowseByBrand rims={rims} />
           <Gallery />
