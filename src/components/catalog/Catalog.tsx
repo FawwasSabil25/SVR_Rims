@@ -18,6 +18,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
   const [selected, setSelected] = useState<FilterState>({});
   const [showFilters, setShowFilters] = useState(false);
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
+  const didReadUrlRef = useRef(false);
 
   const filterOptions = buildFilterOptions(rims);
 
@@ -81,6 +82,42 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     }
   }, [highlightSlug]);
 
+  // One-way handoff from the hero: read q, color, finish from the URL once on mount,
+  // apply valid values to the existing state, then clean the URL. Reading happens in
+  // an effect so /catalog stays static and the first render matches the server.
+  useEffect(() => {
+    if (didReadUrlRef.current) return;
+    didReadUrlRef.current = true;
+
+    if (highlightSlug) return;
+    if (window.location.pathname !== "/catalog") return;
+
+    const params = new URLSearchParams(window.location.search);
+    const hasParams = params.has("q") || params.has("color") || params.has("finish");
+    if (!hasParams) return;
+
+    const q = params.get("q");
+    const color = params.get("color");
+    const finish = params.get("finish");
+    const options = buildFilterOptions(rims);
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("q");
+    url.searchParams.delete("color");
+    url.searchParams.delete("finish");
+
+    const nextSelected: FilterState = {};
+    if (color && options.colors.includes(color)) nextSelected.color = [color];
+    if (finish && options.finishes.includes(finish)) nextSelected.finish = [finish];
+
+    // Defer the state writes out of the effect body, then clean the URL.
+    queueMicrotask(() => {
+      if (q && q.trim()) setSearch(q);
+      if (nextSelected.color || nextSelected.finish) setSelected(nextSelected);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    });
+  }, [highlightSlug, rims]);
+
   // Escape closes the open Filters panel and hands focus back to the button that opened it.
   useEffect(() => {
     if (!showFilters) return;
@@ -103,8 +140,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     { key: "lugs", label: "Lugs Pattern", options: filterOptions.lugs },
     { key: "construction", label: "Rim Construction", options: filterOptions.constructions },
     { key: "profile", label: "Rim Profile", options: filterOptions.profiles },
-    { key: "buildTags", label: "Build tags", options: filterOptions.buildTags },
-    { key: "styleTags", label: "Style tags", options: filterOptions.styleTags },
+    { key: "tags", label: "Tags", options: filterOptions.tags },
   ];
 
   const renderChip = (group: keyof FilterState, value: string) => {

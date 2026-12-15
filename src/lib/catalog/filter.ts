@@ -7,8 +7,7 @@ export type FilterState = {
   lugs?: string[];
   construction?: string[];
   profile?: string[];
-  buildTags?: string[];
-  styleTags?: string[];
+  tags?: string[];
 };
 
 export type FilterOptions = {
@@ -18,8 +17,7 @@ export type FilterOptions = {
   lugs: string[];
   constructions: string[];
   profiles: string[];
-  buildTags: string[];
-  styleTags: string[];
+  tags: string[];
 };
 
 export function matchesSearch(rim: PublishedRim, query: string): boolean {
@@ -54,11 +52,8 @@ export function matchesFilters(rim: PublishedRim, selected: FilterState): boolea
   const profileFilter = selected.profile?.length
     ? selected.profile.some((p) => rim.profile === p)
     : true;
-  const buildTagFilter = selected.buildTags?.length
-    ? selected.buildTags.some((t) => rim.buildTags.includes(t))
-    : true;
-  const styleTagFilter = selected.styleTags?.length
-    ? selected.styleTags.some((t) => rim.styleTags.includes(t))
+  const tagFilter = selected.tags?.length
+    ? selected.tags.some((t) => rim.buildTags.includes(t) || rim.styleTags.includes(t))
     : true;
 
   return (
@@ -68,8 +63,7 @@ export function matchesFilters(rim: PublishedRim, selected: FilterState): boolea
     lugsFilter &&
     constructionFilter &&
     profileFilter &&
-    buildTagFilter &&
-    styleTagFilter
+    tagFilter
   );
 }
 
@@ -80,8 +74,7 @@ export function buildFilterOptions(rims: PublishedRim[]): FilterOptions {
   const lugs = new Set<string>();
   const constructions = new Set<string>();
   const profiles = new Set<string>();
-  const buildTags = new Set<string>();
-  const styleTags = new Set<string>();
+  const tags = new Set<string>();
 
   for (const rim of rims) {
     if (rim.brand) brands.add(rim.brand);
@@ -90,8 +83,8 @@ export function buildFilterOptions(rims: PublishedRim[]): FilterOptions {
     if (rim.lugs) lugs.add(rim.lugs);
     if (rim.construction) constructions.add(rim.construction);
     if (rim.profile) profiles.add(rim.profile);
-    rim.buildTags.forEach((t) => buildTags.add(t));
-    rim.styleTags.forEach((t) => styleTags.add(t));
+    rim.buildTags.forEach((t) => tags.add(t));
+    rim.styleTags.forEach((t) => tags.add(t));
   }
 
   return {
@@ -101,7 +94,6 @@ export function buildFilterOptions(rims: PublishedRim[]): FilterOptions {
     lugs: Array.from(lugs).sort(),
     constructions: Array.from(constructions).sort(),
     profiles: Array.from(profiles).sort(),
-    buildTags: Array.from(buildTags).sort(),
-    styleTags: Array.from(styleTags).sort(),
+    tags: Array.from(tags).sort(),
   };
 }

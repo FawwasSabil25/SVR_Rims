@@ -74,7 +74,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={handleToggle}
       aria-label={ariaLabel}
-      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border px-3 text-sm font-semibold text-muted transition-colors duration-150 hover:border-muted/40 hover:text-text md:px-4"
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-nav-border px-3 text-sm font-semibold text-nav-muted transition-colors duration-150 hover:border-nav-text hover:text-nav-text md:px-4"
     >
       {label}
     </button>

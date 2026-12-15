@@ -1,11 +1,22 @@
 "use client";
 
 import { useActionState, useState, useTransition, type FormEvent } from "react";
-import { LUGS_LABELS, CONSTRUCTION_LABELS, PROFILE_LABELS, STATUS_LABELS } from "@/lib/rims/labels";
+import Link from "next/link";
+import {
+  LUGS_LABELS,
+  CONSTRUCTION_LABELS,
+  PROFILE_LABELS,
+  STATUS_LABELS,
+  UNKNOWN_LABEL,
+} from "@/lib/rims/labels";
 import { getPublicUrl } from "@/lib/storage";
 import { previewRobloxThumbnail, type RimFormState } from "@/lib/rims/actions";
 import { quickAddBrand, quickAddColor, quickAddFinish, quickAddTag } from "@/lib/admin/actions";
 import QuickAdd from "./QuickAdd";
+import FormSection from "@/components/form/FormSection";
+import FormField from "@/components/form/FormField";
+import ChoiceChips from "@/components/form/ChoiceChips";
+import ChipCheckboxes from "@/components/form/ChipCheckboxes";
 
 interface Tag {
   id: string;
@@ -37,6 +48,33 @@ interface RimFormProps {
   tags: Tag[];
   action: (prevState: RimFormState, formData: FormData) => Promise<RimFormState>;
 }
+
+const LUGS_OPTIONS = [
+  { value: "", label: UNKNOWN_LABEL },
+  ...Object.entries(LUGS_LABELS).map(([value, label]) => ({ value, label })),
+];
+
+const CONSTRUCTION_OPTIONS = [
+  { value: "", label: UNKNOWN_LABEL },
+  ...Object.entries(CONSTRUCTION_LABELS).map(([value, label]) => ({ value, label })),
+];
+
+const PROFILE_OPTIONS = [
+  { value: "", label: UNKNOWN_LABEL },
+  ...Object.entries(PROFILE_LABELS).map(([value, label]) => ({ value, label })),
+];
+
+const FINISH_GUIDE = [
+  ["Chrome", "mirror-like plating"],
+  ["Polished", "bright bare metal"],
+  ["Machined", "visible lathe lines, usually over paint"],
+  ["Brushed", "fine straight lines"],
+  ["Satin", "between matte and glossy"],
+  ["Matte", "no shine"],
+  ["Glossy", "shiny paint"],
+  ["Metallic", "paint with metal flake"],
+  ["Anodized", "colored metal coating"],
+];
 
 export default function RimForm({
   initialData,
@@ -107,442 +145,482 @@ export default function RimForm({
     });
   };
 
-  const buildTags = tagOptions.filter((t: Tag) => t.kind === "build");
-  const styleTags = tagOptions.filter((t: Tag) => t.kind === "style");
+  const sortedTags = [...tagOptions].sort((a, b) => a.name.localeCompare(b.name));
+  const hasImage = Boolean(
+    initialData?.image_key || previewImage || robloxPreviewUrl || fileChosen
+  );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {initialData?.id && <input type="hidden" name="id" value={initialData.id} />}
-
-      <section>
-        <h3 className="mb-4 text-base font-semibold text-text">Basics</h3>
-        <div className="grid gap-4 md:grid-cols-2">
-      <div>
-        <label className="block text-sm font-medium text-text">
-          Wheel Name *
-        </label>
-        <input
-          type="text"
-          name="name"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="admin-input mt-1 w-full"
-          placeholder="e.g. BBS RS"
-        />
-        <p className="mt-1 text-xs text-muted">
-          Used to generate slug and display name.
-        </p>
-      </div>
-
       {initialData?.id && <input type="hidden" name="slug" value={initialData.slug} />}
 
-      <div>
-        <label className="block text-sm font-medium text-text">
-          Roblox Asset ID *
-          <span className="font-normal text-muted"> (digits only)</span>
-        </label>
-        <div className="mt-1 flex gap-2">
-          <input
-            type="text"
-            name="asset_id"
+      <FormSection title="Roblox import">
+        <div
+          className={
+            robloxPreviewUrl
+              ? "grid gap-4 md:grid-cols-[minmax(0,1fr)_160px] md:items-start"
+              : "grid gap-4"
+          }
+        >
+          <FormField
+            id="asset_id"
+            label="Roblox Asset ID"
             required
-            value={assetId}
-            onChange={(e) => {
-              setAssetId(e.target.value);
-              // The preview belongs to the previous Asset ID, so it is stale now
-              setRobloxPreviewUrl(null);
-              setRobloxError(null);
-            }}
-            className="admin-input min-w-0 flex-1"
-            placeholder="e.g. 123456789"
-          />
-          <button
-            type="button"
-            onClick={handleFetchThumbnail}
-            disabled={isFetching}
-            className="admin-btn admin-btn-secondary shrink-0 whitespace-nowrap"
+            description="The number from the rim's Roblox asset page. We fetch the preview image from it."
+            error={robloxError}
           >
-            {isFetching
-              ? "Fetching..."
-              : initialData?.image_key
-                ? "Refetch from Roblox"
-                : "Fetch from Roblox"}
-          </button>
-        </div>
-        {isFetching && <p className="mt-1 text-xs text-muted">Fetching thumbnail...</p>}
-        {robloxError && (
-          <p role="alert" className="admin-message admin-message-error mt-2">
-            {robloxError}
-          </p>
-        )}
-        {robloxPreviewUrl && (
-          <div className="mt-2">
-            <p className="text-xs text-muted">Roblox thumbnail ready.</p>
-            <div className="mt-1 h-40 w-40 overflow-hidden rounded-md border border-border bg-surface">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={robloxPreviewUrl}
-                alt="Roblox thumbnail preview"
-                referrerPolicy="no-referrer"
-                className="h-40 w-40 object-cover"
-              />
-            </div>
-          </div>
-        )}
-        <input type="hidden" name="use_roblox_image" value={useRobloxImage ? "1" : ""} />
-      </div>
-        </div>
-      </section>
-
-      <section>
-        <h3 className="mb-4 text-base font-semibold text-text">Specs</h3>
-        <div className="grid gap-4 md:grid-cols-2">
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-text">
-            Color
-          </label>
-          <QuickAdd
-            label="Color"
-            add={quickAddColor}
-            onAdded={(item) => {
-              setColorOptions((prev) => [...prev, item]);
-              setColorId(item.id);
-            }}
-          />
-        </div>
-        <select
-          name="color_id"
-          value={colorId}
-          onChange={(e) => setColorId(e.target.value)}
-          className="admin-input mt-1 w-full"
-        >
-          <option value="">Unknown</option>
-          {colorOptions.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-text">
-            Surface Finish
-          </label>
-          <QuickAdd
-            label="Finish"
-            add={quickAddFinish}
-            onAdded={(item) => {
-              setFinishOptions((prev) => [...prev, item]);
-              setFinishId(item.id);
-            }}
-          />
-        </div>
-        <select
-          name="finish_id"
-          value={finishId}
-          onChange={(e) => setFinishId(e.target.value)}
-          className="admin-input mt-1 w-full"
-        >
-          <option value="">Unknown</option>
-          {finishOptions.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-text">
-            Brand
-          </label>
-          <QuickAdd
-            label="Brand"
-            add={quickAddBrand}
-            onAdded={(item) => {
-              setBrandOptions((prev) => [...prev, item]);
-              setBrandId(item.id);
-            }}
-          />
-        </div>
-        <select
-          name="brand_id"
-          value={brandId}
-          onChange={(e) => setBrandId(e.target.value)}
-          className="admin-input mt-1 w-full"
-        >
-          <option value="">Unknown</option>
-          {brandOptions.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-        <div>
-          <label className="block text-sm font-medium text-text">
-            Lugs Pattern
-          </label>
-          <select
-            name="lugs_pattern"
-            value={lugsPattern}
-            onChange={(e) => setLugsPattern(e.target.value)}
-            className="admin-input mt-1 w-full"
-          >
-            <option value="">Unknown</option>
-            {Object.entries(LUGS_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-text">
-            Rim Construction
-          </label>
-          <select
-            name="construction"
-            value={construction}
-            onChange={(e) => setConstruction(e.target.value)}
-            className="admin-input mt-1 w-full"
-          >
-            <option value="">Unknown</option>
-            {Object.entries(CONSTRUCTION_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-text">
-            Rim Profile
-          </label>
-          <select
-            name="profile"
-            value={profile}
-            onChange={(e) => setProfile(e.target.value)}
-            className="admin-input mt-1 w-full"
-          >
-            <option value="">Unknown</option>
-            {Object.entries(PROFILE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        </div>
-      </section>
-
-      <section>
-        <h3 className="mb-4 text-base font-semibold text-text">Tags</h3>
-
-        <div className="space-y-4">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Build Tags</p>
-              <QuickAdd
-                label="Build tag"
-                add={(tagName) => quickAddTag(tagName, "build")}
-                onAdded={(item) => {
-                  setTagOptions((prev) => [...prev, { ...item, kind: "build" }]);
-                  setBuildTagIds((prev) => [...prev, item.id]);
-                }}
-              />
-            </div>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {buildTags.map((tag) => (
-                <label
-                  key={tag.id}
-                  className="admin-choice"
-                >
+            {({ id, describedBy, invalid }) => (
+              <>
+                <div className="flex flex-col gap-2 sm:flex-row">
                   <input
-                    type="checkbox"
-                    name="build_tags"
-                    value={tag.id}
-                    checked={buildTagIds.includes(tag.id)}
+                    type="text"
+                    id={id}
+                    name="asset_id"
+                    required
+                    value={assetId}
                     onChange={(e) => {
-                      if (e.target.checked) {
-                        setBuildTagIds((prev) => [...prev, tag.id]);
-                      } else {
-                        setBuildTagIds((prev) =>
-                          prev.filter((id) => id !== tag.id)
-                        );
-                      }
+                      setAssetId(e.target.value);
+                      // The preview belongs to the previous Asset ID, so it is stale now
+                      setRobloxPreviewUrl(null);
+                      setRobloxError(null);
                     }}
+                    className="admin-input admin-input-lg w-full min-w-0 flex-1"
+                    placeholder="e.g. 123456789"
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid || undefined}
                   />
-                  <span>{tag.name}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+                  <button
+                    type="button"
+                    onClick={handleFetchThumbnail}
+                    disabled={isFetching}
+                    className="admin-btn admin-btn-secondary shrink-0 whitespace-nowrap"
+                  >
+                    {isFetching
+                      ? "Fetching..."
+                      : initialData?.image_key
+                        ? "Refetch from Roblox"
+                        : "Fetch from Roblox"}
+                  </button>
+                </div>
+                {isFetching && (
+                  <p className="mt-2 text-xs text-muted">Fetching thumbnail...</p>
+                )}
+                <input
+                  type="hidden"
+                  name="use_roblox_image"
+                  value={useRobloxImage ? "1" : ""}
+                />
+              </>
+            )}
+          </FormField>
 
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Style Tags</p>
-              <QuickAdd
-                label="Style tag"
-                add={(tagName) => quickAddTag(tagName, "style")}
-                onAdded={(item) => {
-                  setTagOptions((prev) => [...prev, { ...item, kind: "style" }]);
-                  setStyleTagIds((prev) => [...prev, item.id]);
-                }}
-              />
-            </div>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {styleTags.map((tag) => (
-                <label
-                  key={tag.id}
-                  className="admin-choice"
-                >
-                  <input
-                    type="checkbox"
-                    name="style_tags"
-                    value={tag.id}
-                    checked={styleTagIds.includes(tag.id)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setStyleTagIds((prev) => [...prev, tag.id]);
-                      } else {
-                        setStyleTagIds((prev) =>
-                          prev.filter((id) => id !== tag.id)
-                        );
-                      }
-                    }}
-                  />
-                  <span>{tag.name}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h3 className="mb-4 text-base font-semibold text-text">Image</h3>
-        <details className="rounded-md border border-border bg-surface p-3">
-          <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium text-text">
-            Upload manually instead (fallback)
-          </summary>
-          <input
-            type="file"
-            name="image"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              setFileChosen(!!file);
-              if (file) {
-                const maxSize = 2 * 1024 * 1024; // 2 MB
-                if (file.size > maxSize) {
-                  setFileError("Image size exceeds 2 MB. Please choose a smaller file.");
-                } else {
-                  setFileError(null);
-                  const url = URL.createObjectURL(file);
-                  setPreviewImage(url);
-                }
-              }
-            }}
-            className="admin-input mt-2 w-full file:mr-3 file:rounded-md file:border file:border-border file:bg-bg file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-text hover:file:bg-band"
-          />
-          {fileError && (
-            <p className="admin-message admin-message-error mt-2">{fileError}</p>
-          )}
-          {previewImage && (
-            <div className="mt-2">
-              <p className="text-xs text-muted">Preview:</p>
-              <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-border bg-surface">
+          {robloxPreviewUrl && (
+            <div className="min-w-0">
+              <p className="text-sm text-muted">Roblox thumbnail ready.</p>
+              <div className="mt-1 h-40 w-40 overflow-hidden rounded-xl border border-border bg-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={previewImage}
-                  alt="Preview"
-                  className="h-full w-auto object-cover"
+                  src={robloxPreviewUrl}
+                  alt="Roblox thumbnail preview"
+                  referrerPolicy="no-referrer"
+                  className="h-40 w-40 object-cover"
                 />
               </div>
             </div>
           )}
-          <p className="mt-1 text-xs text-muted">
-            JPEG, PNG, or WebP. Max 2 MB. Original will not be stored.
-          </p>
-          {fileChosen && useRobloxImage && (
-            <p className="mt-1 text-xs text-muted">
-              The uploaded file will be used instead of the Roblox thumbnail.
-            </p>
-          )}
-        </details>
-        {initialData?.image_key && !previewImage && (
-          <div className="mt-2">
-            <p className="text-xs text-muted">Current image:</p>
-            <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-border bg-surface">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={getPublicUrl(initialData.image_key)}
-                alt="Current preview"
-                className="h-full w-auto object-cover"
-              />
-            </div>
-          </div>
-        )}
-      </section>
+        </div>
+      </FormSection>
 
-      <section>
-        <h3 className="mb-4 text-base font-semibold text-text">Publishing</h3>
-        <label className="block text-sm font-medium text-text">
-          Status *
-        </label>
-        <select
-          name="status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as "draft" | "published")}
-          className="admin-input mt-1 w-full"
+      <FormSection title="Basics">
+        <div className="grid gap-4 md:grid-cols-2">
+          <FormField
+            id="name"
+            label="Wheel Name"
+            required
+            description="The name people will search for, for example Longchamp XR-4. It also becomes the page link."
+          >
+            {({ id, describedBy, invalid }) => (
+              <input
+                type="text"
+                id={id}
+                name="name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="admin-input admin-input-lg w-full"
+                placeholder="e.g. BBS RS"
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+              />
+            )}
+          </FormField>
+
+          <FormField
+            id="brand_id"
+            label="Brand"
+            description="The brand stamped on the wheel. Leave empty if unknown. Add a new one below if it is missing."
+          >
+            {({ id, describedBy, invalid }) => (
+              <>
+                <select
+                  id={id}
+                  name="brand_id"
+                  value={brandId}
+                  onChange={(e) => setBrandId(e.target.value)}
+                  className="admin-input admin-input-lg w-full"
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || undefined}
+                >
+                  <option value="">Unknown</option>
+                  {brandOptions.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="mt-2">
+                  <QuickAdd
+                    label="Brand"
+                    add={quickAddBrand}
+                    onAdded={(item) => {
+                      setBrandOptions((prev) => [...prev, item]);
+                      setBrandId(item.id);
+                    }}
+                  />
+                </div>
+              </>
+            )}
+          </FormField>
+        </div>
+      </FormSection>
+
+      <FormSection title="Specs">
+        <div className="grid gap-4 md:grid-cols-2">
+          <FormField
+            id="color_id"
+            label="Color"
+            description="The main color of the wheel face. For rims with several colors, choose Other."
+          >
+            {({ id, describedBy, invalid }) => (
+              <>
+                <select
+                  id={id}
+                  name="color_id"
+                  value={colorId}
+                  onChange={(e) => setColorId(e.target.value)}
+                  className="admin-input admin-input-lg w-full"
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || undefined}
+                >
+                  <option value="">Unknown</option>
+                  {colorOptions.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="mt-2">
+                  <QuickAdd
+                    label="Color"
+                    add={quickAddColor}
+                    onAdded={(item) => {
+                      setColorOptions((prev) => [...prev, item]);
+                      setColorId(item.id);
+                    }}
+                  />
+                </div>
+              </>
+            )}
+          </FormField>
+
+          <FormField
+            id="finish_id"
+            label="Finish"
+            description={
+              <>
+                <span>How the surface looks, not its color.</span>
+                <details className="mt-2">
+                  <summary className="admin-link inline-flex min-h-10 cursor-pointer items-center text-sm font-medium">
+                    Finish guide
+                  </summary>
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted">
+                    {FINISH_GUIDE.map(([term, explanation]) => (
+                      <li key={term}>
+                        <span className="font-medium text-text">{term}</span> ({explanation})
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </>
+            }
+          >
+            {({ id, describedBy, invalid }) => (
+              <>
+                <select
+                  id={id}
+                  name="finish_id"
+                  value={finishId}
+                  onChange={(e) => setFinishId(e.target.value)}
+                  className="admin-input admin-input-lg w-full"
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || undefined}
+                >
+                  <option value="">Unknown</option>
+                  {finishOptions.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="mt-2">
+                  <QuickAdd
+                    label="Finish"
+                    add={quickAddFinish}
+                    onAdded={(item) => {
+                      setFinishOptions((prev) => [...prev, item]);
+                      setFinishId(item.id);
+                    }}
+                  />
+                </div>
+              </>
+            )}
+          </FormField>
+
+          <FormField
+            id="lugs_pattern"
+            label="Lugs Pattern"
+            group
+            description="How the wheel bolts on: 4, 5, or 6 lugs (bolts), or Centerlocks (one large center nut)."
+          >
+            {({ describedBy }) => (
+              <ChoiceChips
+                name="lugs_pattern"
+                value={lugsPattern}
+                options={LUGS_OPTIONS}
+                onChange={setLugsPattern}
+                describedBy={describedBy}
+              />
+            )}
+          </FormField>
+
+          <FormField
+            id="construction"
+            label="Rim Construction"
+            group
+            description="How the wheel is built: Monoblock (one piece), 2-piece (face and barrel), or 3-piece (face, barrel, and outer lip)."
+          >
+            {({ describedBy }) => (
+              <ChoiceChips
+                name="construction"
+                value={construction}
+                options={CONSTRUCTION_OPTIONS}
+                onChange={setConstruction}
+                describedBy={describedBy}
+              />
+            )}
+          </FormField>
+
+          <FormField
+            id="profile"
+            label="Rim Profile"
+            group
+            description="How far the face dips inward: Flat (no dish), Dish (visible dip), or Deep Dish (deep dip with the outer lip sticking out)."
+          >
+            {({ describedBy }) => (
+              <ChoiceChips
+                name="profile"
+                value={profile}
+                options={PROFILE_OPTIONS}
+                onChange={setProfile}
+                describedBy={describedBy}
+              />
+            )}
+          </FormField>
+        </div>
+      </FormSection>
+
+      <FormSection title="Tags">
+        <FormField
+          id="tags"
+          label="Tags"
+          group
+          description="Pick everything that describes how the rim is used or how it looks. Choose what visitors would search for."
         >
-          {Object.entries(STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        {status === "published" && !initialData?.image_key && !previewImage && !robloxPreviewUrl && (
-          <p className="admin-message admin-message-error mt-2">
+          {({ describedBy, invalid }) => (
+            <>
+              <ChipCheckboxes
+                describedBy={describedBy}
+                invalid={invalid}
+                items={sortedTags.map((tag) => {
+                  const isBuild = tag.kind === "build";
+                  return {
+                    name: isBuild ? "build_tags" : "style_tags",
+                    value: tag.id,
+                    label: tag.name,
+                    checked: (isBuild ? buildTagIds : styleTagIds).includes(tag.id),
+                    onChange: (checked: boolean) => {
+                      const setIds = isBuild ? setBuildTagIds : setStyleTagIds;
+                      if (checked) {
+                        setIds((prev) => [...prev, tag.id]);
+                      } else {
+                        setIds((prev) => prev.filter((id) => id !== tag.id));
+                      }
+                    },
+                  };
+                })}
+              />
+              <div className="mt-3">
+                <QuickAdd
+                  label="Tag"
+                  add={(tagName) => quickAddTag(tagName, "build")}
+                  onAdded={(item) => {
+                    setTagOptions((prev) => [...prev, { ...item, kind: "build" }]);
+                    setBuildTagIds((prev) => [...prev, item.id]);
+                  }}
+                />
+              </div>
+            </>
+          )}
+        </FormField>
+      </FormSection>
+
+      <FormSection title="Image">
+        <FormField
+          id="image"
+          label="Image (fallback)"
+          description="Fetching from Roblox is the normal way. Upload a file only if the fetch is blocked or fails."
+          error={fileError}
+        >
+          {({ id, describedBy, invalid }) => (
+            <>
+              <details className="rounded-xl border border-border bg-bg p-4">
+                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium text-text">
+                  Upload manually instead (fallback)
+                </summary>
+                <input
+                  type="file"
+                  id={id}
+                  name="image"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    setFileChosen(!!file);
+                    if (file) {
+                      const maxSize = 2 * 1024 * 1024; // 2 MB
+                      if (file.size > maxSize) {
+                        setFileError("Image size exceeds 2 MB. Please choose a smaller file.");
+                      } else {
+                        setFileError(null);
+                        const url = URL.createObjectURL(file);
+                        setPreviewImage(url);
+                      }
+                    }
+                  }}
+                  className="admin-input admin-input-lg mt-3 w-full max-w-full file:mr-3 file:rounded-md file:border file:border-border file:bg-bg file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-text hover:file:bg-band"
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || undefined}
+                />
+                {previewImage && (
+                  <div className="mt-2">
+                    <p className="text-xs text-muted">Preview:</p>
+                    <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-border bg-surface">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={previewImage}
+                        alt="Preview"
+                        className="h-full w-auto object-cover"
+                      />
+                    </div>
+                  </div>
+                )}
+                <p className="mt-2 text-xs text-muted">
+                  JPEG, PNG, or WebP. Max 2 MB. Original will not be stored.
+                </p>
+                {fileChosen && useRobloxImage && (
+                  <p className="mt-1 text-xs text-muted">
+                    The uploaded file will be used instead of the Roblox thumbnail.
+                  </p>
+                )}
+              </details>
+              {initialData?.image_key && !previewImage && (
+                <div className="mt-2">
+                  <p className="text-xs text-muted">Current image:</p>
+                  <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-border bg-surface">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={getPublicUrl(initialData.image_key)}
+                      alt="Current preview"
+                      className="h-full w-auto object-cover"
+                    />
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </FormField>
+      </FormSection>
+
+      <FormSection title="Publishing">
+        <FormField
+          id="status"
+          label="Status"
+          required
+          description="Draft rims are hidden from visitors. Publish when the rim is complete. A published rim needs an image."
+        >
+          {({ id, describedBy, invalid }) => (
+            <select
+              id={id}
+              name="status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as "draft" | "published")}
+              className="admin-input admin-input-lg w-full"
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+            >
+              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          )}
+        </FormField>
+
+        {status === "published" && !hasImage && (
+          <p role="alert" className="admin-message admin-message-error mt-3">
             [WARNING] Image required to publish. Please upload an image first.
           </p>
         )}
-        {status === "published" &&
-          (initialData?.image_key || previewImage || robloxPreviewUrl) && (
-            <p className="admin-message admin-message-success mt-2">
-              [OK] Image ready to publish.
-            </p>
-          )}
-      </section>
+        {status === "published" && hasImage && (
+          <p role="status" className="admin-message admin-message-success mt-3">
+            [OK] Image ready to publish.
+          </p>
+        )}
 
-      {formState.error && (
-        <p role="alert" className="admin-message admin-message-error">
-          {formState.error}
-        </p>
-      )}
+        {formState.error && (
+          <p role="alert" className="admin-message admin-message-error mt-3">
+            {formState.error}
+          </p>
+        )}
 
-      <div className="flex justify-end gap-2">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="admin-btn admin-btn-primary"
-        >
-          {isSubmitting
-            ? "Saving..."
-            : initialData
-              ? "Update Rim"
-              : "Create Rim"}
-        </button>
-      </div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <Link href="/admin/rims" className="admin-btn admin-btn-secondary">
+            Cancel
+          </Link>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="admin-btn admin-btn-primary"
+          >
+            {isSubmitting
+              ? "Saving..."
+              : initialData
+                ? "Update Rim"
+                : "Create Rim"}
+          </button>
+        </div>
+      </FormSection>
     </form>
   );
 }

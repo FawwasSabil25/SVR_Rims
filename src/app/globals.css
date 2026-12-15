@@ -22,6 +22,12 @@
   --stripe-1: #D7261E;
   --stripe-2: #F26A1B;
   --stripe-3: #F5B800;
+  --nav-bg: color-mix(in srgb, #12151C 70%, transparent);
+  --nav-border: color-mix(in srgb, #FFFFFF 52%, transparent);
+  --nav-text: #F2F4F8;
+  --nav-muted: #D2D7E1;
+  --nav-active-bg: #F2F4F8;
+  --nav-active-text: #12151C;
 }
 
 /* Dark theme: an explicit data-theme attribute always wins. */
@@ -45,6 +51,12 @@
   --stripe-1: #1F4FBF;
   --stripe-2: #2E7BE8;
   --stripe-3: #6CB6FF;
+  --nav-bg: color-mix(in srgb, #1E2A4D 74%, transparent);
+  --nav-border: color-mix(in srgb, #FFFFFF 56%, transparent);
+  --nav-text: #F2F4F8;
+  --nav-muted: #DEE2EA;
+  --nav-active-bg: #F2F4F8;
+  --nav-active-text: #1E2A4D;
 }
 
 /* With no theme attribute, follow the device setting (light is the default). */
@@ -69,6 +81,12 @@
     --stripe-1: #1F4FBF;
     --stripe-2: #2E7BE8;
     --stripe-3: #6CB6FF;
+    --nav-bg: color-mix(in srgb, #1E2A4D 74%, transparent);
+    --nav-border: color-mix(in srgb, #FFFFFF 56%, transparent);
+    --nav-text: #F2F4F8;
+    --nav-muted: #DEE2EA;
+    --nav-active-bg: #F2F4F8;
+    --nav-active-text: #1E2A4D;
   }
 }
 
@@ -86,6 +104,12 @@
   --color-danger: var(--danger);
   --color-danger-text: var(--danger-text);
   --color-success: var(--success);
+  --color-nav-bg: var(--nav-bg);
+  --color-nav-border: var(--nav-border);
+  --color-nav-text: var(--nav-text);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-active-bg: var(--nav-active-bg);
+  --color-nav-active-text: var(--nav-active-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -110,6 +134,10 @@ body {
 .catalog-shell :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+.catalog-shell .site-nav :focus-visible {
+  outline-color: var(--nav-text);
 }
 
 /* Admin shell: shared palette and type, plain and dense. */
@@ -146,6 +174,12 @@ body {
 
 .admin-input[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+/* Taller variant for the rim form: 48px high, 12px radius. */
+.admin-input-lg {
+  min-height: 48px;
+  border-radius: 0.75rem;
 }
 
 .admin-input:disabled {
@@ -250,14 +284,19 @@ body {
   align-items: center;
   gap: 0.5rem;
   min-height: 40px;
-  padding: 0.375rem 0.5rem;
+  padding: 0.375rem 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 0.375rem;
+  border-radius: 9999px;
   background: var(--surface);
   color: var(--muted);
   font-size: 0.875rem;
   cursor: pointer;
   transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+
+.admin-choice:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .admin-choice:hover {
@@ -268,6 +307,11 @@ body {
 .admin-choice:has(input:checked) {
   border-color: var(--accent);
   background: var(--accent-surface);
+  color: var(--accent);
+}
+
+.admin-choice:has(input:checked):hover {
+  border-color: var(--accent);
   color: var(--accent);
 }
 
@@ -380,4 +424,105 @@ body {
   font-weight: 700;
   font-style: italic;
   text-transform: uppercase;
+}
+
+/* Homepage hero backdrop (ui-tweaks). The wrapper is full-bleed and starts at
+   the top of the page; its layers are: page background, car image, stripe with
+   an opaque --bg backing polygon, then the text/button. */
+:root {
+  /* Vertical nudge for the hero car at 1100px and up: negative lifts it, positive lowers it. */
+  --hero-car-offset: 0px;
+}
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: -6rem; /* cancels the page's pt-24 so the photo reaches the top edge */
+  margin-bottom: 4rem;
+  background: var(--bg);
+}
+
+.home-hero-content {
+  position: relative;
+  z-index: 2;
+  order: 1;
+  padding: 7rem 1.5rem 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .home-hero-content {
+    padding-inline: 2.5rem;
+  }
+}
+
+.home-hero-media {
+  position: relative;
+  z-index: 0;
+  order: 2;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, black 12%, black 100%),
+    linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, black 12%, black 100%),
+    linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.home-hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.home-hero-stripe {
+  position: relative;
+  z-index: 1;
+  order: 3;
+  /* Below 720px the 80px minimum crops the stripe sides a little; from 720px up
+     the height matches the viewBox ratio exactly so no band is cropped. */
+  height: max(5rem, calc(100vw * var(--hero-stripe-height) / var(--hero-stripe-width)));
+  margin-top: auto; /* keeps the stripe at the hero's bottom edge when min-height adds room */
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-width: 1100px) {
+  .home-hero {
+    /* Fill exactly the first screen; min-height lets short, tall content grow. */
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .home-hero-content {
+    order: 0;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    width: 43%;
+    padding: 7rem 1.5rem 0 2.5rem;
+  }
+
+  .home-hero-content > a {
+    align-self: flex-start;
+  }
+
+  .home-hero-media {
+    position: absolute;
+    right: 0;
+    bottom: calc(
+      100vw * var(--hero-stripe-drop) / var(--hero-stripe-width) -
+        var(--hero-car-offset)
+    );
+    width: 57%;
+  }
 }

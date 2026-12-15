@@ -50,32 +50,30 @@ export default async function EditRimPage({ params }: { params: Promise<{ id: st
         </p>
       </div>
 
-      <div className="rounded-xl border border-border bg-bg p-4 sm:p-6">
-        <RimForm
-          initialData={{
-            id: rim.id,
-            name: rim.name,
-            asset_id: rim.asset_id,
-            slug: rim.slug,
-            status: rim.status,
-            color_id: rim.color_id,
-            finish_id: rim.finish_id,
-            brand_id: rim.brand_id,
-            lugs_pattern: rim.lugs_pattern,
-            construction: rim.construction,
-            profile: rim.profile,
-            build_tags: buildTags,
-            style_tags: styleTags,
-            image_key: rim.image_key,
-            thumb_key: rim.thumb_key,
-          }}
-          brands={brands}
-          colors={colors}
-          finishes={finishes}
-          tags={tags}
-          action={updateRim}
-        />
-      </div>
+      <RimForm
+        initialData={{
+          id: rim.id,
+          name: rim.name,
+          asset_id: rim.asset_id,
+          slug: rim.slug,
+          status: rim.status,
+          color_id: rim.color_id,
+          finish_id: rim.finish_id,
+          brand_id: rim.brand_id,
+          lugs_pattern: rim.lugs_pattern,
+          construction: rim.construction,
+          profile: rim.profile,
+          build_tags: buildTags,
+          style_tags: styleTags,
+          image_key: rim.image_key,
+          thumb_key: rim.thumb_key,
+        }}
+        brands={brands}
+        colors={colors}
+        finishes={finishes}
+        tags={tags}
+        action={updateRim}
+      />
     </div>
   );
 }
