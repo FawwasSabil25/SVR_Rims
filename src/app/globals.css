@@ -310,6 +310,11 @@ body {
   color: var(--accent);
 }
 
+.admin-choice:has(input:checked):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .admin-choice input[type="checkbox"],
 .admin-choice input[type="radio"] {
   width: 1.25rem;
