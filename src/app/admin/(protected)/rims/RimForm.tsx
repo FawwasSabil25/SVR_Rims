@@ -62,7 +62,6 @@ export default function RimForm({
   const [styleTagIds, setStyleTagIds] = useState<string[]>(
     initialData?.style_tags ?? []
   );
-  const [newTagKind, setNewTagKind] = useState<"build" | "style">("build");
 
   // Master data lists are state so quick add can extend them without leaving the page
   const [brandOptions, setBrandOptions] = useState(brands);
@@ -347,32 +346,13 @@ export default function RimForm({
       <section>
         <h3 className="mb-4 text-base font-semibold text-text">Tags</h3>
 
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <label htmlFor="new-tag-group" className="block text-xs font-medium text-muted">
-              Internal group
-            </label>
-            <select
-              id="new-tag-group"
-              value={newTagKind}
-              onChange={(e) => setNewTagKind(e.target.value as "build" | "style")}
-              className="admin-input mt-1"
-            >
-              <option value="build">Build</option>
-              <option value="style">Style</option>
-            </select>
-            <p className="mt-1 text-xs text-muted">Not shown to visitors.</p>
-          </div>
+        <div className="mb-4 flex justify-end">
           <QuickAdd
             label="Tag"
-            add={(tagName) => quickAddTag(tagName, newTagKind)}
+            add={(tagName) => quickAddTag(tagName, "build")}
             onAdded={(item) => {
-              setTagOptions((prev) => [...prev, { ...item, kind: newTagKind }]);
-              if (newTagKind === "build") {
-                setBuildTagIds((prev) => [...prev, item.id]);
-              } else {
-                setStyleTagIds((prev) => [...prev, item.id]);
-              }
+              setTagOptions((prev) => [...prev, { ...item, kind: "build" }]);
+              setBuildTagIds((prev) => [...prev, item.id]);
             }}
           />
         </div>

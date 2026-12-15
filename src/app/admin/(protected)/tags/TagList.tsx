@@ -1,11 +1,11 @@
 import DeleteButton from "../DeleteButton";
 import { deleteTag } from "./actions";
 
-export default function TagList({ tags, kind }: { tags: Tag[]; kind: "build" | "style" }) {
+export default function TagList({ tags }: { tags: Tag[] }) {
   if (tags.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
-        <p className="text-sm text-muted">No {kind} tags yet.</p>
+        <p className="text-sm text-muted">No tags yet.</p>
       </div>
     );
   }
@@ -31,7 +31,7 @@ export default function TagList({ tags, kind }: { tags: Tag[]; kind: "build" | "
                 <form action={deleteTag} className="inline">
                   <input type="hidden" name="id" />
                   <input type="hidden" name="kind" />
-                  <DeleteButton itemId={tag.id} itemName={tag.name} kind={kind} />
+                  <DeleteButton itemId={tag.id} itemName={tag.name} kind={tag.kind} />
                 </form>
               </td>
             </tr>
