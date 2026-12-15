@@ -1,14 +1,8 @@
 @import "tailwindcss";
 
+/* Shared palette, light theme (default). Used by the public pages
+   (.catalog-shell) and the admin (.admin-shell). */
 :root {
-  /* Admin shell keeps the original page colors until Stage 7d. */
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-/* Public palette, light theme (default). Scoped to .catalog-shell so the admin
-   colors above stay untouched until Stage 7d. */
-.catalog-shell {
   --bg: #FFFFFF;
   --band: #ECE6DB;
   --surface: #F6F3EE;
@@ -22,13 +16,16 @@
   --accent-surface: #F9EAE9;
   --focus: #C62A1F;
   --highlight-surface: #EBE8E4;
+  --danger: #B3261E;
+  --danger-text: #FFFFFF;
+  --success: #1B6E3A;
   --stripe-1: #D7261E;
   --stripe-2: #F26A1B;
   --stripe-3: #F5B800;
 }
 
 /* Dark theme: an explicit data-theme attribute always wins. */
-:root[data-theme="dark"] .catalog-shell {
+:root[data-theme="dark"] {
   --bg: #0B1020;
   --band: #0F1731;
   --surface: #131B33;
@@ -42,6 +39,9 @@
   --accent-surface: #131F36;
   --focus: #5AA9FF;
   --highlight-surface: #1E263D;
+  --danger: #FF8A80;
+  --danger-text: #1A0B0A;
+  --success: #6FD59A;
   --stripe-1: #1F4FBF;
   --stripe-2: #2E7BE8;
   --stripe-3: #6CB6FF;
@@ -49,7 +49,7 @@
 
 /* With no theme attribute, follow the device setting (light is the default). */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .catalog-shell {
+  :root:not([data-theme]) {
     --bg: #0B1020;
     --band: #0F1731;
     --surface: #131B33;
@@ -63,6 +63,9 @@
     --accent-surface: #131F36;
     --focus: #5AA9FF;
     --highlight-surface: #1E263D;
+    --danger: #FF8A80;
+    --danger-text: #1A0B0A;
+    --success: #6FD59A;
     --stripe-1: #1F4FBF;
     --stripe-2: #2E7BE8;
     --stripe-3: #6CB6FF;
@@ -80,27 +83,20 @@
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
   --color-accent-surface: var(--accent-surface);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-success: var(--success);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Public catalog shell. Scoped so the admin UI is unchanged until Stage 7d. */
+/* Public catalog shell. */
 .catalog-shell {
   background: var(--bg);
   color: var(--text);
@@ -114,6 +110,206 @@ body {
 .catalog-shell :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Admin shell: shared palette and type, plain and dense. */
+.admin-shell {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.admin-shell :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Shared admin form controls (Stage 7d). Written once so every admin form uses
+   the same tokens; the focus ring comes from .admin-shell :focus-visible above. */
+.admin-input {
+  display: block;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+
+.admin-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.admin-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.admin-input:disabled {
+  background: var(--band);
+  color: var(--muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+
+.admin-btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.admin-btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 90%, transparent);
+}
+
+.admin-btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.admin-btn-secondary:hover {
+  background: var(--band);
+  border-color: var(--border-hover);
+}
+
+.admin-btn-danger {
+  background: var(--danger);
+  color: var(--danger-text);
+  border-color: var(--danger);
+}
+
+.admin-btn-danger:hover {
+  background: color-mix(in srgb, var(--danger) 90%, transparent);
+}
+
+.admin-btn-danger-outline {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.admin-btn-danger-outline:hover {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.admin-btn:disabled {
+  background: var(--band);
+  color: var(--muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+
+.admin-chip:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.admin-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+
+.admin-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+
+.admin-choice:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.admin-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+
+.admin-choice input[type="checkbox"],
+.admin-choice input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.admin-link {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 150ms;
+}
+
+.admin-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.admin-message {
+  border: 1px solid currentColor;
+  border-left-width: 4px;
+  border-radius: 0.375rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.admin-message-error {
+  color: var(--danger);
+  background: var(--surface);
+}
+
+.admin-message-success {
+  color: var(--success);
+  background: var(--surface);
+}
+
+.admin-note {
+  color: var(--muted);
 }
 
 /* Breaks a block out of the 1400px content column so it reaches both screen edges.
@@ -170,7 +366,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .catalog-shell *,
   .catalog-shell *::before,
-  .catalog-shell *::after {
+  .catalog-shell *::after,
+  .admin-shell *,
+  .admin-shell *::before,
+  .admin-shell *::after {
     transition-duration: 0.01ms !important;
   }
 }

@@ -44,13 +44,13 @@ export default async function EditRimPage({ params }: { params: Promise<{ id: st
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900">Edit Rim</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <h2 className="text-lg font-semibold text-text">Edit Rim</h2>
+        <p className="mt-1 text-sm text-muted">
           Update rim details and configuration.
         </p>
       </div>
 
-      <div className="rounded-md border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-bg p-4 sm:p-6">
         <RimForm
           initialData={{
             id: rim.id,

@@ -10,12 +10,12 @@ export default async function BrandsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900">Brands</h2>
-        <p className="mt-1 text-sm text-gray-500">Manage rim brands.</p>
+        <h2 className="text-lg font-semibold text-text">Brands</h2>
+        <p className="mt-1 text-sm text-muted">Manage rim brands.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <div className="md:col-span-2">
+        <div className="min-w-0 md:col-span-2">
           <BrandList brands={brands} />
         </div>
         <div>

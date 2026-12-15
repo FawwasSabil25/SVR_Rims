@@ -35,7 +35,7 @@ export default function DeleteButton({ itemId, itemName, kind }: DeleteButtonPro
     <button
       type="button"
       onClick={handleDelete}
-      className="text-sm text-red-600 hover:text-red-800"
+      className="admin-btn admin-btn-danger-outline"
     >
       Delete
     </button>

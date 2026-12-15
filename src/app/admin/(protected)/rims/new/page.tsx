@@ -16,13 +16,13 @@ export default async function NewRimPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900">Add Rim</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <h2 className="text-lg font-semibold text-text">Add Rim</h2>
+        <p className="mt-1 text-sm text-muted">
           Create a new rim to add to your collection.
         </p>
       </div>
 
-      <div className="rounded-md border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-bg p-4 sm:p-6">
         <RimForm
           brands={brands}
           colors={colors}

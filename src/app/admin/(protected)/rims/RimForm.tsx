@@ -111,11 +111,14 @@ export default function RimForm({
   const styleTags = tagOptions.filter((t: Tag) => t.kind === "style");
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} className="space-y-8">
       {initialData?.id && <input type="hidden" name="id" value={initialData.id} />}
 
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700">
+      <section>
+        <h3 className="mb-4 text-base font-semibold text-text">Basics</h3>
+        <div className="grid gap-4 md:grid-cols-2">
+      <div>
+        <label className="block text-sm font-medium text-text">
           Wheel Name *
         </label>
         <input
@@ -124,20 +127,20 @@ export default function RimForm({
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          className="admin-input mt-1 w-full"
           placeholder="e.g. BBS RS"
         />
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-muted">
           Used to generate slug and display name.
         </p>
       </div>
 
       {initialData?.id && <input type="hidden" name="slug" value={initialData.slug} />}
 
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700">
+      <div>
+        <label className="block text-sm font-medium text-text">
           Roblox Asset ID *
-          <span className="font-normal text-gray-500"> (digits only)</span>
+          <span className="font-normal text-muted"> (digits only)</span>
         </label>
         <div className="mt-1 flex gap-2">
           <input
@@ -151,14 +154,14 @@ export default function RimForm({
               setRobloxPreviewUrl(null);
               setRobloxError(null);
             }}
-            className="block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+            className="admin-input min-w-0 flex-1"
             placeholder="e.g. 123456789"
           />
           <button
             type="button"
             onClick={handleFetchThumbnail}
             disabled={isFetching}
-            className="whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="admin-btn admin-btn-secondary shrink-0 whitespace-nowrap"
           >
             {isFetching
               ? "Fetching..."
@@ -167,16 +170,16 @@ export default function RimForm({
                 : "Fetch from Roblox"}
           </button>
         </div>
-        {isFetching && <p className="mt-1 text-xs text-gray-500">Fetching thumbnail...</p>}
+        {isFetching && <p className="mt-1 text-xs text-muted">Fetching thumbnail...</p>}
         {robloxError && (
-          <p role="alert" className="mt-1 text-xs text-red-600">
+          <p role="alert" className="admin-message admin-message-error mt-2">
             {robloxError}
           </p>
         )}
         {robloxPreviewUrl && (
           <div className="mt-2">
-            <p className="text-xs text-gray-700">Roblox thumbnail ready.</p>
-            <div className="mt-1 h-40 w-40 overflow-hidden rounded-md border border-gray-200">
+            <p className="text-xs text-muted">Roblox thumbnail ready.</p>
+            <div className="mt-1 h-40 w-40 overflow-hidden rounded-md border border-border bg-surface">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={robloxPreviewUrl}
@@ -189,10 +192,15 @@ export default function RimForm({
         )}
         <input type="hidden" name="use_roblox_image" value={useRobloxImage ? "1" : ""} />
       </div>
+        </div>
+      </section>
 
-      <div className="mb-4">
+      <section>
+        <h3 className="mb-4 text-base font-semibold text-text">Specs</h3>
+        <div className="grid gap-4 md:grid-cols-2">
+      <div>
         <div className="flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-text">
             Color
           </label>
           <QuickAdd
@@ -208,7 +216,7 @@ export default function RimForm({
           name="color_id"
           value={colorId}
           onChange={(e) => setColorId(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          className="admin-input mt-1 w-full"
         >
           <option value="">Unknown</option>
           {colorOptions.map((c) => (
@@ -219,9 +227,9 @@ export default function RimForm({
         </select>
       </div>
 
-      <div className="mb-4">
+      <div>
         <div className="flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-text">
             Surface Finish
           </label>
           <QuickAdd
@@ -237,7 +245,7 @@ export default function RimForm({
           name="finish_id"
           value={finishId}
           onChange={(e) => setFinishId(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          className="admin-input mt-1 w-full"
         >
           <option value="">Unknown</option>
           {finishOptions.map((f) => (
@@ -248,9 +256,9 @@ export default function RimForm({
         </select>
       </div>
 
-      <div className="mb-4">
+      <div>
         <div className="flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-text">
             Brand
           </label>
           <QuickAdd
@@ -266,7 +274,7 @@ export default function RimForm({
           name="brand_id"
           value={brandId}
           onChange={(e) => setBrandId(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          className="admin-input mt-1 w-full"
         >
           <option value="">Unknown</option>
           {brandOptions.map((b) => (
@@ -277,16 +285,15 @@ export default function RimForm({
         </select>
       </div>
 
-      <div className="mb-4 grid gap-4 md:grid-cols-3">
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-text">
             Lugs Pattern
           </label>
           <select
             name="lugs_pattern"
             value={lugsPattern}
             onChange={(e) => setLugsPattern(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+            className="admin-input mt-1 w-full"
           >
             <option value="">Unknown</option>
             {Object.entries(LUGS_LABELS).map(([value, label]) => (
@@ -298,14 +305,14 @@ export default function RimForm({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-text">
             Rim Construction
           </label>
           <select
             name="construction"
             value={construction}
             onChange={(e) => setConstruction(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+            className="admin-input mt-1 w-full"
           >
             <option value="">Unknown</option>
             {Object.entries(CONSTRUCTION_LABELS).map(([value, label]) => (
@@ -317,14 +324,14 @@ export default function RimForm({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-text">
             Rim Profile
           </label>
           <select
             name="profile"
             value={profile}
             onChange={(e) => setProfile(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+            className="admin-input mt-1 w-full"
           >
             <option value="">Unknown</option>
             {Object.entries(PROFILE_LABELS).map(([value, label]) => (
@@ -334,17 +341,16 @@ export default function RimForm({
             ))}
           </select>
         </div>
-      </div>
+        </div>
+      </section>
 
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700">
-          Tags
-        </label>
+      <section>
+        <h3 className="mb-4 text-base font-semibold text-text">Tags</h3>
 
-        <div className="mt-2 space-y-4">
+        <div className="space-y-4">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-gray-700">Build Tags</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Build Tags</p>
               <QuickAdd
                 label="Build tag"
                 add={(tagName) => quickAddTag(tagName, "build")}
@@ -354,11 +360,11 @@ export default function RimForm({
                 }}
               />
             </div>
-            <div className="mt-1 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {buildTags.map((tag) => (
                 <label
                   key={tag.id}
-                  className="flex items-center space-x-2 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm"
+                  className="admin-choice"
                 >
                   <input
                     type="checkbox"
@@ -383,7 +389,7 @@ export default function RimForm({
 
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-gray-700">Style Tags</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Style Tags</p>
               <QuickAdd
                 label="Style tag"
                 add={(tagName) => quickAddTag(tagName, "style")}
@@ -393,11 +399,11 @@ export default function RimForm({
                 }}
               />
             </div>
-            <div className="mt-1 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {styleTags.map((tag) => (
                 <label
                   key={tag.id}
-                  className="flex items-center space-x-2 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm"
+                  className="admin-choice"
                 >
                   <input
                     type="checkbox"
@@ -420,14 +426,12 @@ export default function RimForm({
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700">
-          Image
-        </label>
-        <details className="mt-1 rounded-md border border-gray-200 bg-gray-50 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-gray-700">
+      <section>
+        <h3 className="mb-4 text-base font-semibold text-text">Image</h3>
+        <details className="rounded-md border border-border bg-surface p-3">
+          <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium text-text">
             Upload manually instead (fallback)
           </summary>
           <input
@@ -448,15 +452,15 @@ export default function RimForm({
                 }
               }
             }}
-            className="mt-2 block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+            className="admin-input mt-2 w-full file:mr-3 file:rounded-md file:border file:border-border file:bg-bg file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-text hover:file:bg-band"
           />
           {fileError && (
-            <p className="mt-1 text-xs text-red-600">{fileError}</p>
+            <p className="admin-message admin-message-error mt-2">{fileError}</p>
           )}
           {previewImage && (
             <div className="mt-2">
-              <p className="text-xs text-gray-700">Preview:</p>
-              <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-gray-200">
+              <p className="text-xs text-muted">Preview:</p>
+              <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-border bg-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewImage}
@@ -466,19 +470,19 @@ export default function RimForm({
               </div>
             </div>
           )}
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-muted">
             JPEG, PNG, or WebP. Max 2 MB. Original will not be stored.
           </p>
           {fileChosen && useRobloxImage && (
-            <p className="mt-1 text-xs text-gray-600">
+            <p className="mt-1 text-xs text-muted">
               The uploaded file will be used instead of the Roblox thumbnail.
             </p>
           )}
         </details>
         {initialData?.image_key && !previewImage && (
           <div className="mt-2">
-            <p className="text-xs text-gray-700">Current image:</p>
-            <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-gray-200">
+            <p className="text-xs text-muted">Current image:</p>
+            <div className="mt-1 h-24 w-auto overflow-hidden rounded-md border border-border bg-surface">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={getPublicUrl(initialData.image_key)}
@@ -488,17 +492,18 @@ export default function RimForm({
             </div>
           </div>
         )}
-      </div>
+      </section>
 
-      <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700">
+      <section>
+        <h3 className="mb-4 text-base font-semibold text-text">Publishing</h3>
+        <label className="block text-sm font-medium text-text">
           Status *
         </label>
         <select
           name="status"
           value={status}
           onChange={(e) => setStatus(e.target.value as "draft" | "published")}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+          className="admin-input mt-1 w-full"
         >
           {Object.entries(STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -507,20 +512,20 @@ export default function RimForm({
           ))}
         </select>
         {status === "published" && !initialData?.image_key && !previewImage && !robloxPreviewUrl && (
-          <p className="mt-1 text-xs text-red-600">
+          <p className="admin-message admin-message-error mt-2">
             [WARNING] Image required to publish. Please upload an image first.
           </p>
         )}
         {status === "published" &&
           (initialData?.image_key || previewImage || robloxPreviewUrl) && (
-            <p className="mt-1 text-xs text-green-600">
+            <p className="admin-message admin-message-success mt-2">
               [OK] Image ready to publish.
             </p>
           )}
-      </div>
+      </section>
 
       {formState.error && (
-        <p role="alert" className="mb-6 rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="admin-message admin-message-error">
           {formState.error}
         </p>
       )}
@@ -529,7 +534,7 @@ export default function RimForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="admin-btn admin-btn-primary"
         >
           {isSubmitting
             ? "Saving..."

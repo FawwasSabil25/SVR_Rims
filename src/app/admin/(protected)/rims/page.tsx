@@ -39,12 +39,12 @@ export default async function RimsPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Rims</h2>
-          <p className="mt-1 text-sm text-gray-500">Manage rims in your collection.</p>
+          <h2 className="text-lg font-semibold text-text">Rims</h2>
+          <p className="mt-1 text-sm text-muted">Manage rims in your collection.</p>
         </div>
         <Link
           href="/admin/rims/new"
-          className="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="admin-btn admin-btn-primary"
         >
           + Add Rim
         </Link>
@@ -57,10 +57,10 @@ export default async function RimsPage({
             <input type="hidden" name="status" value={status} />
             <button
               type="submit"
-              className={`rounded-md px-3 py-2 text-sm font-medium ${
+              className={`inline-flex min-h-[40px] items-center rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
                 statusFilter === status
-                  ? "bg-indigo-100 text-indigo-700"
-                  : "text-gray-700 hover:bg-gray-100"
+                  ? "border-accent bg-accent-surface font-semibold text-accent"
+                  : "border-border bg-surface text-muted hover:text-text"
               }`}
             >
               {status === "all" ? "All" : status.charAt(0).toUpperCase() + status.slice(1)}
@@ -69,26 +69,26 @@ export default async function RimsPage({
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-md border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+      <div className="overflow-x-auto rounded-xl border border-border">
+        <table className="min-w-full divide-y divide-border">
+          <thead className="bg-surface">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Thumbnail</th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Name</th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Status</th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Color</th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Finish</th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Brand</th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Created</th>
-              <th className="px-6 py-3 text-right text-xs font-medium uppercase text-gray-500">Actions</th>
+              <th className="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">Thumbnail</th>
+              <th className="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">Name</th>
+              <th className="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">Status</th>
+              <th className="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">Color</th>
+              <th className="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">Finish</th>
+              <th className="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">Brand</th>
+              <th className="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">Created</th>
+              <th className="whitespace-nowrap px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-border">
             {rims.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
+                <td colSpan={8} className="px-6 py-8 text-center text-muted">
                   No rims found.{" "}
-                  <Link href="/admin/rims/new" className="font-medium text-indigo-600 hover:text-indigo-500">
+                  <Link href="/admin/rims/new" className="admin-link font-medium">
                     Add one
                   </Link>
                   .
@@ -96,43 +96,45 @@ export default async function RimsPage({
               </tr>
             ) : (
               rims.map((rim: RimRow) => (
-                <tr key={rim.id} className="hover:bg-gray-50">
+                <tr key={rim.id} className="hover:bg-surface">
                   <td className="px-6 py-4 whitespace-nowrap">
                     {rim.thumb_key ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={getPublicUrl(rim.thumb_key)}
                         alt={rim.name}
-                        className="h-10 w-10 rounded-md border border-gray-200 object-cover"
+                        className="h-10 w-10 rounded-md border border-border bg-surface object-cover"
                         width={40}
                         height={40}
                         loading="lazy"
                       />
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 bg-gray-100 text-[10px] text-gray-400">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface text-[10px] text-muted">
                         No image
                       </div>
                     )}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{rim.name}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-text">{rim.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        rim.status === "published" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                        rim.status === "published"
+                          ? "border-success bg-success/10 text-success"
+                          : "border-border text-muted"
                       }`}
                     >
                       {rim.status === "published" ? "Published" : "Draft"}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{rim.color_name ?? "-"}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{rim.finish_name ?? "-"}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{rim.brand_name ?? "-"}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-muted">{rim.color_name ?? "-"}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-muted">{rim.finish_name ?? "-"}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-muted">{rim.brand_name ?? "-"}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-muted">
                     {new Date(rim.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <div className="flex items-center justify-end gap-3">
-                      <Link href={`/admin/rims/${rim.id}/edit`} className="text-indigo-600 hover:text-indigo-900">
+                    <div className="flex items-center justify-end gap-2">
+                      <Link href={`/admin/rims/${rim.id}/edit`} className="admin-btn admin-btn-secondary whitespace-nowrap">
                         Edit
                       </Link>
 
@@ -142,7 +144,7 @@ export default async function RimsPage({
                           <input type="hidden" name="status" value="published" />
                           <button
                             type="submit"
-                            className="text-green-600 hover:text-green-900 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="admin-btn admin-btn-secondary whitespace-nowrap"
                             disabled={!rim.image_key}
                             title={rim.image_key ? "Publish rim" : "Image required to publish"}
                           >
@@ -153,7 +155,7 @@ export default async function RimsPage({
                         <form action={setRimStatus} className="inline">
                           <input type="hidden" name="id" value={rim.id} />
                           <input type="hidden" name="status" value="draft" />
-                          <button type="submit" className="text-gray-600 hover:text-gray-900">
+                          <button type="submit" className="admin-btn admin-btn-secondary whitespace-nowrap">
                             Unpublish
                           </button>
                         </form>

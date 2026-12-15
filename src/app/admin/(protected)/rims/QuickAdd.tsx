@@ -59,7 +59,7 @@ export default function QuickAdd({ label, add, onAdded }: QuickAddProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+        className="admin-btn admin-btn-secondary"
       >
         + Add
       </button>
@@ -68,7 +68,7 @@ export default function QuickAdd({ label, add, onAdded }: QuickAddProps) {
 
   return (
     <div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
           value={name}
@@ -78,13 +78,13 @@ export default function QuickAdd({ label, add, onAdded }: QuickAddProps) {
           onKeyDown={handleKeyDown}
           placeholder={`New ${label.toLowerCase()}`}
           aria-label={`New ${label.toLowerCase()}`}
-          className="w-40 rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="admin-input w-40 max-w-full"
         />
         <button
           type="button"
           onClick={save}
           disabled={isSaving}
-          className="rounded-md bg-indigo-600 px-2 py-1 text-xs font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="admin-btn admin-btn-primary"
         >
           {isSaving ? "Saving..." : "Save"}
         </button>
@@ -92,13 +92,13 @@ export default function QuickAdd({ label, add, onAdded }: QuickAddProps) {
           type="button"
           onClick={close}
           disabled={isSaving}
-          className="rounded-md bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
+          className="admin-btn admin-btn-secondary"
         >
           Cancel
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-1 text-xs text-red-600">
+        <p role="alert" className="admin-message admin-message-error mt-2">
           {error}
         </p>
       )}
