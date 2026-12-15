@@ -225,6 +225,14 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
             )}
           </div>
         </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mt-8 flex flex-col gap-0.5 select-none md:mt-10"
+        >
+          <div className="h-[3px] bg-[var(--stripe-1)]" />
+          <div className="h-[3px] bg-[var(--stripe-2)]" />
+          <div className="h-[3px] bg-[var(--stripe-3)]" />
+        </div>
       </header>
 
       {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). Its width matches the content gutters (24px, 40px) so the two line up edge to edge. */}

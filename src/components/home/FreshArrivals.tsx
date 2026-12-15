@@ -5,6 +5,12 @@ type FreshArrivalsProps = {
   rims: PublishedRim[];
 };
 
+const CARD_STRIPE_BARS = [
+  "bg-[var(--stripe-1)]",
+  "bg-[var(--stripe-2)]",
+  "bg-[var(--stripe-3)]",
+];
+
 export default function FreshArrivals({ rims }: FreshArrivalsProps) {
   // `rims` arrives newest first from getPublishedRims().
   const newest = rims.slice(0, 4);
@@ -21,6 +27,10 @@ export default function FreshArrivals({ rims }: FreshArrivalsProps) {
               href={`/rims/${rim.slug}`}
               className="group relative flex flex-col border-t border-l border-border bg-surface focus-visible:outline-offset-[-2px]!"
             >
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none h-1 w-full shrink-0 ${CARD_STRIPE_BARS[index % CARD_STRIPE_BARS.length]}`}
+              />
               {/* Cell edge overlay: hover lightens the shared hairline, like the catalog grid. */}
               <div
                 aria-hidden="true"
