@@ -15,13 +15,13 @@ export default async function TagsPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div>
             <h3 className="text-sm font-medium text-text">Build Tags</h3>
           </div>
           <TagList tags={buildTags} kind="build" />
         </div>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div>
             <h3 className="text-sm font-medium text-text">Style Tags</h3>
           </div>
