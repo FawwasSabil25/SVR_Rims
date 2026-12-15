@@ -118,8 +118,8 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         aria-pressed={isActive}
         className={`min-h-[40px] rounded-full border px-3 py-2 text-sm font-medium transition-colors duration-150 ${
           isActive
-            ? "border-accent bg-accent/10 text-accent"
-            : "border-border bg-surface text-muted hover:border-muted/40 hover:text-text"
+            ? "border-accent bg-accent-surface text-accent"
+            : "border-border bg-bg text-muted hover:border-muted/40 hover:text-text"
         }`}
       >
         {label}
@@ -177,7 +177,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
             <form
               role="search"
               onSubmit={(e) => e.preventDefault()}
-              className="mt-3 flex items-center gap-2 rounded-full border border-border bg-surface/60 py-1.5 pl-5 pr-1.5 transition-colors duration-150 focus-within:border-muted/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--focus)"
+              className="mt-3 flex items-center gap-2 rounded-full border border-border bg-surface py-1.5 pl-5 pr-1.5 transition-colors duration-150 focus-within:border-muted/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--focus)"
             >
               <label htmlFor="search" className="sr-only">
                 Search rims by name or brand
@@ -213,8 +213,8 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
                       aria-pressed={isActive}
                       className={`rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-150 ${
                         isActive
-                          ? "border-accent bg-accent/10 text-accent"
-                          : "border-border bg-surface/60 text-muted hover:border-muted/40 hover:text-text"
+                          ? "border-accent bg-accent-surface text-accent"
+                          : "border-border bg-surface text-muted hover:border-muted/40 hover:text-text"
                       }`}
                     >
                       {brand}
@@ -242,16 +242,15 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         current="catalog"
       />
 
-      {/* Key numbers from the full list (P4). A zero count is not shown. */}
-      <StatsRow rims={rims} className="mb-8" />
-
-      {/* Round rim layers (P5): every rim, three looping rows, thumbnails only. The
-          name appears on hover or keyboard focus, the hovered rim grows slightly, and
-          the row pauses while hovered. The strip is full-bleed so the wheels run to both
-          screen edges. Rows 2 and 3 and every duplicated copy are hidden from assistive
-          tech so the links are announced once. */}
+      {/* Key numbers from the full list (P4). A zero count is not shown.
+          Stats row and round rim layers (P5) share one full-bleed band: every rim,
+          three looping rows, thumbnails only. The name appears on hover or keyboard
+          focus, the hovered rim grows slightly, and the row pauses while hovered.
+          Rows 2 and 3 and every duplicated copy are hidden from assistive tech so
+          the links are announced once. */}
       {marqueeBase.length > 0 && (
-        <div className="catalog-bleed mb-8 flex flex-col gap-4">
+        <div className="catalog-bleed mb-8 flex flex-col gap-4 bg-band px-[calc((100vw_-_100%)/2)] py-8">
+          <StatsRow rims={rims} className="mb-4" />
           {marqueeLayers.map((layer, layerIndex) => {
             const isExposedLayer = layerIndex === 0;
             const doubled = [...layer, ...layer];
@@ -259,7 +258,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
             return (
               <div
                 key={layerIndex}
-                className="overflow-hidden py-2"
+                className="catalog-bleed overflow-hidden py-2"
                 aria-hidden={isExposedLayer ? undefined : true}
               >
                 <ul
@@ -295,7 +294,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
                               the rows keep no reserved space. */}
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute bottom-1 left-1/2 max-w-[7rem] -translate-x-1/2 truncate rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] text-text opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                            className="pointer-events-none absolute bottom-1 left-1/2 max-w-[7rem] -translate-x-1/2 truncate rounded-full border border-border bg-surface-on-band px-2 py-0.5 text-[11px] text-text opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                           >
                             {rim.name}
                           </span>
@@ -348,7 +347,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         </div>
 
         {/* Filter panel: the existing chip groups, unchanged. */}
-        <div id="filter-panel" className={`${showFilters ? "block" : "hidden"} mb-6`}>
+        <div id="filter-panel" className={`${showFilters ? "block" : "hidden"} mb-6 rounded-xl border border-border bg-surface p-4`}>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {groups.map(({ key, label, options }) => {
               if (options.length === 0) return null;

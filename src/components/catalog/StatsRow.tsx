@@ -31,7 +31,7 @@ export default function StatsRow({ rims, className }: StatsRowProps) {
   if (stats.length === 0) return null;
 
   return (
-    <div className={`${className ?? ""} border-y border-border`}>
+    <div className={`${className ?? ""} border-y border-border bg-surface-on-band`}>
       <dl className="grid grid-cols-1 md:grid-flow-col md:auto-cols-fr md:grid-cols-none">
         {stats.map(({ label, value }, index) => (
           <div

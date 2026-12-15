@@ -146,7 +146,7 @@ export default function RimCard({ rim, highlighted = false }: RimCardProps) {
             {rim.buildTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full border border-border bg-surface px-2 py-0.5 text-xs text-muted"
+                className="inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 text-xs text-muted"
               >
                 {tag}
               </span>
@@ -154,7 +154,7 @@ export default function RimCard({ rim, highlighted = false }: RimCardProps) {
             {rim.styleTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full border border-border bg-surface px-2 py-0.5 text-xs text-muted"
+                className="inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 text-xs text-muted"
               >
                 {tag}
               </span>
