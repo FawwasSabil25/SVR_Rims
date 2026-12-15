@@ -105,6 +105,12 @@ body {
   animation-play-state: paused;
 }
 
+/* Homepage rim name strip (Stage 7b task 4b): the pause button mirrors its state
+   onto the strip section so the shared marquee animation stops and resumes. */
+[data-rim-strip][data-paused="true"] .catalog-marquee {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .catalog-marquee {
     animation: none;
