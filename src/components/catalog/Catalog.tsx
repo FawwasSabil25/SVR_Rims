@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PublishedRim } from "@/lib/catalog/query";
 import { matchesSearch, matchesFilters, buildFilterOptions, FilterState } from "@/lib/catalog/filter";
 import RimCard, { specLabel } from "./RimCard";
+import SiteNav from "./SiteNav";
 
 type CatalogProps = {
   rims: PublishedRim[];
@@ -248,39 +249,11 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
       </header>
 
       {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). Its width matches the content gutters (24px, 40px) so the two line up edge to edge. */}
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 top-4 z-40 mx-auto flex w-[calc(100%-48px)] items-center justify-between rounded-full border border-border bg-bg/85 px-3 py-2 backdrop-blur-md md:w-[calc(100%-80px)]"
-      >
-        <Link
-          href="/"
-          className="inline-flex min-h-[44px] items-center gap-3 rounded-full pl-1 pr-3 text-text transition-colors duration-150 hover:text-muted"
-        >
-          <span
-            aria-hidden="true"
-            className="grid h-9 w-9 place-items-center rounded-full border border-border font-mono text-[10px] font-bold tracking-tight"
-          >
-            SVR
-          </span>
-          <span className="text-sm font-bold uppercase tracking-[0.14em]">severe.</span>
-        </Link>
-        <div className="hidden items-center gap-3 md:flex">
-          <span className="text-base font-bold uppercase tracking-tight text-text">All Rims</span>
-          <span className="rounded-full border border-border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-            {rims.length} Rims
-          </span>
-          <span className="rounded-full border border-border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-            {filterOptions.brands.length} Brands
-          </span>
-        </div>
-        <Link
-          href="/catalog"
-          aria-current="page"
-          className="inline-flex min-h-[44px] items-center rounded-full bg-text px-5 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
-        >
-          Catalog
-        </Link>
-      </nav>
+      <SiteNav
+        rimCount={rims.length}
+        brandCount={filterOptions.brands.length}
+        current="catalog"
+      />
 
       {/* Key numbers from the full list (P4). A zero count is not shown. */}
       {stats.length > 0 && (
