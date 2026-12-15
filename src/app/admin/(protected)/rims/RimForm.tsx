@@ -233,7 +233,7 @@ export default function RimForm({
       </FormSection>
 
       <FormSection title="Basics">
-        <div className="grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <FormField
             id="name"
             label="Wheel Name"
@@ -296,7 +296,7 @@ export default function RimForm({
       </FormSection>
 
       <FormSection title="Specs">
-        <div className="grid gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <FormField
             id="color_id"
             label="Color"
