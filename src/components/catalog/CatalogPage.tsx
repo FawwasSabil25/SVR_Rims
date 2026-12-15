@@ -15,8 +15,8 @@ export default async function CatalogPage({ highlightSlug }: CatalogPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#111214] text-[#F2F3F5]">
-      <main>
+    <div className="catalog-shell flex min-h-screen flex-col">
+      <main className="flex-1">
         <Catalog rims={rims} highlightSlug={highlightSlug} />
       </main>
       <Footer />

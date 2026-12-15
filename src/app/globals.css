@@ -1,11 +1,30 @@
 @import "tailwindcss";
 
 :root {
+  /* Public catalog palette, neutral baseline until Stage 7c. */
+  --bg: #111214;
+  --surface: #1A1C20;
+  --border: #2A2D33;
+  --text: #F2F3F5;
+  --muted: #9AA0AA;
+  --accent: #FF7A1A;
+  --accent-text: #111214;
+  --focus: #FF7A1A;
+
+  /* Admin shell keeps the original page colors until Stage 7d. */
   --background: #ffffff;
   --foreground: #171717;
 }
 
 @theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -23,4 +42,79 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Public catalog shell. Scoped so the admin UI is unchanged until Stage 7d. */
+.catalog-shell {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  /* The round rim strip is full-bleed (see .catalog-bleed). `clip` cuts the few pixels
+     of 100vw that sit under a classic scrollbar, so the page never scrolls sideways,
+     without turning the shell into a scroll container. */
+  overflow-x: clip;
+}
+
+.catalog-shell :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Breaks a block out of the 1400px content column so it reaches both screen edges.
+   The parent keeps its padding; the negative inline margins cancel the centring and
+   the padding, leaving a box exactly as wide as the viewport. */
+.catalog-bleed {
+  margin-inline: calc(50% - 50vw);
+}
+
+/* Round rim layers (Stage 7a task 3). Owner-directed motion: each layer loops
+   horizontally, pauses while hovered or focused, and stops for reduced motion. */
+@keyframes catalog-marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes catalog-marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.catalog-marquee {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.catalog-marquee-left {
+  animation-name: catalog-marquee-left;
+}
+
+.catalog-marquee-right {
+  animation-name: catalog-marquee-right;
+}
+
+.catalog-marquee:hover,
+.catalog-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-marquee {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-shell *,
+  .catalog-shell *::before,
+  .catalog-shell *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
