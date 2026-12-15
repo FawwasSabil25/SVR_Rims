@@ -70,7 +70,7 @@ export default async function ProtectedLayout({
             <form action={signOut}>
               <button
                 type="submit"
-                className="inline-flex min-h-[40px] items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90"
+                className="admin-btn admin-btn-primary"
               >
                 Sign out
               </button>
