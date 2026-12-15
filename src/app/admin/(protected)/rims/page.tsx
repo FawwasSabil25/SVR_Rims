@@ -39,8 +39,8 @@ export default async function RimsPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Rims</h2>
-          <p className="mt-1 text-sm text-gray-500">Manage rims in your collection.</p>
+          <h2 className="text-lg font-semibold text-text">Rims</h2>
+          <p className="mt-1 text-sm text-muted">Manage rims in your collection.</p>
         </div>
         <Link
           href="/admin/rims/new"
@@ -57,10 +57,10 @@ export default async function RimsPage({
             <input type="hidden" name="status" value={status} />
             <button
               type="submit"
-              className={`rounded-md px-3 py-2 text-sm font-medium ${
+              className={`inline-flex min-h-[40px] items-center rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
                 statusFilter === status
-                  ? "bg-indigo-100 text-indigo-700"
-                  : "text-gray-700 hover:bg-gray-100"
+                  ? "border-accent bg-accent-surface font-semibold text-accent"
+                  : "border-border bg-surface text-muted hover:text-text"
               }`}
             >
               {status === "all" ? "All" : status.charAt(0).toUpperCase() + status.slice(1)}
