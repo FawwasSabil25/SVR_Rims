@@ -21,6 +21,7 @@ import { removeObjects, uploadObject } from "@/lib/storage";
 import { ASSET_ID_PATTERN, isAllowedImageHost, type SniffedImageType } from "@/lib/roblox/guards";
 import { describeThumbnailState, fetchThumbnailInfo } from "@/lib/roblox/thumbnails";
 import { downloadThumbnail } from "@/lib/roblox/download";
+import { fetchAssetCreator } from "@/lib/roblox/assets";
 
 type RimStatus = "draft" | "published";
 type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
@@ -29,6 +30,7 @@ type ProcessedImage = Awaited<ReturnType<typeof processRimImage>>;
 export type PreviewResult = {
   state: string | null;
   previewUrl: string | null;
+  creatorName: string | null;
   error: string | null;
 };
 
@@ -117,26 +119,29 @@ export async function previewRobloxThumbnail(assetId: string): Promise<PreviewRe
 
   const trimmed = (assetId ?? "").trim();
   if (!ASSET_ID_PATTERN.test(trimmed)) {
-    return { state: null, previewUrl: null, error: "Asset ID must be digits only, 1 to 20 characters." };
+    return { state: null, previewUrl: null, creatorName: null, error: "Asset ID must be digits only, 1 to 20 characters." };
   }
 
   const result = await fetchThumbnailInfo(trimmed);
   if (!result.ok) {
-    return { state: null, previewUrl: null, error: result.error };
+    return { state: null, previewUrl: null, creatorName: null, error: result.error };
   }
 
   const { state, imageUrl } = result.info;
   const stateCheck = describeThumbnailState(state);
   if (!stateCheck.ok) {
-    return { state, previewUrl: null, error: stateCheck.error };
+    return { state, previewUrl: null, creatorName: null, error: stateCheck.error };
   }
+
+  const creator = await fetchAssetCreator(trimmed);
+  if (!creator.ok) return { state, previewUrl: null, creatorName: null, error: creator.error };
 
   // Completed is not enough on its own: the URL must also be on the allowed host
   if (!imageUrl || !isAllowedImageHost(imageUrl)) {
-    return { state, previewUrl: null, error: "The thumbnail is not on an allowed host." };
+    return { state, previewUrl: null, creatorName: null, error: "The thumbnail is not on an allowed host." };
   }
 
-  return { state, previewUrl: imageUrl, error: null };
+  return { state, previewUrl: imageUrl, creatorName: creator.creatorName, error: null };
 }
 
 export async function createRim(
@@ -171,7 +176,7 @@ export async function createRim(
   const slugError = validateSlug(slug);
   if (slugError) return { error: slugError };
 
-  if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", ""].includes(lugsPattern)) {
+  if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", "any", ""].includes(lugsPattern)) {
     return { error: "Invalid lugs pattern." };
   }
   if (!["monoblock", "2_piece", "3_piece", ""].includes(construction)) {
@@ -200,6 +205,8 @@ export async function createRim(
     return { error: "Cannot publish rim without an image. Please choose an image." };
   }
   let image: ProcessedImage | null = null;
+  const creator = await fetchAssetCreator(assetId.trim());
+  if (!creator.ok) return { error: creator.error };
   if (file) {
     try {
       image = await prepareImage(file);
@@ -227,6 +234,7 @@ export async function createRim(
   if (lugsPattern) insertData.lugs_pattern = lugsPattern;
   if (construction) insertData.construction = construction;
   if (profile) insertData.profile = profile;
+  insertData.creator_name = creator.creatorName;
 
   const { data: createdRim, error: insertError } = await supabase
     .from("rims")
@@ -325,7 +333,7 @@ export async function updateRim(
     return { error: "A rim with this slug already exists." };
   }
 
-  if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", ""].includes(lugsPattern)) {
+  if (!["4_lugs", "5_lugs", "6_lugs", "centerlocks", "any", ""].includes(lugsPattern)) {
     return { error: "Invalid lugs pattern." };
   }
   if (!["monoblock", "2_piece", "3_piece", ""].includes(construction)) {
@@ -349,7 +357,7 @@ export async function updateRim(
   // Current image keys (needed for the publish rule and for removing the old files)
   const { data: existingRim, error: rimError } = await supabase
     .from("rims")
-    .select("image_key, thumb_key")
+    .select("image_key, thumb_key, asset_id")
     .eq("id", id)
     .single();
   if (rimError) return { error: "Failed to load rim." };
@@ -359,6 +367,12 @@ export async function updateRim(
   const file = getImageFile(formData);
   const useRobloxImage = !file && formData.get("use_roblox_image") === "1";
   let image: ProcessedImage | null = null;
+  let creatorName: string | null = null;
+  if (assetId.trim() !== existingRim.asset_id || formData.get("use_roblox_image") === "1") {
+    const creator = await fetchAssetCreator(assetId.trim());
+    if (!creator.ok) return { error: creator.error };
+    creatorName = creator.creatorName;
+  }
   if (file) {
     try {
       image = await prepareImage(file);
@@ -401,6 +415,7 @@ export async function updateRim(
     updateData.image_key = newKeys.fullKey;
     updateData.thumb_key = newKeys.thumbKey;
   }
+  if (creatorName) updateData.creator_name = creatorName;
 
   const { error: updateError } = await supabase.from("rims").update(updateData).eq("id", id);
 

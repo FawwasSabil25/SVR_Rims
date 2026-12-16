@@ -8,6 +8,7 @@ interface RimData {
   slug: string;
   name: string;
   asset_id: string;
+  creator_name: string | null;
   status: "draft" | "published";
   color_id: string | null;
   finish_id: string | null;
@@ -47,7 +48,8 @@ export default async function EditRimPage({ params }: { params: Promise<{ id: st
         initialData={{
           id: rim.id,
           name: rim.name,
-          asset_id: rim.asset_id,
+           asset_id: rim.asset_id,
+          creator_name: rim.creator_name,
           slug: rim.slug,
           status: rim.status,
           color_id: rim.color_id,

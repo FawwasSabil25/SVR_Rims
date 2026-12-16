@@ -53,7 +53,7 @@ export async function getRimById(
   const { data, error } = await supabase
     .from("rims")
     .select(
-      "id, slug, name, asset_id, status, " +
+      "id, slug, name, asset_id, creator_name, status, " +
         "color_id, finish_id, brand_id, " +
         "lugs_pattern, construction, profile, " +
         "image_key, thumb_key, " +

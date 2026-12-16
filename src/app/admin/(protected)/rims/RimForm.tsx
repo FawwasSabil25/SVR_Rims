@@ -28,6 +28,7 @@ interface RimFormProps {
     id: string;
     name: string;
     asset_id: string;
+    creator_name: string | null;
     slug: string;
     color_id: string | null;
     finish_id: string | null;
@@ -111,6 +112,7 @@ export default function RimForm({
 
   // Roblox fetch: only the flag is submitted, never the preview URL (the server refetches on save)
   const [robloxPreviewUrl, setRobloxPreviewUrl] = useState<string | null>(null);
+  const [robloxCreatorName, setRobloxCreatorName] = useState<string | null>(null);
   const [robloxError, setRobloxError] = useState<string | null>(null);
   const [isFetching, startFetch] = useTransition();
   const useRobloxImage = robloxPreviewUrl !== null;
@@ -132,9 +134,11 @@ export default function RimForm({
       const result = await previewRobloxThumbnail(assetId.trim());
       if (result.previewUrl) {
         setRobloxPreviewUrl(result.previewUrl);
+        setRobloxCreatorName(result.creatorName);
         setRobloxError(null);
       } else {
         setRobloxPreviewUrl(null);
+        setRobloxCreatorName(null);
         setRobloxError(result.error ?? "Could not fetch the thumbnail.");
       }
     });
@@ -174,10 +178,12 @@ export default function RimForm({
                     name="asset_id"
                     required
                     value={assetId}
+                    readOnly={isFetching}
                     onChange={(e) => {
                       setAssetId(e.target.value);
                       // The preview belongs to the previous Asset ID, so it is stale now
-                      setRobloxPreviewUrl(null);
+                       setRobloxPreviewUrl(null);
+                      setRobloxCreatorName(null);
                       setRobloxError(null);
                     }}
                     className="admin-input admin-input-lg w-full min-w-0 flex-1"
@@ -199,7 +205,10 @@ export default function RimForm({
                   </button>
                 </div>
                 {isFetching && (
-                  <p className="mt-2 text-xs text-muted">Fetching thumbnail...</p>
+                  <p className="mt-2 text-xs text-muted">Fetching thumbnail and creator...</p>
+                )}
+                {initialData?.creator_name && initialData.asset_id === assetId.trim() && (
+                  <p className="mt-2 text-sm text-muted">Saved creator: {initialData.creator_name}</p>
                 )}
                 <input
                   type="hidden"
@@ -213,6 +222,7 @@ export default function RimForm({
           {robloxPreviewUrl && (
             <div className="min-w-0">
               <p className="text-sm text-muted">Roblox thumbnail ready.</p>
+              {robloxCreatorName && <p className="text-sm text-muted">Created by {robloxCreatorName}</p>}
               <div className="mt-1 h-40 w-40 overflow-hidden rounded-xl border border-border bg-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -386,7 +396,7 @@ export default function RimForm({
             id="lugs_pattern"
             label="Lugs Pattern"
             group
-            description="How the wheel bolts on: 4, 5, or 6 lugs (bolts), or Centerlocks (one large center nut)."
+            description="How the wheel bolts on: 4, 5, or 6 lugs (bolts), Centerlocks (one large center nut), or Any (fits any pattern)."
           >
             {({ describedBy }) => (
               <ChoiceChips

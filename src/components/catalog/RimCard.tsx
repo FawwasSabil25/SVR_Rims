@@ -11,6 +11,7 @@ export const RIM_SPEC_LABELS: Record<string, string> = {
   "5_lugs": "5 Lugs",
   "6_lugs": "6 Lugs",
   centerlocks: "Centerlocks",
+  any: "Any",
   // Construction
   monoblock: "Monoblock",
   "2_piece": "2-Piece",
@@ -123,6 +124,10 @@ export default function RimCard({ rim, highlighted = false }: RimCardProps) {
         {/* Brand */}
         {rim.brand && (
           <p className="text-[13px] text-muted">{rim.brand}</p>
+        )}
+
+        {rim.creatorName && (
+          <p className="text-[13px] text-muted">Created by {rim.creatorName}</p>
         )}
 
         {/* Spec line - only show known values */}

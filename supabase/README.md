@@ -111,6 +111,7 @@ drop type if exists public.rim_status;
 2. `seed.sql` - inserts the initial brands, colors, finishes, and 10 categories with `on conflict do nothing` (safe to re-run; it does not overwrite an edited category description).
 3. `verify.sql` - runs the verification checks, each in its own transaction with rollback. Run it right after `seed.sql` and before adding real data. Every check should print `PASS` (count checks assert at least the seeded minimum; the exact counts right after seed are in the comments).
 4. `migrations/0002_storage.sql` - ensures the public `rim-images` bucket and its storage policies exist. It is idempotent and does not delete files. Run it if the bucket or policies are missing; if they already exist, check them in the dashboard as described below. `verify-storage.sql` can be run afterwards.
+5. `migrations/0003_add_any_lugs_pattern.sql` - adds the `any` value to the `lugs_pattern` enum. Safe to re-run (`if not exists`). Run it in its own SQL Editor statement.
 
 After applying the files, check the [Table Editor](https://app.supabase.com/project/_/editor): every table must show RLS enabled (`admins`, `brands`, `colors`, `finishes`, `categories`, `rims`, `rim_categories`).
 

@@ -8,6 +8,7 @@ export type PublishedRim = {
   slug: string;
   name: string;
   assetId: string;
+  creatorName: string | null;
   thumbUrl: string;
   brand: string | null;
   color: string | null;
@@ -24,7 +25,7 @@ export async function getPublishedRims(): Promise<PublishedRim[]> {
   const { data, error } = await supabase
     .from("rims")
     .select(
-      "id, slug, name, asset_id, thumb_key, " +
+      "id, slug, name, asset_id, creator_name, thumb_key, " +
         "lugs_pattern, construction, profile, " +
         "created_at, " +
         "brand:brands (name), " +
@@ -54,6 +55,7 @@ export async function getPublishedRims(): Promise<PublishedRim[]> {
       slug: item.slug,
       name: item.name,
       assetId: item.asset_id,
+      creatorName: item.creator_name ?? null,
       thumbUrl: item.thumb_key ? getPublicUrl(item.thumb_key) : "",
       brand: item.brand?.name ?? null,
       color: item.color?.name ?? null,
