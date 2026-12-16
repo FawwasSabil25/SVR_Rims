@@ -111,6 +111,7 @@ export interface Database {
           asset_id: string;
           brand_id: string | null;
           construction: string | null;
+          creator_name: string | null;
           created_at: string;
           color_id: string | null;
           finish_id: string | null;
@@ -128,6 +129,7 @@ export interface Database {
           asset_id: string;
           brand_id?: string | null;
           construction?: string | null;
+          creator_name?: string | null;
           created_at?: string;
           color_id?: string | null;
           finish_id?: string | null;
@@ -145,6 +147,7 @@ export interface Database {
           asset_id?: string;
           brand_id?: string | null;
           construction?: string | null;
+          creator_name?: string | null;
           created_at?: string;
           color_id?: string | null;
           finish_id?: string | null;
@@ -188,7 +191,7 @@ export interface Database {
       };
     };
     Enums: {
-      lugs_pattern: "4_lugs" | "5_lugs" | "6_lugs" | "centerlocks";
+      lugs_pattern: "4_lugs" | "5_lugs" | "6_lugs" | "centerlocks" | "any";
       rim_construction: "monoblock" | "2_piece" | "3_piece";
       rim_profile: "flat" | "dish" | "deep_dish";
       rim_status: "draft" | "published";

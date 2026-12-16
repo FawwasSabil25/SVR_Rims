@@ -518,6 +518,10 @@ New random id per upload (cache-busting).
 ### Out of scope (Stage 6)
 Pagination, sorting, URL-synced filters, a separate detail page, per-rim metadata, sitemap, robots, structured data, analytics.
 
+## Creator snapshot (Stage 7g)
+
+Stage 7g extends Stage 5b: store only `rims.creator_name` from Roblox metadata on creation, Asset ID change or explicit refetch. Lookup failure blocks these saves. Ordinary edits preserve the snapshot. Catalog cards omit missing names.
+
 ## Roblox import (Stage 5b)
 
 ### Goal

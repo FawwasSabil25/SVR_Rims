@@ -62,9 +62,9 @@ export default function FormField({
           {marker}
         </legend>
         {description && (
-          <p id={descriptionId} className="mb-2 text-sm text-muted">
+          <div id={descriptionId} className="mb-2 text-sm text-muted">
             {description}
-          </p>
+          </div>
         )}
         {control}
         {error && (
@@ -87,9 +87,9 @@ export default function FormField({
         {marker}
       </label>
       {description && (
-        <p id={descriptionId} className="mt-1 text-sm text-muted">
+        <div id={descriptionId} className="mt-1 text-sm text-muted">
           {description}
-        </p>
+        </div>
       )}
       <div className="mt-2">{control}</div>
       {error && (

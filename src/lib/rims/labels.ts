@@ -5,6 +5,7 @@ export const LUGS_LABELS: Record<string, string> = {
   "5_lugs": "5 Lugs",
   "6_lugs": "6 Lugs",
   centerlocks: "Centerlocks",
+  any: "Any",
 };
 
 export const CONSTRUCTION_LABELS: Record<string, string> = {

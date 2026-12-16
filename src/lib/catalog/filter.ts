@@ -44,7 +44,7 @@ export function matchesFilters(rim: PublishedRim, selected: FilterState): boolea
     ? selected.finish.some((f) => rim.finish === f)
     : true;
   const lugsFilter = selected.lugs?.length
-    ? selected.lugs.some((l) => rim.lugs === l)
+    ? selected.lugs.some((l) => rim.lugs === l || rim.lugs === "any")
     : true;
   const constructionFilter = selected.construction?.length
     ? selected.construction.some((c) => rim.construction === c)
