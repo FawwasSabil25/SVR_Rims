@@ -7,9 +7,9 @@ const STRIPE_VIEWBOX_HEIGHT = 160;
 const STRIPE_VIEWBOX = `0 0 ${STRIPE_VIEWBOX_WIDTH} ${STRIPE_VIEWBOX_HEIGHT}`;
 const STRIPE_X = { left: -20, bendStart: 600, bendEnd: 840, right: 1460 };
 const STRIPE_BANDS = [
-  { topLeft: 66, topRight: 30, fill: "var(--stripe-1)" },
-  { topLeft: 90, topRight: 54, fill: "var(--stripe-2)" },
-  { topLeft: 114, topRight: 78, fill: "var(--stripe-3)" },
+  { topLeft: 30, topRight: 66, fill: "var(--stripe-1)" },
+  { topLeft: 54, topRight: 90, fill: "var(--stripe-2)" },
+  { topLeft: 78, topRight: 114, fill: "var(--stripe-3)" },
 ];
 const STRIPE_THICKNESS = 16;
 
@@ -86,6 +86,23 @@ function HeroImg({ photo, sizes, className }: { photo: ResolvedHeroPhoto; sizes:
   );
 }
 
+export function HeroStripe() {
+  return (
+    <div className="hero-stripe" aria-hidden="true">
+      <svg
+        viewBox={STRIPE_VIEWBOX}
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full"
+      >
+        <path d={STRIPE_BACKING} style={{ fill: "var(--bg)" }} />
+        {STRIPE_BANDS.map((band) => (
+          <path key={band.fill} d={bandPath(band)} style={{ fill: band.fill }} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 export default function HeroBackdrop({ photo, sizes }: HeroBackdropProps) {
   return (
     <>
@@ -97,18 +114,7 @@ export default function HeroBackdrop({ photo, sizes }: HeroBackdropProps) {
         </div>
       )}
       {/* Layer 3: stripe with an opaque --bg backing polygon, same geometry source. */}
-      <div className="hero-stripe" aria-hidden="true">
-        <svg
-          viewBox={STRIPE_VIEWBOX}
-          preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full"
-        >
-          <path d={STRIPE_BACKING} style={{ fill: "var(--bg)" }} />
-          {STRIPE_BANDS.map((band) => (
-            <path key={band.fill} d={bandPath(band)} style={{ fill: band.fill }} />
-          ))}
-        </svg>
-      </div>
+      <HeroStripe />
     </>
   );
 }

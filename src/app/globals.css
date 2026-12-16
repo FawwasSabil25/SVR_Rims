@@ -449,10 +449,50 @@ body {
   margin-bottom: 4rem;
 }
 
+.home-hero-stage {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.home-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  background-image:
+    linear-gradient(to bottom, transparent 0%, transparent 85%, var(--bg) 100%),
+    linear-gradient(
+      to right,
+      var(--bg) 0%,
+      var(--bg) var(--hero-photo-solid),
+      transparent var(--hero-photo-end)
+    ),
+    var(--hero-photo-current);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, auto 100%;
+  background-position: center, center, right center;
+  --hero-photo-current: var(--hero-photo-light);
+  --hero-photo-solid: 72%;
+  --hero-photo-end: 100%;
+}
+
+/* Theme-swapped hero photo, matching the light/dark pattern used by page heroes. */
+:root[data-theme="dark"] .home-hero-media {
+  --hero-photo-current: var(--hero-photo-dark, var(--hero-photo-light));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .home-hero-media {
+    --hero-photo-current: var(--hero-photo-dark, var(--hero-photo-light));
+  }
+}
+
 .home-hero-content {
   position: relative;
   z-index: 2;
-  order: 1;
   padding: 7rem 1.5rem 2.5rem;
 }
 
@@ -535,13 +575,17 @@ body {
   }
 
   .home-hero-content {
-    order: 0;
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
     justify-content: center;
     width: 43%;
     padding: 7rem 1.5rem 0 2.5rem;
+  }
+
+  .home-hero-media {
+    --hero-photo-solid: 30%;
+    --hero-photo-end: 55%;
   }
 
   .home-hero-content > a {

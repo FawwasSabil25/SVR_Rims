@@ -22,7 +22,7 @@ export const HOME_PHOTOS: HomePhoto[] = [
     alt: "Homepage hero car (light)",
     src: "/home/hero-car-light.webp",
     srcSmall: "/home/hero-car-light-900.webp",
-    width: 2000,
+    width: 1778,
     height: 1000,
     smallWidth: 900,
   },
