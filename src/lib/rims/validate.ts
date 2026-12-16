@@ -39,8 +39,8 @@ export function isValidUuid(value: string | null): value is string | null {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
-// Validate tag IDs (must be UUIDs)
-export function isValidTagIds(ids: string[]): boolean {
+// Validate category IDs (must be UUIDs)
+export function isValidCategoryIds(ids: string[]): boolean {
   return ids.every((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
 }
 

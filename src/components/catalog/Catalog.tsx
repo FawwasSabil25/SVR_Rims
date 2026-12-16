@@ -82,7 +82,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     }
   }, [highlightSlug]);
 
-  // One-way handoff from the hero: read q, color, finish from the URL once on mount,
+  // One-way handoff from the hero: read q, color, finish, category from the URL once on mount,
   // apply valid values to the existing state, then clean the URL. Reading happens in
   // an effect so /catalog stays static and the first render matches the server.
   useEffect(() => {
@@ -93,27 +93,43 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     if (window.location.pathname !== "/catalog") return;
 
     const params = new URLSearchParams(window.location.search);
-    const hasParams = params.has("q") || params.has("color") || params.has("finish");
+    const hasParams =
+      params.has("q") ||
+      params.has("color") ||
+      params.has("finish") ||
+      params.has("category");
     if (!hasParams) return;
 
     const q = params.get("q");
     const color = params.get("color");
     const finish = params.get("finish");
+    const categorySlug = params.get("category");
     const options = buildFilterOptions(rims);
 
     const url = new URL(window.location.href);
     url.searchParams.delete("q");
     url.searchParams.delete("color");
     url.searchParams.delete("finish");
+    url.searchParams.delete("category");
 
     const nextSelected: FilterState = {};
     if (color && options.colors.includes(color)) nextSelected.color = [color];
     if (finish && options.finishes.includes(finish)) nextSelected.finish = [finish];
+    if (categorySlug) {
+      const match = rims
+        .flatMap((rim) => rim.categories)
+        .find((category) => category.slug === categorySlug);
+      if (match && options.categories.includes(match.name)) {
+        nextSelected.categories = [match.name];
+      }
+    }
 
     // Defer the state writes out of the effect body, then clean the URL.
     queueMicrotask(() => {
       if (q && q.trim()) setSearch(q);
-      if (nextSelected.color || nextSelected.finish) setSelected(nextSelected);
+      if (nextSelected.color || nextSelected.finish || nextSelected.categories) {
+        setSelected(nextSelected);
+      }
       window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
     });
   }, [highlightSlug, rims]);
@@ -140,7 +156,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     { key: "lugs", label: "Lugs Pattern", options: filterOptions.lugs },
     { key: "construction", label: "Rim Construction", options: filterOptions.constructions },
     { key: "profile", label: "Rim Profile", options: filterOptions.profiles },
-    { key: "tags", label: "Tags", options: filterOptions.tags },
+    { key: "categories", label: "Categories", options: filterOptions.categories },
   ];
 
   const renderChip = (group: keyof FilterState, value: string) => {

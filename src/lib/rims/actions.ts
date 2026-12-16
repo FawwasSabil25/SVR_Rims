@@ -153,12 +153,9 @@ export async function createRim(
   const lugsPattern = formData.get("lugs_pattern") as string;
   const construction = formData.get("construction") as string;
   const profile = formData.get("profile") as string;
-  // One entry per checked box: getAll, not get, so every selected tag is kept
-  const buildTagIds = formData
-    .getAll("build_tags")
-    .filter((value): value is string => typeof value === "string" && value !== "");
-  const styleTagIds = formData
-    .getAll("style_tags")
+  // One entry per checked box: getAll, not get, so every selected category is kept
+  const categoryIds = formData
+    .getAll("category_ids")
     .filter((value): value is string => typeof value === "string" && value !== "");
   const status = formData.get("status") as RimStatus;
 
@@ -191,9 +188,8 @@ export async function createRim(
   if (finishId && !isUuid(finishId)) return { error: "Invalid finish." };
   if (brandId && !isUuid(brandId)) return { error: "Invalid brand." };
 
-  const allTagIds = [...buildTagIds, ...styleTagIds];
-  for (const tagId of allTagIds) {
-    if (!isUuid(tagId)) return { error: "Invalid tag." };
+  for (const categoryId of categoryIds) {
+    if (!isUuid(categoryId)) return { error: "Invalid category." };
   }
 
   // Image: the manual file wins; otherwise an explicit Roblox flag imports by Asset ID.
@@ -255,10 +251,10 @@ export async function createRim(
     redirect(`/admin/rims/${createdRim.id}/edit`);
   };
 
-  if (allTagIds.length > 0) {
-    const tagRows = allTagIds.map((tagId) => ({ rim_id: createdRim.id, tag_id: tagId }));
-    const { error: tagsError } = await supabase.from("rim_tags").insert(tagRows);
-    if (tagsError) savedDraft();
+  if (categoryIds.length > 0) {
+    const categoryRows = categoryIds.map((categoryId) => ({ rim_id: createdRim.id, category_id: categoryId }));
+    const { error: categoriesError } = await supabase.from("rim_categories").insert(categoryRows);
+    if (categoriesError) savedDraft();
   }
 
   if (image) {
@@ -307,12 +303,9 @@ export async function updateRim(
   const lugsPattern = formData.get("lugs_pattern") as string;
   const construction = formData.get("construction") as string;
   const profile = formData.get("profile") as string;
-  // One entry per checked box: getAll, not get, so every selected tag is kept
-  const buildTagIds = formData
-    .getAll("build_tags")
-    .filter((value): value is string => typeof value === "string" && value !== "");
-  const styleTagIds = formData
-    .getAll("style_tags")
+  // One entry per checked box: getAll, not get, so every selected category is kept
+  const categoryIds = formData
+    .getAll("category_ids")
     .filter((value): value is string => typeof value === "string" && value !== "");
   const status = formData.get("status") as RimStatus;
 
@@ -349,9 +342,8 @@ export async function updateRim(
   if (finishId && !isUuid(finishId)) return { error: "Invalid finish." };
   if (brandId && !isUuid(brandId)) return { error: "Invalid brand." };
 
-  const allTagIds = [...buildTagIds, ...styleTagIds];
-  for (const tagId of allTagIds) {
-    if (!isUuid(tagId)) return { error: "Invalid tag." };
+  for (const categoryId of categoryIds) {
+    if (!isUuid(categoryId)) return { error: "Invalid category." };
   }
 
   // Current image keys (needed for the publish rule and for removing the old files)
@@ -428,29 +420,29 @@ export async function updateRim(
     if (oldKeys.length > 0) await removeObjects(supabase, oldKeys);
   }
 
-  // Tags: insert the new ones first, then remove the ones that were unselected
-  const { data: currentTags } = await supabase
-    .from("rim_tags")
-    .select("tag_id")
+  // Categories: insert the new ones first, then remove the ones that were unselected
+  const { data: currentCategories } = await supabase
+    .from("rim_categories")
+    .select("category_id")
     .eq("rim_id", id);
 
-  const currentTagIds = (currentTags || []).map((row: { tag_id: string }) => row.tag_id);
-  const tagsToAdd = allTagIds.filter((t) => !currentTagIds.includes(t));
-  const tagsToRemove = currentTagIds.filter((t: string) => !allTagIds.includes(t));
+  const currentCategoryIds = (currentCategories || []).map((row: { category_id: string }) => row.category_id);
+  const categoriesToAdd = categoryIds.filter((c) => !currentCategoryIds.includes(c));
+  const categoriesToRemove = currentCategoryIds.filter((c: string) => !categoryIds.includes(c));
 
-  if (tagsToAdd.length > 0) {
-    const tagRows = tagsToAdd.map((tagId) => ({ rim_id: id, tag_id: tagId }));
-    const { error: insertError } = await supabase.from("rim_tags").insert(tagRows);
-    if (insertError) return { error: "Rim updated, but adding the new tags failed." };
+  if (categoriesToAdd.length > 0) {
+    const categoryRows = categoriesToAdd.map((categoryId) => ({ rim_id: id, category_id: categoryId }));
+    const { error: insertError } = await supabase.from("rim_categories").insert(categoryRows);
+    if (insertError) return { error: "Rim updated, but adding the new categories failed." };
   }
 
-  if (tagsToRemove.length > 0) {
+  if (categoriesToRemove.length > 0) {
     const { error: deleteError } = await supabase
-      .from("rim_tags")
+      .from("rim_categories")
       .delete()
       .eq("rim_id", id)
-      .in("tag_id", tagsToRemove);
-    if (deleteError) return { error: "Rim updated, but removing the old tags failed." };
+      .in("category_id", categoriesToRemove);
+    if (deleteError) return { error: "Rim updated, but removing the old categories failed." };
   }
 
   revalidatePath("/admin/rims");

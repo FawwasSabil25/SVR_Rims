@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/auth/requireAdmin";
-import { getRimById, getRimTags, getBrands, getColors, getFinishes, getTags } from "@/lib/rims/query";
+import { getRimById, getRimCategories, getBrands, getColors, getFinishes, getCategories } from "@/lib/rims/query";
 import { updateRim } from "@/lib/rims/actions";
 import RimForm from "@/app/admin/(protected)/rims/RimForm";
 
@@ -26,20 +26,13 @@ export default async function EditRimPage({ params }: { params: Promise<{ id: st
   const { supabase } = await requireAdmin();
 
   const rim = (await getRimById(supabase, id)) as RimData;
-  const rimTagIds = await getRimTags(supabase, id);
-  const [brands, colors, finishes, tags] = await Promise.all([
+  const categoryIds = await getRimCategories(supabase, id);
+  const [brands, colors, finishes, categories] = await Promise.all([
     getBrands(supabase),
     getColors(supabase),
     getFinishes(supabase),
-    getTags(supabase),
+    getCategories(supabase),
   ]);
-
-  const buildTags = rimTagIds.filter((tagId: string) =>
-    tags.some((t: { id: string; kind: "build" | "style" }) => t.id === tagId && t.kind === "build")
-  );
-  const styleTags = rimTagIds.filter((tagId: string) =>
-    tags.some((t: { id: string; kind: "build" | "style" }) => t.id === tagId && t.kind === "style")
-  );
 
   return (
     <div className="space-y-6">
@@ -63,15 +56,14 @@ export default async function EditRimPage({ params }: { params: Promise<{ id: st
           lugs_pattern: rim.lugs_pattern,
           construction: rim.construction,
           profile: rim.profile,
-          build_tags: buildTags,
-          style_tags: styleTags,
+          category_ids: categoryIds,
           image_key: rim.image_key,
           thumb_key: rim.thumb_key,
         }}
         brands={brands}
         colors={colors}
         finishes={finishes}
-        tags={tags}
+        categories={categories}
         action={updateRim}
       />
     </div>

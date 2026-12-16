@@ -37,6 +37,35 @@ export interface Database {
           name?: string;
         };
       };
+      categories: {
+        Row: {
+          cover_key: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          name: string;
+          slug: string;
+          sort_order: number;
+        };
+        Insert: {
+          cover_key?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          name: string;
+          slug: string;
+          sort_order?: number;
+        };
+        Update: {
+          cover_key?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          slug?: string;
+          sort_order?: number;
+        };
+      };
       colors: {
         Row: {
           created_at: string;
@@ -130,38 +159,18 @@ export interface Database {
           updated_at?: string;
         };
       };
-      rim_tags: {
+      rim_categories: {
         Row: {
+          category_id: string;
           rim_id: string;
-          tag_id: string;
         };
         Insert: {
+          category_id: string;
           rim_id: string;
-          tag_id: string;
         };
         Update: {
+          category_id?: string;
           rim_id?: string;
-          tag_id?: string;
-        };
-      };
-      tags: {
-        Row: {
-          created_at: string;
-          id: string;
-          kind: string;
-          name: string;
-        };
-        Insert: {
-          created_at?: string;
-          id?: string;
-          kind: string;
-          name: string;
-        };
-        Update: {
-          created_at?: string;
-          id?: string;
-          kind?: string;
-          name?: string;
         };
       };
     };
@@ -183,7 +192,6 @@ export interface Database {
       rim_construction: "monoblock" | "2_piece" | "3_piece";
       rim_profile: "flat" | "dish" | "deep_dish";
       rim_status: "draft" | "published";
-      tag_kind: "build" | "style";
     };
     Constants: {
       [_ in never]: never;

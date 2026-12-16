@@ -3,7 +3,6 @@ create type public.lugs_pattern as enum ('4_lugs', '5_lugs', '6_lugs', 'centerlo
 create type public.rim_construction as enum ('monoblock', '2_piece', '3_piece');
 create type public.rim_profile as enum ('flat', 'dish', 'deep_dish');
 create type public.rim_status as enum ('draft', 'published');
-create type public.tag_kind as enum ('build', 'style');
 
 -- admins: owner membership
 create table public.admins (
@@ -32,13 +31,17 @@ create table public.finishes (
   created_at timestamptz not null default now()
 );
 
-create table public.tags (
+create table public.categories (
   id uuid primary key default gen_random_uuid(),
-  kind public.tag_kind not null,
   name text not null check (length(trim(name)) > 0),
-  created_at timestamptz not null default now(),
-  unique (kind, name)
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  description text check (description is null or char_length(description) <= 200),
+  cover_key text,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
 );
+
+create unique index categories_name_lower_idx on public.categories (lower(name));
 
 -- rims
 create table public.rims (
@@ -64,14 +67,14 @@ create index rims_color_idx on public.rims (color_id);
 create index rims_finish_idx on public.rims (finish_id);
 create index rims_brand_idx on public.rims (brand_id);
 
--- rim <-> tag (many to many)
-create table public.rim_tags (
+-- rim <-> category (many to many)
+create table public.rim_categories (
   rim_id uuid not null references public.rims (id) on delete cascade,
-  tag_id uuid not null references public.tags (id) on delete cascade,
-  primary key (rim_id, tag_id)
+  category_id uuid not null references public.categories (id) on delete restrict,
+  primary key (rim_id, category_id)
 );
 
-create index rim_tags_tag_idx on public.rim_tags (tag_id);
+create index rim_categories_category_idx on public.rim_categories (category_id);
 
 -- updated_at trigger
 create function public.set_updated_at()
@@ -89,8 +92,8 @@ create trigger rims_set_updated_at
 before update on public.rims
 for each row execute function public.set_updated_at();
 
--- admin check
-create function public.is_admin()
+-- admin check (create or replace keeps the storage policy dependency valid on rebuild)
+create or replace function public.is_admin()
 returns boolean
 language sql
 stable
@@ -127,10 +130,10 @@ create policy "finishes_admin_write" on public.finishes
   for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
-alter table public.tags enable row level security;
-create policy "tags_read" on public.tags
+alter table public.categories enable row level security;
+create policy "categories_read" on public.categories
   for select using (true);
-create policy "tags_admin_write" on public.tags
+create policy "categories_admin_write" on public.categories
   for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
@@ -142,9 +145,9 @@ create policy "rims_admin_write" on public.rims
   for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- rim_tags: public sees links of published rims only
-alter table public.rim_tags enable row level security;
-create policy "rim_tags_read" on public.rim_tags
+-- rim_categories: public sees links of published rims only
+alter table public.rim_categories enable row level security;
+create policy "rim_categories_read" on public.rim_categories
   for select using (
     public.is_admin()
     or exists (
@@ -152,6 +155,6 @@ create policy "rim_tags_read" on public.rim_tags
       where r.id = rim_id and r.status = 'published'
     )
   );
-create policy "rim_tags_admin_write" on public.rim_tags
+create policy "rim_categories_admin_write" on public.rim_categories
   for all to authenticated
   using (public.is_admin()) with check (public.is_admin());

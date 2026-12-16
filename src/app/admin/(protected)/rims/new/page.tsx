@@ -1,16 +1,16 @@
 import { requireAdmin } from "@/lib/auth/requireAdmin";
-import { getBrands, getColors, getFinishes, getTags } from "@/lib/rims/query";
+import { getBrands, getColors, getFinishes, getCategories } from "@/lib/rims/query";
 import { createRim } from "@/lib/rims/actions";
 import RimForm from "@/app/admin/(protected)/rims/RimForm";
 
 export default async function NewRimPage() {
   const { supabase } = await requireAdmin();
 
-  const [brands, colors, finishes, tags] = await Promise.all([
+  const [brands, colors, finishes, categories] = await Promise.all([
     getBrands(supabase),
     getColors(supabase),
     getFinishes(supabase),
-    getTags(supabase),
+    getCategories(supabase),
   ]);
 
   return (
@@ -26,7 +26,7 @@ export default async function NewRimPage() {
         brands={brands}
         colors={colors}
         finishes={finishes}
-        tags={tags}
+        categories={categories}
         action={createRim}
       />
     </div>
