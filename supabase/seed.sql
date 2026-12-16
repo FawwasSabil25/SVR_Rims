@@ -1,40 +1,103 @@
--- Colors (order: Silver, Black, White, Bronze, Gold, Blue, Red, Gunmetal, Other)
+-- Brands
+insert into public.brands (name) values
+  ('Volk Racing (Rays)'),
+  ('Gram Lights (Rays)'),
+  ('Advan Racing (Yokohama)'),
+  ('Work Wheels'),
+  ('Enkei'),
+  ('SSR'),
+  ('Weds Sport'),
+  ('Kranze (Weds)'),
+  ('Hayashi Racing'),
+  ('5Zigen'),
+  ('Rota'),
+  ('Titan 7'),
+  ('BBS'),
+  ('OZ Racing'),
+  ('Speedline'),
+  ('Rial'),
+  ('Borbet'),
+  ('Ronal'),
+  ('Hartge'),
+  ('Alpina'),
+  ('Brabus'),
+  ('Vorsteiner'),
+  ('Vossen'),
+  ('HRE'),
+  ('Rotiform'),
+  ('Forgeline'),
+  ('ADV.1'),
+  ('Niche'),
+  ('Lexani'),
+  ('American Racing'),
+  ('Cragar'),
+  ('Weld Racing'),
+  ('Mickey Thompson'),
+  ('Torq Thrust'),
+  ('SVR (Original)'),
+  ('Custom'),
+  ('Unknown'),
+  ('Toyota'),
+  ('Honda'),
+  ('Nissan'),
+  ('Mitsubishi'),
+  ('Subaru'),
+  ('Mazda'),
+  ('Suzuki'),
+  ('Daihatsu'),
+  ('BMW'),
+  ('Mercedes-Benz'),
+  ('Audi'),
+  ('Volkswagen'),
+  ('Porsche')
+on conflict do nothing;
+
+-- Colors
 insert into public.colors (name, sort_order) values
   ('Silver', 0),
-  ('Black', 1),
-  ('White', 2),
-  ('Bronze', 3),
-  ('Gold', 4),
-  ('Blue', 5),
-  ('Red', 6),
-  ('Gunmetal', 7),
-  ('Other', 8)
-on conflict (name) do nothing;
+  ('Gunmetal', 1),
+  ('Grey', 2),
+  ('Black', 3),
+  ('White', 4),
+  ('Bronze', 5),
+  ('Gold', 6),
+  ('Champagne', 7),
+  ('Copper', 8),
+  ('Blue', 9),
+  ('Red', 10),
+  ('Orange', 11),
+  ('Yellow', 12),
+  ('Green', 13),
+  ('Purple', 14),
+  ('Pink', 15),
+  ('Other', 16)
+on conflict do nothing;
 
--- Finishes (order: Chrome, Polished, Matte, Glossy, Brushed, Satin, Anodized, Other)
+-- Finishes
 insert into public.finishes (name, sort_order) values
   ('Chrome', 0),
   ('Polished', 1),
-  ('Matte', 2),
-  ('Glossy', 3),
-  ('Brushed', 4),
-  ('Satin', 5),
-  ('Anodized', 6),
-  ('Other', 7)
-on conflict (name) do nothing;
+  ('Machined', 2),
+  ('Brushed', 3),
+  ('Satin', 4),
+  ('Matte', 5),
+  ('Glossy', 6),
+  ('Metallic', 7),
+  ('Anodized', 8),
+  ('Black Chrome', 9),
+  ('Other', 10)
+on conflict do nothing;
 
--- Build tags (order: Track, Street, Offroad, Rally, Motorsport)
-insert into public.tags (kind, name) values
-  ('build', 'Track'),
-  ('build', 'Street'),
-  ('build', 'Offroad'),
-  ('build', 'Rally'),
-  ('build', 'Motorsport')
-on conflict (kind, name) do nothing;
-
--- Style tags (order: OEM, Stance, VIP)
-insert into public.tags (kind, name) values
-  ('style', 'OEM'),
-  ('style', 'Stance'),
-  ('style', 'VIP')
-on conflict (kind, name) do nothing;
+-- Categories
+insert into public.categories (name, slug, description, sort_order) values
+  ('Motorsport', 'motorsport', 'Built for grip racing and circuit use: light, strong, and track-inspired.', 1),
+  ('Drift', 'drift', 'Wheels seen on drift builds: strong, wide, and made for sideways driving.', 2),
+  ('Drag', 'drag', 'Drag racing wheels: narrow fronts and wide rears made for straight-line launches.', 3),
+  ('Offroad', 'offroad', 'Rugged wheels for rally, gravel, and offroad builds.', 4),
+  ('Street', 'street', 'Everyday wheels for road use with clean looks that suit daily drivers.', 5),
+  ('OEM', 'oem', 'Factory-style wheels that look like they came with the car.', 6),
+  ('Retro', 'retro', 'Old-school and classic wheel designs from past decades.', 7),
+  ('Stance', 'stance', 'Wide, deep-dish wheels for a low and aggressive fitment.', 8),
+  ('VIP', 'vip', 'Large-lip, luxury-style wheels from the Japanese VIP scene.', 9),
+  ('Kalcer', 'kalcer', null, 10)
+on conflict do nothing;
