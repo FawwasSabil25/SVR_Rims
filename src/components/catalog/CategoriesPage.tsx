@@ -2,14 +2,18 @@ import Link from "next/link";
 import Footer from "@/components/catalog/Footer";
 import CategoryCard from "@/components/catalog/CategoryCard";
 import SiteNav from "@/components/catalog/SiteNav";
+import HeroBackdrop, { HERO_STYLE } from "@/components/HeroBackdrop";
 import { getCategoriesWithCounts, getPublishedRims } from "@/lib/catalog/query";
 import { CATEGORY_COVERS } from "@/lib/categories/covers";
+import { PAGE_HERO_IMAGES } from "@/lib/hero-images";
+import { resolveHeroPhotos } from "@/lib/hero-photo";
 
 export default async function CategoriesPage() {
   const [categories, rims] = await Promise.all([
     getCategoriesWithCounts(),
     getPublishedRims(),
   ]);
+  const heroPhoto = resolveHeroPhotos(PAGE_HERO_IMAGES.categories);
   const brandCount = new Set(
     rims.map((rim) => rim.brand).filter((brand): brand is string => !!brand)
   ).size;
@@ -20,19 +24,22 @@ export default async function CategoriesPage() {
       <SiteNav rimCount={rims.length} brandCount={brandCount} current="categories" />
       <main className="flex-1">
         <div className="w-full px-6 pt-24 pb-12 md:px-10">
-          <header className="mb-10 md:mb-12">
-            <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
-              <ol className="flex items-center gap-2">
-                <li>Home</li>
-                <li aria-hidden="true">/</li>
-                <li aria-current="page" className="text-text">
-                  Categories
-                </li>
-              </ol>
-            </nav>
+          <header
+            className="catalog-bleed page-hero mb-10 md:mb-12"
+            style={HERO_STYLE}
+          >
+            <div className="page-hero-content">
+              <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
+                <ol className="flex items-center gap-2">
+                  <li>Home</li>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page" className="text-text">
+                    Categories
+                  </li>
+                </ol>
+              </nav>
 
-            <div className="mt-8 grid gap-10 md:mt-12 md:grid-cols-2 md:gap-x-12 lg:gap-x-24 xl:gap-x-36">
-              <div>
+              <div className="mt-8 md:mt-12">
                 <p className="mb-4 text-[clamp(1.5rem,2.4vw,2.5rem)] font-bold uppercase leading-none tracking-[-0.01em] text-accent md:mb-6">
                   Pick a category
                 </p>
@@ -41,23 +48,13 @@ export default async function CategoriesPage() {
                   <br />
                   BY STYLE.
                 </h1>
-              </div>
-
-              <div className="w-full md:pt-16">
-                <p className="max-w-[540px] text-[17px] leading-relaxed text-muted">
+                <p className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-muted">
                   Every category with at least one published rim. Pick one and the catalog
                   opens with that category already selected.
                 </p>
               </div>
             </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none mt-8 flex flex-col gap-0.5 select-none md:mt-10"
-            >
-              <div className="h-[3px] bg-[var(--stripe-1)]" />
-              <div className="h-[3px] bg-[var(--stripe-2)]" />
-              <div className="h-[3px] bg-[var(--stripe-3)]" />
-            </div>
+            <HeroBackdrop photo={heroPhoto} sizes="(min-width: 1100px) 57vw, 100vw" />
           </header>
 
           <section aria-label="Categories">

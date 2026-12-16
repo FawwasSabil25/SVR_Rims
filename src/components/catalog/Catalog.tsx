@@ -7,13 +7,15 @@ import { matchesSearch, matchesFilters, buildFilterOptions, FilterState } from "
 import RimCard, { specLabel } from "./RimCard";
 import SiteNav from "./SiteNav";
 import StatsRow from "./StatsRow";
+import HeroBackdrop, { HERO_STYLE, type ResolvedHeroPhotos } from "@/components/HeroBackdrop";
 
 type CatalogProps = {
   rims: PublishedRim[];
   highlightSlug?: string;
+  heroPhoto: ResolvedHeroPhotos;
 };
 
-export default function Catalog({ rims, highlightSlug }: CatalogProps) {
+export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<FilterState>({});
   const [showFilters, setShowFilters] = useState(false);
@@ -82,7 +84,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     }
   }, [highlightSlug]);
 
-  // One-way handoff from the hero: read q, color, finish, category from the URL once on mount,
+  // One-way handoff from the hero: read q and filter params from the URL once on mount,
   // apply valid values to the existing state, then clean the URL. Reading happens in
   // an effect so /catalog stays static and the first render matches the server.
   useEffect(() => {
@@ -95,26 +97,44 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     const params = new URLSearchParams(window.location.search);
     const hasParams =
       params.has("q") ||
+      params.has("brand") ||
       params.has("color") ||
       params.has("finish") ||
+      params.has("lugs") ||
+      params.has("construction") ||
+      params.has("profile") ||
       params.has("category");
     if (!hasParams) return;
 
     const q = params.get("q");
+    const brand = params.get("brand");
     const color = params.get("color");
     const finish = params.get("finish");
+    const lugs = params.get("lugs");
+    const construction = params.get("construction");
+    const profile = params.get("profile");
     const categorySlug = params.get("category");
     const options = buildFilterOptions(rims);
 
     const url = new URL(window.location.href);
     url.searchParams.delete("q");
+    url.searchParams.delete("brand");
     url.searchParams.delete("color");
     url.searchParams.delete("finish");
+    url.searchParams.delete("lugs");
+    url.searchParams.delete("construction");
+    url.searchParams.delete("profile");
     url.searchParams.delete("category");
 
     const nextSelected: FilterState = {};
+    if (brand && options.brands.includes(brand)) nextSelected.brand = [brand];
     if (color && options.colors.includes(color)) nextSelected.color = [color];
     if (finish && options.finishes.includes(finish)) nextSelected.finish = [finish];
+    if (lugs && options.lugs.includes(lugs)) nextSelected.lugs = [lugs];
+    if (construction && options.constructions.includes(construction)) {
+      nextSelected.construction = [construction];
+    }
+    if (profile && options.profiles.includes(profile)) nextSelected.profile = [profile];
     if (categorySlug) {
       const match = rims
         .flatMap((rim) => rim.categories)
@@ -127,7 +147,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
     // Defer the state writes out of the effect body, then clean the URL.
     queueMicrotask(() => {
       if (q && q.trim()) setSearch(q);
-      if (nextSelected.color || nextSelected.finish || nextSelected.categories) {
+      if (Object.keys(nextSelected).length > 0) {
         setSelected(nextSelected);
       }
       window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
@@ -189,19 +209,22 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
         Skip to results
       </a>
 
-      <header className="mb-10 md:mb-12">
-        <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
-          <ol className="flex items-center gap-2">
-            <li>Home</li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-text">
-              Catalog
-            </li>
-          </ol>
-        </nav>
+      <header
+        className="catalog-bleed page-hero mb-10 md:mb-12"
+        style={HERO_STYLE}
+      >
+        <div className="page-hero-content">
+          <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
+            <ol className="flex items-center gap-2">
+              <li>Home</li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-text">
+                Catalog
+              </li>
+            </ol>
+          </nav>
 
-        <div className="mt-8 grid gap-10 md:mt-12 md:grid-cols-2 md:gap-x-12 lg:gap-x-24 xl:gap-x-36">
-          <div>
+          <div className="mt-8 md:mt-12">
             <p className="mb-4 text-[clamp(1.5rem,2.4vw,2.5rem)] font-bold uppercase leading-none tracking-[-0.01em] text-accent md:mb-6">
               Define your vision
             </p>
@@ -210,10 +233,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
               <br />
               OBSESSED.
             </h1>
-          </div>
-
-          <div className="w-full md:pt-16">
-            <p className="max-w-[540px] text-[17px] leading-relaxed text-muted">
+            <p className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-muted">
               The whole collection on one page:{" "}
               <span className="font-semibold text-text">
                 {rims.length} {rims.length === 1 ? "rim" : "rims"}
@@ -277,14 +297,7 @@ export default function Catalog({ rims, highlightSlug }: CatalogProps) {
             )}
           </div>
         </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none mt-8 flex flex-col gap-0.5 select-none md:mt-10"
-        >
-          <div className="h-[3px] bg-[var(--stripe-1)]" />
-          <div className="h-[3px] bg-[var(--stripe-2)]" />
-          <div className="h-[3px] bg-[var(--stripe-3)]" />
-        </div>
+        <HeroBackdrop photo={heroPhoto} sizes="(min-width: 1100px) 57vw, 100vw" />
       </header>
 
       {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). Its width matches the content gutters (24px, 40px) so the two line up edge to edge. */}

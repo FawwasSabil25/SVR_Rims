@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PublishedRim } from "@/lib/catalog/query";
 import { buildFilterOptions } from "@/lib/catalog/filter";
+import { specLabel } from "@/components/catalog/RimCard";
 
-type Mode = "search" | "color" | "finish";
+type Mode = "search" | "color" | "lugs";
 
 type HeroSearchProps = {
   rims: PublishedRim[];
@@ -19,7 +20,8 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
 
   if (rims.length === 0) return null;
 
-  const { colors, finishes } = buildFilterOptions(rims);
+  const { colors, finishes, lugs, brands, constructions, profiles } =
+    buildFilterOptions(rims);
   const stats = [
     { label: "Rims", value: rims.length },
     { label: "Colors", value: colors.length },
@@ -27,9 +29,9 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
   ].filter((stat) => stat.value !== 0);
 
   const allModes: { id: Mode; label: string; available: boolean }[] = [
-    { id: "search", label: "I know the wheel", available: true },
-    { id: "color", label: "Start with color", available: colors.length > 0 },
-    { id: "finish", label: "Start with finish", available: finishes.length > 0 },
+    { id: "search", label: "I know the Wheel", available: true },
+    { id: "color", label: "Start with Color", available: colors.length > 0 },
+    { id: "lugs", label: "Start with Lugs Number", available: lugs.length > 0 },
   ];
   const modes = allModes.filter((item) => item.available);
 
@@ -40,30 +42,63 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
     }
   };
 
+  const handleSurprise = () => {
+    const categorySlugs = Array.from(
+      new Set(rims.flatMap((rim) => rim.categories.map((category) => category.slug)))
+    );
+    const pools: { param: string; values: string[] }[] = [
+      { param: "brand", values: brands },
+      { param: "color", values: colors },
+      { param: "finish", values: finishes },
+      { param: "lugs", values: lugs },
+      { param: "construction", values: constructions },
+      { param: "profile", values: profiles },
+      { param: "category", values: categorySlugs },
+    ].filter((pool) => pool.values.length > 0);
+
+    if (pools.length === 0) {
+      router.push("/catalog");
+      return;
+    }
+
+    const pool = pools[Math.floor(Math.random() * pools.length)];
+    const value = pool.values[Math.floor(Math.random() * pool.values.length)];
+    router.push(`/catalog?${pool.param}=${encodeURIComponent(value)}`);
+  };
+
   const panelClass = (active: boolean) =>
     `col-start-1 row-start-1 ${active ? "visible" : "pointer-events-none invisible"}`;
 
   return (
     <div className="mt-8 mb-8">
-      <div role="group" aria-label="Search mode" className="flex flex-wrap gap-2">
-        {modes.map(({ id, label }) => {
-          const isActive = mode === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => setMode(id)}
-              className={`min-h-[40px] rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
-                isActive
-                  ? "border-accent bg-accent-surface text-accent"
-                  : "border-border bg-surface text-muted hover:border-muted/40 hover:text-text"
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Search mode" className="flex flex-wrap gap-2">
+          {modes.map(({ id, label }) => {
+            const isActive = mode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setMode(id)}
+                className={`min-h-[40px] rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
+                  isActive
+                    ? "border-accent bg-accent-surface text-accent"
+                    : "border-border bg-surface text-muted hover:border-muted/40 hover:text-text"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={handleSurprise}
+          className="min-h-[40px] rounded-full border border-border bg-surface px-4 text-sm font-medium text-muted transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent"
+        >
+          Surprise Me!
+        </button>
       </div>
 
       <div className="mt-4 grid">
@@ -81,7 +116,7 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
             className="flex flex-col gap-2 min-[480px]:flex-row min-[480px]:items-center"
           >
             <label htmlFor="hero-search" className="sr-only">
-              Search rims by name
+              Search Rims by Name
             </label>
             <input
               id="hero-search"
@@ -121,20 +156,20 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
           </div>
         )}
 
-        {finishes.length > 0 && (
+        {lugs.length > 0 && (
           <div
-            className={panelClass(mode === "finish")}
-            inert={mode !== "finish" ? true : undefined}
-            aria-hidden={mode === "finish" ? undefined : true}
+            className={panelClass(mode === "lugs")}
+            inert={mode !== "lugs" ? true : undefined}
+            aria-hidden={mode === "lugs" ? undefined : true}
           >
             <div className="flex flex-wrap gap-2">
-              {finishes.map((finish) => (
+              {lugs.map((lug) => (
                 <Link
-                  key={finish}
-                  href={`/catalog?finish=${encodeURIComponent(finish)}`}
+                  key={lug}
+                  href={`/catalog?lugs=${encodeURIComponent(lug)}`}
                   className="inline-flex min-h-[40px] items-center rounded-full border border-border bg-surface px-4 text-sm font-medium text-muted transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent"
                 >
-                  {finish}
+                  {specLabel(lug)}
                 </Link>
               ))}
             </div>

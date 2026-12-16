@@ -82,7 +82,7 @@ export default function Footer() {
         <p className="max-w-3xl text-sm text-muted">
           Unofficial fan site.
           <br />
-          Not affiliated with Roblox or Car Driving Indonesia. All brand names and
+          Not affiliated with Roblox or any driving game assosiated with roblox. All brand names and
           trademarks belong to their respective owners and are used for identification
           only. No endorsement or affiliation is implied. Rim designs shown are custom
           in-game assets, not official products.
