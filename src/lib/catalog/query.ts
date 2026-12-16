@@ -20,6 +20,14 @@ export type PublishedRim = {
   createdAt: string;
 };
 
+export type CategoryWithCount = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  rimCount: number;
+};
+
 export async function getPublishedRims(): Promise<PublishedRim[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
@@ -69,4 +77,40 @@ export async function getPublishedRims(): Promise<PublishedRim[]> {
   });
 
   return rims;
+}
+
+// Categories that have at least one published rim with a thumbnail, in sort order.
+// RLS limits rim_categories links to published rims; the count also requires thumb_key
+// so it matches what /catalog shows.
+export async function getCategoriesWithCounts(): Promise<CategoryWithCount[]> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select(
+      "id, name, slug, description, sort_order, " +
+        "rim_categories (rims (id, thumb_key))"
+    )
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) {
+    throw new Error("Failed to load categories.");
+  }
+
+  return (data || [])
+    .map((item: any): CategoryWithCount => {
+      const links = (item.rim_categories || []) as {
+        rims: { id: string; thumb_key: string | null } | null;
+      }[];
+      const rimCount = links.filter((link) => link.rims?.thumb_key).length;
+
+      return {
+        id: item.id,
+        name: item.name,
+        slug: item.slug,
+        description: item.description ?? null,
+        rimCount,
+      };
+    })
+    .filter((category) => category.rimCount > 0);
 }

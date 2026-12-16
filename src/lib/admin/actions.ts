@@ -223,6 +223,7 @@ export async function createCategory(formData: FormData) {
   revalidatePath("/admin/categories");
   revalidatePath("/");
   revalidatePath("/catalog");
+  revalidatePath("/categories");
   revalidatePath("/rims", "layout");
 }
 
@@ -340,6 +341,7 @@ export async function updateCategory(formData: FormData) {
   revalidatePath("/admin/categories");
   revalidatePath("/");
   revalidatePath("/catalog");
+  revalidatePath("/categories");
   revalidatePath("/rims", "layout");
 }
 
@@ -470,6 +472,7 @@ export async function deleteCategory(formData: FormData) {
   revalidatePath("/admin/categories");
   revalidatePath("/");
   revalidatePath("/catalog");
+  revalidatePath("/categories");
   revalidatePath("/rims", "layout");
 }
 
