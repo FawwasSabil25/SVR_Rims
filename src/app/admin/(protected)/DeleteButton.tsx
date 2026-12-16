@@ -3,10 +3,9 @@
 interface DeleteButtonProps {
   itemId: string;
   itemName: string;
-  kind?: "build" | "style";
 }
 
-export default function DeleteButton({ itemId, itemName, kind }: DeleteButtonProps) {
+export default function DeleteButton({ itemId, itemName }: DeleteButtonProps) {
   const handleDelete = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!confirm(`Delete "${itemName}"?`)) {
       e.preventDefault();
@@ -18,13 +17,6 @@ export default function DeleteButton({ itemId, itemName, kind }: DeleteButtonPro
       const idInput = form.querySelector('input[name="id"]');
       if (idInput) {
         (idInput as HTMLInputElement).value = itemId;
-      }
-
-      if (kind !== undefined) {
-        const kindInput = form.querySelector('input[name="kind"]');
-        if (kindInput) {
-          (kindInput as HTMLInputElement).value = kind;
-        }
       }
 
       form.requestSubmit();

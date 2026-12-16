@@ -2,7 +2,7 @@
 import { Database } from "@/lib/supabase/types";
 
 type RowWithRims<T> = T & { rims?: { id: string }[] };
-type RowWithRimTags<T> = T & { rim_tags?: { rim_id: string }[] };
+type RowWithRimCategories<T> = T & { rim_categories?: { rim_id: string }[] };
 
 export async function getBrands(supabase: any) {
   const { data, error } = await supabase
@@ -65,26 +65,32 @@ export async function getFinishes(supabase: any) {
   return { finishes };
 }
 
-export async function getTags(supabase: any) {
+export async function getCategories(supabase: any) {
   const { data, error } = await supabase
-    .from("tags")
-    .select("id, kind, name, rim_tags (rim_id)")
-    .order("kind", { ascending: true })
+    .from("categories")
+    .select("id, name, slug, description, sort_order, rim_categories (rim_id)")
+    .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
 
   if (error) {
-    throw new Error("Failed to load tags.");
+    throw new Error("Failed to load categories.");
   }
 
-  const tags: Array<{ id: string; kind: "build" | "style"; name: string; rim_count: number }> = (data || []).map((item: RowWithRimTags<Database["public"]["Tables"]["tags"]["Row"]>) => ({
+  const categories: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    sort_order: number;
+    rim_count: number;
+  }> = (data || []).map((item: RowWithRimCategories<Database["public"]["Tables"]["categories"]["Row"]>) => ({
     id: item.id,
-    kind: item.kind as "build" | "style",
     name: item.name,
-    rim_count: item.rim_tags ? item.rim_tags.length : 0,
+    slug: item.slug,
+    description: item.description,
+    sort_order: item.sort_order,
+    rim_count: item.rim_categories ? item.rim_categories.length : 0,
   }));
 
-  const buildTags = tags.filter((t) => t.kind === "build");
-  const styleTags = tags.filter((t) => t.kind === "style");
-
-  return { tags, buildTags, styleTags };
+  return { categories };
 }

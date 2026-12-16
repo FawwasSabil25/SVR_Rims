@@ -3,10 +3,12 @@
 
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { revalidatePath } from "next/cache";
+import { generateSlug } from "@/lib/rims/slug";
 
 const MAX_LENGTH = 60;
+const MAX_DESCRIPTION_LENGTH = 200;
 
-type NameTable = "brands" | "colors" | "finishes" | "tags";
+type NameTable = "brands" | "colors" | "finishes" | "categories";
 
 type SupabaseClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
 
@@ -145,22 +147,71 @@ export async function createFinish(formData: FormData) {
   revalidatePath("/rims", "layout");
 }
 
-export async function createTag(formData: FormData) {
-  const { supabase } = await requireAdmin();
+function parseCategoryFields(formData: FormData) {
   const name = normalizeName(formData.get("name") as string);
-  const kind = formData.get("kind") as string;
+  const rawDescription = ((formData.get("description") ?? "") as string).trim();
+  const description = rawDescription || null;
+  const rawSortOrder = ((formData.get("sort_order") ?? "") as string).trim();
+  const sortOrder = rawSortOrder === "" ? null : Number(rawSortOrder);
 
   if (!name || name.length > MAX_LENGTH) {
     throw new Error("Name must be 1–60 characters.");
   }
 
-  if (kind !== "build" && kind !== "style") {
-    throw new Error("Invalid tag kind.");
+  if (description && description.length > MAX_DESCRIPTION_LENGTH) {
+    throw new Error("Description must be 200 characters or fewer.");
   }
 
-  await ensureUniqueName(supabase, "tags", name);
+  if (sortOrder !== null && (!Number.isFinite(sortOrder) || !Number.isInteger(sortOrder))) {
+    throw new Error("Sort order must be a whole number.");
+  }
 
-  const { error } = await supabase.from("tags").insert({ name, kind });
+  return { name, description, sortOrder };
+}
+
+async function getCategorySlugs(supabase: SupabaseClient, excludeId?: string) {
+  let query = supabase.from("categories").select("slug");
+  if (excludeId) {
+    query = query.neq("id", excludeId);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    throw new Error("Failed to load category slugs.");
+  }
+
+  return (data || []).map((row: { slug: string }) => row.slug);
+}
+
+export async function createCategory(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const { name, description, sortOrder } = parseCategoryFields(formData);
+
+  await ensureUniqueName(supabase, "categories", name);
+
+  let effectiveSortOrder = sortOrder;
+  if (effectiveSortOrder === null) {
+    // New categories added inline go last in sort order
+    const { data: lastCategory, error: orderError } = await supabase
+      .from("categories")
+      .select("sort_order")
+      .order("sort_order", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (orderError) {
+      throw new Error("Failed to read the sort order.");
+    }
+
+    effectiveSortOrder = (lastCategory?.sort_order ?? 0) + 1;
+  }
+
+  const existingSlugs = await getCategorySlugs(supabase);
+  const slug = generateSlug(name, existingSlugs);
+
+  const { error } = await supabase
+    .from("categories")
+    .insert({ name, description, sort_order: effectiveSortOrder, slug });
 
   if (error) {
     if (error.code === "23505") {
@@ -169,7 +220,7 @@ export async function createTag(formData: FormData) {
     throw new Error("Failed to create item.");
   }
 
-  revalidatePath("/admin/tags");
+  revalidatePath("/admin/categories");
   revalidatePath("/");
   revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
@@ -264,20 +315,22 @@ export async function updateFinish(formData: FormData) {
   revalidatePath("/rims", "layout");
 }
 
-export async function updateTag(formData: FormData) {
+export async function updateCategory(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = formData.get("id") as string;
-  const name = normalizeName(formData.get("name") as string);
+  const { name, description, sortOrder } = parseCategoryFields(formData);
 
-  if (!name || name.length > MAX_LENGTH) {
-    throw new Error("Name must be 1–60 characters.");
-  }
+  await ensureUniqueName(supabase, "categories", name, id);
 
-  await ensureUniqueName(supabase, "tags", name, id);
+  const existingSlugs = await getCategorySlugs(supabase, id);
+  const slug = generateSlug(name, existingSlugs);
+
+  const updateData: Record<string, unknown> = { name, description, slug };
+  if (sortOrder !== null) updateData.sort_order = sortOrder;
 
   const { error } = await supabase
-    .from("tags")
-    .update({ name })
+    .from("categories")
+    .update(updateData)
     .eq("id", id);
 
   if (error) {
@@ -287,7 +340,7 @@ export async function updateTag(formData: FormData) {
     throw new Error("Failed to update item.");
   }
 
-  revalidatePath("/admin/tags");
+  revalidatePath("/admin/categories");
   revalidatePath("/");
   revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
@@ -391,14 +444,14 @@ export async function deleteFinish(formData: FormData) {
   revalidatePath("/rims", "layout");
 }
 
-export async function deleteTag(formData: FormData) {
+export async function deleteCategory(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = formData.get("id") as string;
 
   const { count, error: cntErr } = await supabase
-    .from("rim_tags")
+    .from("rim_categories")
     .select("*", { count: "exact", head: true })
-    .eq("tag_id", id);
+    .eq("category_id", id);
 
   if (cntErr) {
     throw new Error("Failed to check usage.");
@@ -408,7 +461,7 @@ export async function deleteTag(formData: FormData) {
     throw new Error(`In use by ${count} rim${count === 1 ? "" : "s"}.`);
   }
 
-  const { error } = await supabase.from("tags").delete().eq("id", id);
+  const { error } = await supabase.from("categories").delete().eq("id", id);
 
   if (error) {
     if (error.code === "23503") {
@@ -417,7 +470,7 @@ export async function deleteTag(formData: FormData) {
     throw new Error("Failed to delete item.");
   }
 
-  revalidatePath("/admin/tags");
+  revalidatePath("/admin/categories");
   revalidatePath("/");
   revalidatePath("/catalog");
   revalidatePath("/rims", "layout");
@@ -490,17 +543,10 @@ function errorMessage(error: unknown): string {
 async function loadNewItem(
   supabase: SupabaseClient,
   table: NameTable,
-  name: string,
-  kind?: "build" | "style"
+  name: string
 ): Promise<QuickAddResult> {
   // Exact match, never a pattern: a name containing % or _ must not select another row
-  let query = supabase.from(table).select("id, name").eq("name", name);
-
-  if (kind) {
-    query = query.eq("kind", kind);
-  }
-
-  const { data, error } = await query.single();
+  const { data, error } = await supabase.from(table).select("id, name").eq("name", name).single();
 
   if (error || !data) {
     return { ok: false, error: "Item was saved, but could not be loaded." };
@@ -554,21 +600,17 @@ export async function quickAddFinish(name: string): Promise<QuickAddResult> {
   return loadNewItem(supabase, "finishes", trimmed);
 }
 
-export async function quickAddTag(
-  name: string,
-  kind: "build" | "style"
-): Promise<QuickAddResult> {
+export async function quickAddCategory(name: string): Promise<QuickAddResult> {
   const { supabase } = await requireAdmin();
   const trimmed = name.trim();
 
   try {
     const formData = new FormData();
     formData.set("name", trimmed);
-    formData.set("kind", kind);
-    await createTag(formData);
+    await createCategory(formData);
   } catch (error) {
     return { ok: false, error: errorMessage(error) };
   }
 
-  return loadNewItem(supabase, "tags", trimmed, kind);
+  return loadNewItem(supabase, "categories", trimmed);
 }

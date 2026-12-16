@@ -15,9 +15,24 @@ export const metadata: Metadata = {
   },
 };
 
-const navItems = [
-  { name: "Dashboard", href: "/admin" },
-  { name: "Rims", href: "/admin/rims" },
+const navGroups = [
+  {
+    label: "Overview",
+    items: [{ name: "Dashboard", href: "/admin" }],
+  },
+  {
+    label: "Catalog",
+    items: [{ name: "Rims", href: "/admin/rims" }],
+  },
+  {
+    label: "Master data",
+    items: [
+      { name: "Brands", href: "/admin/brands" },
+      { name: "Colors", href: "/admin/colors" },
+      { name: "Finishes", href: "/admin/finishes" },
+      { name: "Categories", href: "/admin/categories" },
+    ],
+  },
 ];
 
 export default async function ProtectedLayout({
@@ -55,15 +70,22 @@ export default async function ProtectedLayout({
             Admin Dashboard
           </h1>
           <div className="flex flex-wrap items-center gap-2">
-            <nav aria-label="Admin" className="flex flex-wrap items-center gap-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex min-h-[40px] items-center rounded-md px-3 text-sm font-semibold text-muted transition-colors duration-150 hover:bg-bg hover:text-text"
-                >
-                  {item.name}
-                </Link>
+            <nav aria-label="Admin" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {navGroups.map((group) => (
+                <div key={group.label} className="flex flex-wrap items-center gap-1">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                    {group.label}
+                  </span>
+                  {group.items.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="inline-flex min-h-[40px] items-center rounded-md px-3 text-sm font-semibold text-muted transition-colors duration-150 hover:bg-bg hover:text-text"
+                    >
+                      {item.name}
+                    </Link>
+                  ))}
+                </div>
               ))}
             </nav>
             <ThemeToggle />

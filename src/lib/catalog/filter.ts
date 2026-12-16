@@ -7,7 +7,7 @@ export type FilterState = {
   lugs?: string[];
   construction?: string[];
   profile?: string[];
-  tags?: string[];
+  categories?: string[];
 };
 
 export type FilterOptions = {
@@ -17,7 +17,7 @@ export type FilterOptions = {
   lugs: string[];
   constructions: string[];
   profiles: string[];
-  tags: string[];
+  categories: string[];
 };
 
 export function matchesSearch(rim: PublishedRim, query: string): boolean {
@@ -52,8 +52,8 @@ export function matchesFilters(rim: PublishedRim, selected: FilterState): boolea
   const profileFilter = selected.profile?.length
     ? selected.profile.some((p) => rim.profile === p)
     : true;
-  const tagFilter = selected.tags?.length
-    ? selected.tags.some((t) => rim.buildTags.includes(t) || rim.styleTags.includes(t))
+  const categoryFilter = selected.categories?.length
+    ? selected.categories.some((c) => rim.categories.some((rc) => rc.name === c))
     : true;
 
   return (
@@ -63,7 +63,7 @@ export function matchesFilters(rim: PublishedRim, selected: FilterState): boolea
     lugsFilter &&
     constructionFilter &&
     profileFilter &&
-    tagFilter
+    categoryFilter
   );
 }
 
@@ -74,7 +74,7 @@ export function buildFilterOptions(rims: PublishedRim[]): FilterOptions {
   const lugs = new Set<string>();
   const constructions = new Set<string>();
   const profiles = new Set<string>();
-  const tags = new Set<string>();
+  const categories = new Set<string>();
 
   for (const rim of rims) {
     if (rim.brand) brands.add(rim.brand);
@@ -83,8 +83,7 @@ export function buildFilterOptions(rims: PublishedRim[]): FilterOptions {
     if (rim.lugs) lugs.add(rim.lugs);
     if (rim.construction) constructions.add(rim.construction);
     if (rim.profile) profiles.add(rim.profile);
-    rim.buildTags.forEach((t) => tags.add(t));
-    rim.styleTags.forEach((t) => tags.add(t));
+    rim.categories.forEach((c) => categories.add(c.name));
   }
 
   return {
@@ -94,6 +93,6 @@ export function buildFilterOptions(rims: PublishedRim[]): FilterOptions {
     lugs: Array.from(lugs).sort(),
     constructions: Array.from(constructions).sort(),
     profiles: Array.from(profiles).sort(),
-    tags: Array.from(tags).sort(),
+    categories: Array.from(categories).sort(),
   };
 }

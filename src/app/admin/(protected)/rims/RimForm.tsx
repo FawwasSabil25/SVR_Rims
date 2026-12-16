@@ -11,16 +11,15 @@ import {
 } from "@/lib/rims/labels";
 import { getPublicUrl } from "@/lib/storage";
 import { previewRobloxThumbnail, type RimFormState } from "@/lib/rims/actions";
-import { quickAddBrand, quickAddColor, quickAddFinish, quickAddTag } from "@/lib/admin/actions";
+import { quickAddBrand, quickAddColor, quickAddFinish, quickAddCategory } from "@/lib/admin/actions";
 import QuickAdd from "./QuickAdd";
 import FormSection from "@/components/form/FormSection";
 import FormField from "@/components/form/FormField";
 import ChoiceChips from "@/components/form/ChoiceChips";
 import ChipCheckboxes from "@/components/form/ChipCheckboxes";
 
-interface Tag {
+interface Category {
   id: string;
-  kind: "build" | "style";
   name: string;
 }
 
@@ -37,15 +36,14 @@ interface RimFormProps {
     construction: string | null;
     profile: string | null;
     status: "draft" | "published";
-    build_tags: string[];
-    style_tags: string[];
+    category_ids: string[];
     image_key: string | null;
     thumb_key: string | null;
   };
   brands: Array<{ id: string; name: string }>;
   colors: Array<{ id: string; name: string }>;
   finishes: Array<{ id: string; name: string }>;
-  tags: Tag[];
+  categories: Category[];
   action: (prevState: RimFormState, formData: FormData) => Promise<RimFormState>;
 }
 
@@ -81,7 +79,7 @@ export default function RimForm({
   brands,
   colors,
   finishes,
-  tags,
+  categories,
   action,
 }: RimFormProps) {
   const [name, setName] = useState(initialData?.name ?? "");
@@ -94,18 +92,15 @@ export default function RimForm({
   const [profile, setProfile] = useState(initialData?.profile ?? "");
   const [status, setStatus] = useState(initialData?.status ?? "draft");
 
-  const [buildTagIds, setBuildTagIds] = useState<string[]>(
-    initialData?.build_tags ?? []
-  );
-  const [styleTagIds, setStyleTagIds] = useState<string[]>(
-    initialData?.style_tags ?? []
+  const [categoryIds, setCategoryIds] = useState<string[]>(
+    initialData?.category_ids ?? []
   );
 
   // Master data lists are state so quick add can extend them without leaving the page
   const [brandOptions, setBrandOptions] = useState(brands);
   const [colorOptions, setColorOptions] = useState(colors);
   const [finishOptions, setFinishOptions] = useState(finishes);
-  const [tagOptions, setTagOptions] = useState<Tag[]>(tags);
+  const [categoryOptions, setCategoryOptions] = useState<Category[]>(categories);
 
   // Image preview for existing images
   const [previewImage, setPreviewImage] = useState<string | null>(
@@ -145,7 +140,7 @@ export default function RimForm({
     });
   };
 
-  const sortedTags = [...tagOptions].sort((a, b) => a.name.localeCompare(b.name));
+  const sortedCategories = [...categoryOptions].sort((a, b) => a.name.localeCompare(b.name));
   const hasImage = Boolean(
     initialData?.image_key || previewImage || robloxPreviewUrl || fileChosen
   );
@@ -440,43 +435,39 @@ export default function RimForm({
         </div>
       </FormSection>
 
-      <FormSection title="Tags">
+      <FormSection title="Categories">
         <FormField
-          id="tags"
-          label="Tags"
+          id="categories"
+          label="Categories"
           group
-          description="Pick everything that describes how the rim is used or how it looks. Choose what visitors would search for."
+          description="Pick 1 to 3 categories this rim is best known for, not everything it could be used for."
         >
           {({ describedBy, invalid }) => (
             <>
               <ChipCheckboxes
                 describedBy={describedBy}
                 invalid={invalid}
-                items={sortedTags.map((tag) => {
-                  const isBuild = tag.kind === "build";
-                  return {
-                    name: isBuild ? "build_tags" : "style_tags",
-                    value: tag.id,
-                    label: tag.name,
-                    checked: (isBuild ? buildTagIds : styleTagIds).includes(tag.id),
-                    onChange: (checked: boolean) => {
-                      const setIds = isBuild ? setBuildTagIds : setStyleTagIds;
-                      if (checked) {
-                        setIds((prev) => [...prev, tag.id]);
-                      } else {
-                        setIds((prev) => prev.filter((id) => id !== tag.id));
-                      }
-                    },
-                  };
-                })}
+                items={sortedCategories.map((category) => ({
+                  name: "category_ids",
+                  value: category.id,
+                  label: category.name,
+                  checked: categoryIds.includes(category.id),
+                  onChange: (checked: boolean) => {
+                    if (checked) {
+                      setCategoryIds((prev) => [...prev, category.id]);
+                    } else {
+                      setCategoryIds((prev) => prev.filter((id) => id !== category.id));
+                    }
+                  },
+                }))}
               />
               <div className="mt-3">
                 <QuickAdd
-                  label="Tag"
-                  add={(tagName) => quickAddTag(tagName, "build")}
+                  label="Category"
+                  add={quickAddCategory}
                   onAdded={(item) => {
-                    setTagOptions((prev) => [...prev, { ...item, kind: "build" }]);
-                    setBuildTagIds((prev) => [...prev, item.id]);
+                    setCategoryOptions((prev) => [...prev, item]);
+                    setCategoryIds((prev) => [...prev, item.id]);
                   }}
                 />
               </div>

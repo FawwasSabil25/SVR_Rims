@@ -69,20 +69,20 @@ export async function getRimById(
   return data;
 }
 
-export async function getRimTags(
+export async function getRimCategories(
   supabase: SupabaseClient<any, "public", "public", any, any>,
   rimId: string
 ) {
   const { data, error } = await supabase
-    .from("rim_tags")
-    .select("tag_id")
+    .from("rim_categories")
+    .select("category_id")
     .eq("rim_id", rimId);
 
   if (error) {
-    throw new Error("Failed to load tags.");
+    throw new Error("Failed to load categories.");
   }
 
-  return (data || []).map((row: any) => row.tag_id);
+  return (data || []).map((row: any) => row.category_id);
 }
 
 export async function getBrands(supabase: SupabaseClient<any, "public", "public", any, any>) {
@@ -124,15 +124,15 @@ export async function getFinishes(supabase: SupabaseClient<any, "public", "publi
   return data || [];
 }
 
-export async function getTags(supabase: SupabaseClient<any, "public", "public", any, any>) {
+export async function getCategories(supabase: SupabaseClient<any, "public", "public", any, any>) {
   const { data, error } = await supabase
-    .from("tags")
-    .select("id, kind, name")
-    .order("kind", { ascending: true })
+    .from("categories")
+    .select("id, name, slug, sort_order")
+    .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
 
   if (error) {
-    throw new Error("Failed to load tags.");
+    throw new Error("Failed to load categories.");
   }
 
   return data || [];

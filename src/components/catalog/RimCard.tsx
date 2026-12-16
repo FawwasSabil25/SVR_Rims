@@ -140,17 +140,20 @@ export default function RimCard({ rim, highlighted = false }: RimCardProps) {
           </p>
         ) : null}
 
-        {/* Tag chips - only show if any exist, in one alphabetical list */}
-        {(rim.buildTags.length > 0 || rim.styleTags.length > 0) && (
+        {/* Category chips - only show if any exist, in one alphabetical list */}
+        {rim.categories.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {[...rim.buildTags, ...rim.styleTags].sort().map((tag, index) => (
-              <span
-                key={`${tag}-${index}`}
-                className="inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 text-xs text-muted"
-              >
-                {tag}
-              </span>
-            ))}
+            {rim.categories
+              .map((category) => category.name)
+              .sort()
+              .map((category, index) => (
+                <span
+                  key={`${category}-${index}`}
+                  className="inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 text-xs text-muted"
+                >
+                  {category}
+                </span>
+              ))}
           </div>
         )}
 

@@ -15,8 +15,7 @@ export type PublishedRim = {
   lugs: string | null;
   construction: string | null;
   profile: string | null;
-  buildTags: string[];
-  styleTags: string[];
+  categories: { name: string; slug: string }[];
   createdAt: string;
 };
 
@@ -31,7 +30,7 @@ export async function getPublishedRims(): Promise<PublishedRim[]> {
         "brand:brands (name), " +
         "color:colors (name), " +
         "finish:finishes (name), " +
-        "rim_tags (tag:tags (name, kind))"
+        "rim_categories (category:categories (name, slug))"
     )
     .eq("status", "published")
     .not("thumb_key", "is", null)
@@ -42,14 +41,11 @@ export async function getPublishedRims(): Promise<PublishedRim[]> {
   }
 
   const rims = (data || []).map((item: any): PublishedRim => {
-    const buildTags: string[] = [];
-    const styleTags: string[] = [];
+    const categories: { name: string; slug: string }[] = [];
 
-    (item.rim_tags || []).forEach((rt: any) => {
-      if (rt.tag?.kind === "build") {
-        buildTags.push(rt.tag.name);
-      } else if (rt.tag?.kind === "style") {
-        styleTags.push(rt.tag.name);
+    (item.rim_categories || []).forEach((rc: any) => {
+      if (rc.category?.name && rc.category?.slug) {
+        categories.push({ name: rc.category.name, slug: rc.category.slug });
       }
     });
 
@@ -65,8 +61,7 @@ export async function getPublishedRims(): Promise<PublishedRim[]> {
       lugs: item.lugs_pattern,
       construction: item.construction,
       profile: item.profile,
-      buildTags,
-      styleTags,
+      categories,
       createdAt: item.created_at,
     };
   });
