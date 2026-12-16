@@ -124,5 +124,5 @@ insert into public.categories (name, slug, description, sort_order) values
   ('Retro', 'retro', 'Old-school and classic wheel designs from past decades.', 7),
   ('Stance', 'stance', 'Wide, deep-dish wheels for a low and aggressive fitment.', 8),
   ('VIP', 'vip', 'Large-lip, luxury-style wheels from the Japanese VIP scene.', 9),
-  ('Kalcer', 'Kalcer', 'Trendy, street-inspired wheels popular in Indonesian car culture.', null, 10)
+  ('Kalcer', 'kalcer', 'Trendy, street-inspired wheels popular in Indonesian car culture.', 10)
 on conflict do nothing;

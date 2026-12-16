@@ -1,5 +1,5 @@
 -- enums
-create type public.lugs_pattern as enum ('4_lugs', '5_lugs', '6_lugs', 'centerlocks');
+create type public.lugs_pattern as enum ('4_lugs', '5_lugs', '6_lugs', 'centerlocks', 'any');
 create type public.rim_construction as enum ('monoblock', '2_piece', '3_piece');
 create type public.rim_profile as enum ('flat', 'dish', 'deep_dish');
 create type public.rim_status as enum ('draft', 'published');
@@ -59,7 +59,8 @@ create table public.rims (
   profile public.rim_profile,
   status public.rim_status not null default 'draft',
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  creator_name text
 );
 
 create index rims_status_created_idx on public.rims (status, created_at desc);
