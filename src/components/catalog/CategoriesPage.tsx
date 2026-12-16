@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Footer from "@/components/catalog/Footer";
+import CategoryCard from "@/components/catalog/CategoryCard";
 import SiteNav from "@/components/catalog/SiteNav";
 import { getCategoriesWithCounts, getPublishedRims } from "@/lib/catalog/query";
+import { CATEGORY_COVERS } from "@/lib/categories/covers";
 
 export default async function CategoriesPage() {
   const [categories, rims] = await Promise.all([
@@ -11,6 +13,7 @@ export default async function CategoriesPage() {
   const brandCount = new Set(
     rims.map((rim) => rim.brand).filter((brand): brand is string => !!brand)
   ).size;
+  const coverBySlug = new Map(CATEGORY_COVERS.map((cover) => [cover.slug, cover.src]));
 
   return (
     <div className="catalog-shell flex min-h-screen flex-col">
@@ -69,18 +72,16 @@ export default async function CategoriesPage() {
                 </Link>
               </div>
             ) : (
-              <ul className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 md:gap-6">
-                {categories.map((category) => (
-                  <li key={category.id}>
-                    <Link
-                      href={`/catalog?category=${category.slug}`}
-                      className="block rounded-xl border border-border bg-surface p-4 text-text"
-                    >
-                      {category.name} ({category.rimCount})
-                    </Link>
-                  </li>
+              <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1100px]:grid-cols-4 md:gap-6">
+                {categories.map((category, index) => (
+                  <CategoryCard
+                    key={category.id}
+                    category={category}
+                    coverSrc={coverBySlug.get(category.slug)}
+                    featured={index < 2}
+                  />
                 ))}
-              </ul>
+              </div>
             )}
           </section>
         </div>
