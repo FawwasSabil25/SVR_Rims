@@ -255,6 +255,7 @@ export async function createRim(
     revalidatePath("/admin/rims");
     revalidatePath("/");
     revalidatePath("/catalog");
+    revalidatePath("/categories");
     revalidatePath("/rims", "layout");
     redirect(`/admin/rims/${createdRim.id}/edit`);
   };
@@ -291,6 +292,7 @@ export async function createRim(
   revalidatePath("/admin/rims");
   revalidatePath("/");
   revalidatePath("/catalog");
+  revalidatePath("/categories");
   revalidatePath("/rims", "layout");
   redirect("/admin/rims");
 }
@@ -463,6 +465,7 @@ export async function updateRim(
   revalidatePath("/admin/rims");
   revalidatePath("/");
   revalidatePath("/catalog");
+  revalidatePath("/categories");
   revalidatePath("/rims", "layout");
   redirect("/admin/rims");
 }
@@ -498,6 +501,7 @@ export async function deleteRim(formData: FormData) {
   revalidatePath("/admin/rims");
   revalidatePath("/");
   revalidatePath("/catalog");
+  revalidatePath("/categories");
   revalidatePath("/rims", "layout");
 }
 
@@ -538,5 +542,6 @@ export async function setRimStatus(formData: FormData) {
   revalidatePath("/admin/rims");
   revalidatePath("/");
   revalidatePath("/catalog");
+  revalidatePath("/categories");
   revalidatePath("/rims", "layout");
 }

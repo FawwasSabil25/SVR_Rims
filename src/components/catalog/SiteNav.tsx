@@ -4,7 +4,7 @@ import ThemeToggle from "./ThemeToggle";
 type SiteNavProps = {
   rimCount: number;
   brandCount: number;
-  current?: "home" | "catalog";
+  current?: "home" | "categories" | "catalog";
 };
 
 export default function SiteNav({ rimCount, brandCount, current }: SiteNavProps) {
@@ -25,7 +25,7 @@ export default function SiteNav({ rimCount, brandCount, current }: SiteNavProps)
         </span>
         <span className="sr-only text-sm font-bold uppercase tracking-[0.14em] sm:not-sr-only">severe.</span>
       </Link>
-      <div className="hidden items-center gap-3 md:flex">
+      <div className="hidden items-center gap-3 lg:flex">
         <span className="text-base font-bold uppercase tracking-tight text-nav-text">All Rims</span>
         <span className="rounded-full border border-nav-border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-nav-muted">
           {rimCount} Rims
@@ -38,7 +38,7 @@ export default function SiteNav({ rimCount, brandCount, current }: SiteNavProps)
         <Link
           href="/"
           aria-current={current === "home" ? "page" : undefined}
-          className={`inline-flex min-h-[44px] items-center rounded-full border px-3 text-sm font-semibold transition-colors duration-150 md:px-4 ${
+          className={`inline-flex min-h-[44px] items-center rounded-full border px-1.5 text-[13px] font-semibold transition-colors duration-150 md:px-4 md:text-sm ${
             current === "home"
               ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text"
               : "border-nav-border text-nav-text hover:border-nav-text"
@@ -47,9 +47,20 @@ export default function SiteNav({ rimCount, brandCount, current }: SiteNavProps)
           Home
         </Link>
         <Link
+          href="/categories"
+          aria-current={current === "categories" ? "page" : undefined}
+          className={`inline-flex min-h-[44px] items-center rounded-full border px-1.5 text-[13px] font-semibold transition-colors duration-150 md:px-4 md:text-sm ${
+            current === "categories"
+              ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text hover:opacity-90"
+              : "border-nav-border text-nav-text hover:border-nav-text"
+          }`}
+        >
+          Categories
+        </Link>
+        <Link
           href="/catalog"
           aria-current={current === "catalog" ? "page" : undefined}
-          className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-semibold transition-colors duration-150 md:px-5 ${
+          className={`inline-flex min-h-[44px] items-center rounded-full border px-1.5 text-[13px] font-semibold transition-colors duration-150 md:px-5 md:text-sm ${
             current === "catalog"
               ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text hover:opacity-90"
               : "border-nav-border text-nav-text hover:border-nav-text"
