@@ -55,7 +55,7 @@ drop type if exists public.lugs_pattern;
 
 ## 1b. Reset the NEW schema (development only)
 
-Warning: this script deletes all data in the new tables. Use it only in development, or to clean up after a failed rebuild before re-running `0001_init.sql` and `seed.sql`. It drops the new `public` objects only: policies, indexes, `rim_categories`, `rims`, `categories`, `finishes`, `colors`, `brands`, `admins`, `set_updated_at()`, and the four enums. It keeps `public.is_admin()` (the `storage.objects` policies depend on it) and never touches `auth.*` or `storage.*`.
+Warning: this script deletes all data in the new tables. Use it only in development, or to clean up after a failed rebuild before re-running `0001_init.sql` and `seed.sql`. It drops the new `public` objects only: policies, indexes, `rim_categories`, `rims` (including the `creator_name` column), `categories`, `finishes`, `colors`, `brands`, `admins`, `set_updated_at()`, and the four enums (including `lugs_pattern`, which has the `any` value in `0001_init.sql`). `lugs_pattern` and `rims` are recreated by `0001_init.sql` with the new shape. It keeps `public.is_admin()` (the `storage.objects` policies depend on it) and never touches `auth.*` or `storage.*`.
 
 ```sql
 -- New public RLS policies
@@ -105,13 +105,15 @@ drop type if exists public.rim_status;
 ## 2. Apply the files in this order
 
 1. `migrations/0001_init.sql` - creates the final schema:
-   - Enums: `lugs_pattern`, `rim_construction`, `rim_profile`, `rim_status`
-   - Tables: `admins`, `brands`, `colors`, `finishes`, `categories`, `rims`, `rim_categories`
+   - Enums: `lugs_pattern` (includes `any`), `rim_construction`, `rim_profile`, `rim_status`
+   - Tables: `admins`, `brands`, `colors`, `finishes`, `categories`, `rims` (with nullable `creator_name`), `rim_categories`
    - Indexes, the `rims` updated_at trigger, `public.is_admin()`, and all RLS policies
 2. `seed.sql` - inserts the initial brands, colors, finishes, and 10 categories with `on conflict do nothing` (safe to re-run; it does not overwrite an edited category description).
 3. `verify.sql` - runs the verification checks, each in its own transaction with rollback. Run it right after `seed.sql` and before adding real data. Every check should print `PASS` (count checks assert at least the seeded minimum; the exact counts right after seed are in the comments).
-4. `migrations/0002_storage.sql` - ensures the public `rim-images` bucket and its storage policies exist. It is idempotent and does not delete files. Run it if the bucket or policies are missing; if they already exist, check them in the dashboard as described below. `verify-storage.sql` can be run afterwards.
-5. `migrations/0003_add_any_lugs_pattern.sql` - adds the `any` value to the `lugs_pattern` enum. Safe to re-run (`if not exists`). Run it in its own SQL Editor statement.
+4. `migrations/0002_storage.sql` - ensures the public `rim-images` bucket and its storage policies exist. It is idempotent and does not delete files. Run it if the bucket or policies are missing; if they already exist, check them in the dashboard as described below.
+5. `verify-storage.sql` - runs the storage verification checks. Run it after `0002_storage.sql`.
+
+Note: Existing databases that already ran 0003 and 0004 need no action.
 
 After applying the files, check the [Table Editor](https://app.supabase.com/project/_/editor): every table must show RLS enabled (`admins`, `brands`, `colors`, `finishes`, `categories`, `rims`, `rim_categories`).
 

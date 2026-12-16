@@ -200,7 +200,7 @@ end $$;
 reset role;
 rollback;
 
--- 12. anon can read categories, brands, colors, finishes (expected: PASS, >= 10 / 50 / 17 / 11; exact counts right after seed are 10 / 50 / 17 / 11)
+-- 12. anon can read categories, brands, colors, finishes (expected: PASS, >= 10 / 75 / 17 / 11; exact counts right after seed are 10 / 75 / 17 / 11)
 begin;
 set local role anon;
 do $$
@@ -214,11 +214,11 @@ begin
   select count(*) into n_brands from public.brands;
   select count(*) into n_colors from public.colors;
   select count(*) into n_finishes from public.finishes;
-  if n_categories >= 10 and n_brands >= 50 and n_colors >= 17 and n_finishes >= 11 then
+  if n_categories >= 10 and n_brands >= 75 and n_colors >= 17 and n_finishes >= 11 then
     raise notice 'PASS 12. anon reads master tables (categories=%, brands=%, colors=%, finishes=%)',
       n_categories, n_brands, n_colors, n_finishes;
   else
-    raise notice 'FAIL 12. anon reads master tables (expected >= 10/50/17/11, got %/%/%/%)',
+    raise notice 'FAIL 12. anon reads master tables (expected >= 10/75/17/11, got %/%/%/%)',
       n_categories, n_brands, n_colors, n_finishes;
   end if;
 end $$;
@@ -424,6 +424,59 @@ begin
     raise notice 'PASS 21. unused category deleted';
   else
     raise notice 'FAIL 21. unused category still exists (count = %)', n;
+  end if;
+end $$;
+rollback;
+
+-- 22. inserting a rim with lugs_pattern = 'any' succeeds (expected: PASS)
+begin;
+do $$
+begin
+  begin
+    insert into public.rims (slug, name, asset_id, lugs_pattern)
+    values ('verify-any-lugs', 'Verify Any Lugs', '24', 'any');
+    raise notice 'PASS 22. rim with lugs_pattern = any inserted';
+  exception when others then
+    raise notice 'FAIL 22. rim with lugs_pattern = any rejected (%)', sqlerrm;
+  end;
+end $$;
+rollback;
+
+-- 23. creator_name is nullable and accepts text (expected: PASS, null on insert then updated)
+begin;
+do $$
+declare
+  v_name text;
+begin
+  insert into public.rims (slug, name, asset_id)
+  values ('verify-creator-name', 'Verify Creator Name', '25')
+    returning creator_name into v_name;
+  if v_name is not null then
+    raise notice 'FAIL 23. creator_name was not null on insert (got %)', v_name;
+    return;
+  end if;
+  update public.rims set creator_name = 'Studio Verify' where slug = 'verify-creator-name'
+    returning creator_name into v_name;
+  if v_name = 'Studio Verify' then
+    raise notice 'PASS 23. creator_name nullable on insert and accepts text';
+  else
+    raise notice 'FAIL 23. creator_name update failed (got %)', v_name;
+  end if;
+end $$;
+rollback;
+
+-- 24. seeded category Kalcer has slug kalcer (expected: PASS)
+begin;
+do $$
+declare
+  n int;
+begin
+  select count(*) into n from public.categories
+  where name = 'Kalcer' and slug = 'kalcer';
+  if n = 1 then
+    raise notice 'PASS 24. seeded category Kalcer has slug kalcer';
+  else
+    raise notice 'FAIL 24. seeded category Kalcer slug mismatch (matching rows = %)', n;
   end if;
 end $$;
 rollback;
