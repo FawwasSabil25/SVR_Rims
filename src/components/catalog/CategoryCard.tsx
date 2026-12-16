@@ -12,13 +12,13 @@ export default function CategoryCard({ category, coverSrc, featured }: CategoryC
     <Link
       href={`/catalog?category=${category.slug}`}
       className={`group flex flex-col overflow-hidden rounded-xl border border-border bg-surface transition-colors duration-150 hover:border-[var(--border-hover)] ${
-        featured ? "min-[768px]:col-span-2" : ""
+        featured ? "min-[1100px]:col-span-2" : ""
       }`}
     >
       <div
         aria-hidden={coverSrc ? undefined : true}
         className={`w-full overflow-hidden border-b border-border bg-surface ${
-          featured ? "aspect-[4/3] min-[768px]:aspect-[16/9]" : "aspect-[4/3]"
+          featured ? "aspect-[4/3] min-[1100px]:aspect-[16/9]" : "aspect-[4/3]"
         }`}
       >
         {coverSrc && (
