@@ -322,10 +322,7 @@ export async function updateCategory(formData: FormData) {
 
   await ensureUniqueName(supabase, "categories", name, id);
 
-  const existingSlugs = await getCategorySlugs(supabase, id);
-  const slug = generateSlug(name, existingSlugs);
-
-  const updateData: Record<string, unknown> = { name, description, slug };
+  const updateData: Record<string, unknown> = { name, description };
   if (sortOrder !== null) updateData.sort_order = sortOrder;
 
   const { error } = await supabase

@@ -8,12 +8,13 @@ export function generateSlug(name: string, existingSlugs: string[] = []): string
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-  let slug = normalized || "rim";
+  const base = normalized || "rim";
+  let slug = base;
   let suffix = 2;
 
   // Ensure uniqueness
   while (existingSlugs.includes(slug)) {
-    slug = `${normalized}-${suffix}`;
+    slug = `${base}-${suffix}`;
     suffix++;
   }
 
