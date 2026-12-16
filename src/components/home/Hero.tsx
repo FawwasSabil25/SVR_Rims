@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { HeroStripe, HERO_STYLE } from "@/components/HeroBackdrop";
 import { PAGE_HERO_IMAGES } from "@/lib/hero-images";
@@ -19,20 +18,20 @@ export default function Hero({ rims }: HeroProps) {
       <div className="home-hero-stage">
         {/* Layer 0: full-bleed photo background on md+ only; hidden below 768px so it is not downloaded. */}
         {hasPhoto && (
-          <div
-            className="home-hero-media hidden md:block"
-            style={
-              {
-                "--hero-photo-light": heroPhoto.light
-                  ? `url("${heroPhoto.light.src}")`
-                  : undefined,
-                "--hero-photo-dark": heroPhoto.dark
-                  ? `url("${heroPhoto.dark.src}")`
-                  : undefined,
-              } as CSSProperties
-            }
-            aria-hidden="true"
-          />
+          <div className="home-hero-media hidden md:block" aria-hidden="true">
+            {heroPhoto.light && (
+              <div
+                className="home-hero-photo home-hero-photo-light"
+                style={{ backgroundImage: `url("${heroPhoto.light.src}")` }}
+              />
+            )}
+            {heroPhoto.dark && (
+              <div
+                className="home-hero-photo home-hero-photo-dark"
+                style={{ backgroundImage: `url("${heroPhoto.dark.src}")` }}
+              />
+            )}
+          </div>
         )}
         {/* Layer 1: text and controls sit above the image and gradient. */}
         <div className="home-hero-content">
