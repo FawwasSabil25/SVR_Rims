@@ -127,12 +127,20 @@ export default function Hero({ rims }: HeroProps) {
           Browse the collection of custom rims for your roblox build, compare the specs,
           and get the style you need.
         </p>
-        <Link
-          href="/catalog"
-          className="mt-8 inline-flex min-h-[44px] items-center justify-center rounded-full border border-transparent bg-accent px-6 text-lg font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90"
-        >
-          Browse catalog
-        </Link>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Link
+            href="/catalog"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-transparent bg-accent px-6 text-lg font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90"
+          >
+            Browse catalog
+          </Link>
+          <Link
+            href="/categories"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-transparent bg-accent px-6 text-lg font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90"
+          >
+            Browse Categories
+          </Link>
+        </div>
         <HeroSearch rims={rims} />
       </div>
     </section>
