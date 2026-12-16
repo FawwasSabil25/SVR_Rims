@@ -41,15 +41,17 @@ export default async function CategoriesPage() {
 
               <div className="mt-8 md:mt-12">
                 <p className="mb-4 text-[clamp(1.5rem,2.4vw,2.5rem)] font-bold uppercase leading-none tracking-[-0.01em] text-accent md:mb-6">
-                  Pick a category
+                  s e v e r e.  Rim Shop
                 </p>
                 <h1 className="text-[clamp(3.75rem,9vw,9.5rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.045em] text-text">
-                  BROWSE.
+                  PICK A 
                   <br />
-                  BY STYLE.
+                  VIBE.
                 </h1>
                 <p className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-muted">
-                  Every category with at least one published rim. Pick one and the catalog
+                  Every category with at least one published rim.
+                  <br/>
+                  Pick one and the catalog
                   opens with that category already selected.
                 </p>
               </div>
