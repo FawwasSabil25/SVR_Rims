@@ -2,21 +2,22 @@
 -- Every check runs in its own transaction and rolls back.
 -- Expected results are written above each check and as PASS/FAIL notices.
 
--- 1. anon sees only published rims (expected: PASS, count = 1)
+-- 1. anon sees only published rims (expected: PASS, 1 of the 2 test rims visible; independent of existing rims)
 begin;
 insert into public.rims (slug, name, asset_id, status) values
-  ('verify-draft', 'Verify Draft', '1', 'draft'),
-  ('verify-published', 'Verify Published', '2', 'published');
+  ('verify-only-draft', 'Verify Draft', '1', 'draft'),
+  ('verify-only-published', 'Verify Published', '2', 'published');
 set local role anon;
 do $$
 declare
   n int;
 begin
-  select count(*) into n from public.rims where slug like 'verify-%';
+  select count(*) into n from public.rims
+  where slug in ('verify-only-draft', 'verify-only-published');
   if n = 1 then
-    raise notice 'PASS 1. anon sees only published rims (count = 1)';
+    raise notice 'PASS 1. anon sees only published rims (1 of 2 test rims)';
   else
-    raise notice 'FAIL 1. anon sees only published rims (expected 1, got %)', n;
+    raise notice 'FAIL 1. anon sees only published rims (expected 1 test rim, got %)', n;
   end if;
 end $$;
 reset role;
@@ -52,7 +53,7 @@ end $$;
 reset role;
 rollback;
 
--- 4. anon can read colors (expected: PASS, count = 17 after seed)
+-- 4. anon can read colors (expected: PASS, count >= 17; expected 17 right after seed)
 begin;
 set local role anon;
 do $$
@@ -60,10 +61,10 @@ declare
   n int;
 begin
   select count(*) into n from public.colors;
-  if n = 17 then
-    raise notice 'PASS 4. anon reads colors (count = 17)';
+  if n >= 17 then
+    raise notice 'PASS 4. anon reads colors (count = % >= 17)', n;
   else
-    raise notice 'FAIL 4. anon reads colors (expected 17, got %)', n;
+    raise notice 'FAIL 4. anon reads colors (expected >= 17, got %)', n;
   end if;
 end $$;
 reset role;
@@ -199,7 +200,7 @@ end $$;
 reset role;
 rollback;
 
--- 12. anon can read categories, brands, colors, finishes (expected: PASS, 10 / 50 / 17 / 11)
+-- 12. anon can read categories, brands, colors, finishes (expected: PASS, >= 10 / 50 / 17 / 11; exact counts right after seed are 10 / 50 / 17 / 11)
 begin;
 set local role anon;
 do $$
@@ -213,10 +214,11 @@ begin
   select count(*) into n_brands from public.brands;
   select count(*) into n_colors from public.colors;
   select count(*) into n_finishes from public.finishes;
-  if n_categories = 10 and n_brands = 50 and n_colors = 17 and n_finishes = 11 then
-    raise notice 'PASS 12. anon reads master tables (categories=10, brands=50, colors=17, finishes=11)';
+  if n_categories >= 10 and n_brands >= 50 and n_colors >= 17 and n_finishes >= 11 then
+    raise notice 'PASS 12. anon reads master tables (categories=%, brands=%, colors=%, finishes=%)',
+      n_categories, n_brands, n_colors, n_finishes;
   else
-    raise notice 'FAIL 12. anon reads master tables (expected 10/50/17/11, got %/%/%/%)',
+    raise notice 'FAIL 12. anon reads master tables (expected >= 10/50/17/11, got %/%/%/%)',
       n_categories, n_brands, n_colors, n_finishes;
   end if;
 end $$;
@@ -281,4 +283,147 @@ begin
   end;
 end $$;
 reset role;
+rollback;
+
+-- 16. category name is case-insensitively unique: inserting 'street' when 'Street' exists fails (expected: PASS, unique violation; runs as postgres)
+begin;
+do $$
+begin
+  begin
+    insert into public.categories (name, slug) values ('street', 'verify-street-lower');
+    raise notice 'FAIL 16. duplicate category name differing only by case (was allowed)';
+  exception
+    when unique_violation then
+      raise notice 'PASS 16. case-insensitive duplicate category name rejected (unique violation)';
+    when others then
+      raise notice 'FAIL 16. case-insensitive duplicate category name unexpected error (%)', sqlerrm;
+  end;
+end $$;
+rollback;
+
+-- 17. category slug must match the slug format (expected: PASS, check violation)
+begin;
+do $$
+begin
+  begin
+    insert into public.categories (name, slug) values ('Verify Bad Slug', 'Bad Slug');
+    raise notice 'FAIL 17. bad category slug (was allowed)';
+  exception
+    when check_violation then
+      raise notice 'PASS 17. bad category slug rejected (check violation)';
+    when others then
+      raise notice 'FAIL 17. bad category slug unexpected error (%)', sqlerrm;
+  end;
+end $$;
+rollback;
+
+-- 18. category slug is unique: inserting a second category with an existing slug fails (expected: PASS, unique violation)
+begin;
+do $$
+begin
+  begin
+    insert into public.categories (name, slug) values ('Verify Slug Duplicate', 'street');
+    raise notice 'FAIL 18. duplicate category slug (was allowed)';
+  exception
+    when unique_violation then
+      raise notice 'PASS 18. duplicate category slug rejected (unique violation)';
+    when others then
+      raise notice 'FAIL 18. duplicate category slug unexpected error (%)', sqlerrm;
+  end;
+end $$;
+rollback;
+
+-- 19. rim_categories read visibility: anon and authenticated non-admin see only the published rim's link (expected: PASS, count = 1 each)
+begin;
+insert into public.rims (slug, name, asset_id, status) values
+  ('verify-vis-published', 'Verify Visibility Published', '21', 'published'),
+  ('verify-vis-draft', 'Verify Visibility Draft', '22', 'draft');
+insert into public.categories (name, slug) values
+  ('Verify Visibility Category', 'verify-visibility-category');
+insert into public.rim_categories (rim_id, category_id)
+select r.id, c.id
+from public.rims r, public.categories c
+where r.slug in ('verify-vis-published', 'verify-vis-draft')
+  and c.slug = 'verify-visibility-category';
+set local role anon;
+do $$
+declare
+  n int;
+begin
+  select count(*) into n
+  from public.rim_categories
+  where category_id = (
+    select id from public.categories where slug = 'verify-visibility-category'
+  );
+  if n = 1 then
+    raise notice 'PASS 19. anon sees only published rim_categories link (count = 1)';
+  else
+    raise notice 'FAIL 19. anon rim_categories links (expected 1, got %)', n;
+  end if;
+end $$;
+reset role;
+set local role authenticated;
+do $$
+declare
+  n int;
+begin
+  select count(*) into n
+  from public.rim_categories
+  where category_id = (
+    select id from public.categories where slug = 'verify-visibility-category'
+  );
+  if n = 1 then
+    raise notice 'PASS 19. authenticated non-admin sees only published rim_categories link (count = 1)';
+  else
+    raise notice 'FAIL 19. authenticated non-admin rim_categories links (expected 1, got %)', n;
+  end if;
+end $$;
+reset role;
+rollback;
+
+-- 20. deleting a rim cascades to rim_categories (expected: PASS, 0 links left; runs as postgres)
+begin;
+do $$
+declare
+  rid uuid;
+  cid uuid;
+  n int;
+begin
+  insert into public.rims (slug, name, asset_id) values ('verify-cascade-rim', 'Verify Cascade Rim', '23')
+    returning id into rid;
+  insert into public.categories (name, slug) values ('Verify Cascade Category', 'verify-cascade-category')
+    returning id into cid;
+  insert into public.rim_categories (rim_id, category_id) values (rid, cid);
+  delete from public.rims where id = rid;
+  select count(*) into n from public.rim_categories where rim_id = rid;
+  if n = 0 then
+    raise notice 'PASS 20. deleting rim cascaded to rim_categories (0 links left)';
+  else
+    raise notice 'FAIL 20. rim_categories links left after rim delete (count = %)', n;
+  end if;
+end $$;
+rollback;
+
+-- 21. deleting a category no rim uses succeeds (expected: PASS, 0 rows left; runs as postgres)
+begin;
+do $$
+declare
+  cid uuid;
+  n int;
+begin
+  insert into public.categories (name, slug) values ('Verify Unused Category', 'verify-unused-category')
+    returning id into cid;
+  begin
+    delete from public.categories where id = cid;
+  exception when others then
+    raise notice 'FAIL 21. delete unused category failed (%)', sqlerrm;
+    return;
+  end;
+  select count(*) into n from public.categories where id = cid;
+  if n = 0 then
+    raise notice 'PASS 21. unused category deleted';
+  else
+    raise notice 'FAIL 21. unused category still exists (count = %)', n;
+  end if;
+end $$;
 rollback;
