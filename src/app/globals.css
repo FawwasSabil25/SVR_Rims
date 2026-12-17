@@ -449,10 +449,78 @@ body {
   margin-bottom: 4rem;
 }
 
+.home-hero-stage {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.home-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  --hero-photo-solid: 72%;
+  --hero-photo-end: 100%;
+}
+
+/* Theme-swapped hero photo layers: both are stacked and opacity crossfades
+   when the theme changes, so the photo swaps smoothly instead of snapping. */
+.home-hero-photo {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-position: right center;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+:root:not([data-theme="dark"]) .home-hero-photo-light {
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .home-hero-photo-dark {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .home-hero-photo-light {
+    opacity: 0;
+  }
+
+  :root:not([data-theme]) .home-hero-photo-dark {
+    opacity: 1;
+  }
+}
+
+.home-hero-media .home-hero-photo:only-child {
+  opacity: 1;
+}
+
+/* Edge fades sit above the photo layers. */
+.home-hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to bottom, transparent 0%, transparent 85%, var(--bg) 100%),
+    linear-gradient(
+      to right,
+      var(--bg) 0%,
+      var(--bg) var(--hero-photo-solid),
+      transparent var(--hero-photo-end)
+    );
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%;
+  background-position: center, center;
+}
+
 .home-hero-content {
   position: relative;
   z-index: 2;
-  order: 1;
   padding: 7rem 1.5rem 2.5rem;
 }
 
@@ -487,31 +555,39 @@ body {
   mask-composite: intersect;
 }
 
+/* Both theme photos share one box so they overlap; only the active one
+   is opaque. Changing the theme crossfades their opacity instead of snapping. */
 .hero-img {
-  display: none;
-  width: 100%;
-  height: auto;
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 350ms ease;
 }
 
-/* Theme-swapped hero image. The hidden image stays display:none, so the browser
-   only downloads the one that matches the active theme. */
 :root:not([data-theme="dark"]) .hero-img-light {
-  display: block;
+  opacity: 1;
 }
 
 :root[data-theme="dark"] .hero-img-dark {
-  display: block;
+  opacity: 1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .hero-img-light {
-    display: none;
+    opacity: 0;
   }
 
   :root:not([data-theme]) .hero-img-dark {
-    display: block;
+    opacity: 1;
   }
+}
+
+.hero-media .hero-img:only-child {
+  opacity: 1;
 }
 
 .hero-stripe {
@@ -535,13 +611,17 @@ body {
   }
 
   .home-hero-content {
-    order: 0;
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
     justify-content: center;
     width: 43%;
     padding: 7rem 1.5rem 0 2.5rem;
+  }
+
+  .home-hero-media {
+    --hero-photo-solid: 30%;
+    --hero-photo-end: 55%;
   }
 
   .home-hero-content > a {

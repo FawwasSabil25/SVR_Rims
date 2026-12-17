@@ -226,20 +226,21 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
 
           <div className="mt-8 md:mt-12">
             <p className="mb-4 text-[clamp(1.5rem,2.4vw,2.5rem)] font-bold uppercase leading-none tracking-[-0.01em] text-accent md:mb-6">
-              Define your vision
+              s e v e r e.  Rim Shop
             </p>
             <h1 className="text-[clamp(3.75rem,9vw,9.5rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.045em] text-text">
               STAY.
               <br />
-              OBSESSED.
+              STYLED.
             </h1>
             <p className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-muted">
               The whole collection on one page:{" "}
               <span className="font-semibold text-text">
                 {rims.length} {rims.length === 1 ? "rim" : "rims"}
               </span>{" "}
-              across brands, colors, finishes, and styles. Search by wheel name or brand, or
-              pick a filter below and the list narrows to what it came with.
+              across brands, colors, finishes, and styles. 
+              Search by wheel name or brand, or
+              pick a filter below.
             </p>
 
             {/* Search box */}
@@ -297,7 +298,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
             )}
           </div>
         </div>
-        <HeroBackdrop photo={heroPhoto} sizes="(min-width: 1100px) 57vw, 100vw" />
+        <HeroBackdrop photo={heroPhoto} />
       </header>
 
       {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). Its width matches the content gutters (24px, 40px) so the two line up edge to edge. */}

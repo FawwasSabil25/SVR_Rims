@@ -12,13 +12,9 @@ export function resolveHeroPhoto(photo: HomePhoto): ResolvedHeroPhoto | null {
   const src = publicFileExists(photo.src) ? photo.src : undefined;
   if (!src) return null;
 
-  const srcSmall = publicFileExists(photo.srcSmall) ? photo.srcSmall : undefined;
   const width = photo.width ?? 2000;
   const height = photo.height ?? 1000;
-  const smallWidth = photo.smallWidth ?? 900;
-  const srcSet = [srcSmall ? `${srcSmall} ${smallWidth}w` : null, `${src} ${width}w`]
-    .filter(Boolean)
-    .join(", ");
+  const srcSet = `${src} ${width}w`;
 
   return { src, srcSet, width, height };
 }

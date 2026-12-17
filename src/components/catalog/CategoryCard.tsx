@@ -11,7 +11,7 @@ export default function CategoryCard({ category, coverSrc, featured }: CategoryC
   return (
     <Link
       href={`/catalog?category=${category.slug}`}
-      className={`group flex flex-col overflow-hidden rounded-xl border border-border bg-surface transition-colors duration-150 hover:border-[var(--border-hover)] ${
+      className={`group relative flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-accent hover:shadow-[0_14px_30px_-12px_color-mix(in_srgb,var(--text)_35%,transparent)] focus-visible:-translate-y-1 focus-visible:border-accent focus-visible:shadow-[0_14px_30px_-12px_color-mix(in_srgb,var(--text)_35%,transparent)] ${
         featured ? "min-[1100px]:col-span-2" : ""
       }`}
     >
@@ -28,13 +28,13 @@ export default function CategoryCard({ category, coverSrc, featured }: CategoryC
             alt={category.name}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105"
           />
         )}
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-4 md:p-5">
-        <h2 className="line-clamp-2 break-words text-base font-semibold text-text md:text-lg">
+        <h2 className="line-clamp-2 break-words text-base font-semibold text-text transition-colors duration-200 group-hover:text-accent md:text-lg">
           {category.name}
         </h2>
         {category.description && (

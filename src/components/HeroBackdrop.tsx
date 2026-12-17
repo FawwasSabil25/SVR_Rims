@@ -7,9 +7,9 @@ const STRIPE_VIEWBOX_HEIGHT = 160;
 const STRIPE_VIEWBOX = `0 0 ${STRIPE_VIEWBOX_WIDTH} ${STRIPE_VIEWBOX_HEIGHT}`;
 const STRIPE_X = { left: -20, bendStart: 600, bendEnd: 840, right: 1460 };
 const STRIPE_BANDS = [
-  { topLeft: 66, topRight: 30, fill: "var(--stripe-1)" },
-  { topLeft: 90, topRight: 54, fill: "var(--stripe-2)" },
-  { topLeft: 114, topRight: 78, fill: "var(--stripe-3)" },
+  { topLeft: 30, topRight: 66, fill: "var(--stripe-1)" },
+  { topLeft: 54, topRight: 90, fill: "var(--stripe-2)" },
+  { topLeft: 78, topRight: 114, fill: "var(--stripe-3)" },
 ];
 const STRIPE_THICKNESS = 16;
 
@@ -63,52 +63,53 @@ export type ResolvedHeroPhotos = {
 
 type HeroBackdropProps = {
   photo: ResolvedHeroPhotos;
-  sizes: string;
 };
 
-function HeroImg({ photo, sizes, className }: { photo: ResolvedHeroPhoto; sizes: string; className: string }) {
+export function HeroStripe() {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={photo.src}
-      srcSet={photo.srcSet}
-      sizes={sizes}
-      width={photo.width}
-      height={photo.height}
-      alt=""
-      aria-hidden="true"
-      loading="eager"
-      fetchPriority="high"
-      decoding="async"
-      draggable={false}
-      className={className}
-    />
+    <div className="hero-stripe" aria-hidden="true">
+      <svg
+        viewBox={STRIPE_VIEWBOX}
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full"
+      >
+        <path d={STRIPE_BACKING} style={{ fill: "var(--bg)" }} />
+        {STRIPE_BANDS.map((band) => (
+          <path key={band.fill} d={bandPath(band)} style={{ fill: band.fill }} />
+        ))}
+      </svg>
+    </div>
   );
 }
 
-export default function HeroBackdrop({ photo, sizes }: HeroBackdropProps) {
+export default function HeroBackdrop({ photo }: HeroBackdropProps) {
+  const firstPhoto = photo.light ?? photo.dark;
+
   return (
     <>
-      {/* Layer 2: car image, masked at top and sides, ending at the stripe. */}
-      {(photo.light || photo.dark) && (
-        <div className="hero-media" aria-hidden="true">
-          {photo.light && <HeroImg photo={photo.light} sizes={sizes} className="hero-img hero-img-light" />}
-          {photo.dark && <HeroImg photo={photo.dark} sizes={sizes} className="hero-img hero-img-dark" />}
+      {/* Layer 2: car image, masked at top and sides, ending at the stripe. Hidden below 768px so it is not downloaded. */}
+      {firstPhoto && (
+        <div
+          className="hero-media hidden md:block"
+          style={{ aspectRatio: `${firstPhoto.width} / ${firstPhoto.height}` }}
+          aria-hidden="true"
+        >
+          {photo.light && (
+            <div
+              className="hero-img hero-img-light"
+              style={{ backgroundImage: `url("${photo.light.src}")` }}
+            />
+          )}
+          {photo.dark && (
+            <div
+              className="hero-img hero-img-dark"
+              style={{ backgroundImage: `url("${photo.dark.src}")` }}
+            />
+          )}
         </div>
       )}
       {/* Layer 3: stripe with an opaque --bg backing polygon, same geometry source. */}
-      <div className="hero-stripe" aria-hidden="true">
-        <svg
-          viewBox={STRIPE_VIEWBOX}
-          preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full"
-        >
-          <path d={STRIPE_BACKING} style={{ fill: "var(--bg)" }} />
-          {STRIPE_BANDS.map((band) => (
-            <path key={band.fill} d={bandPath(band)} style={{ fill: band.fill }} />
-          ))}
-        </svg>
-      </div>
+      <HeroStripe />
     </>
   );
 }

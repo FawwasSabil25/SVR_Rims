@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getPublicUrl } from "@/lib/storage";
 
@@ -28,7 +29,7 @@ export type CategoryWithCount = {
   rimCount: number;
 };
 
-export async function getPublishedRims(): Promise<PublishedRim[]> {
+export const getPublishedRims = cache(async (): Promise<PublishedRim[]> => {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("rims")
@@ -77,7 +78,7 @@ export async function getPublishedRims(): Promise<PublishedRim[]> {
   });
 
   return rims;
-}
+});
 
 // Categories that have at least one published rim with a thumbnail, in sort order.
 // RLS limits rim_categories links to published rims; the count also requires thumb_key
