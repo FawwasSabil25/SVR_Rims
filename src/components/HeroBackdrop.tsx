@@ -63,28 +63,7 @@ export type ResolvedHeroPhotos = {
 
 type HeroBackdropProps = {
   photo: ResolvedHeroPhotos;
-  sizes: string;
 };
-
-function HeroImg({ photo, sizes, className }: { photo: ResolvedHeroPhoto; sizes: string; className: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={photo.src}
-      srcSet={photo.srcSet}
-      sizes={sizes}
-      width={photo.width}
-      height={photo.height}
-      alt=""
-      aria-hidden="true"
-      loading="eager"
-      fetchPriority="high"
-      decoding="async"
-      draggable={false}
-      className={className}
-    />
-  );
-}
 
 export function HeroStripe() {
   return (
@@ -103,14 +82,30 @@ export function HeroStripe() {
   );
 }
 
-export default function HeroBackdrop({ photo, sizes }: HeroBackdropProps) {
+export default function HeroBackdrop({ photo }: HeroBackdropProps) {
+  const firstPhoto = photo.light ?? photo.dark;
+
   return (
     <>
-      {/* Layer 2: car image, masked at top and sides, ending at the stripe. */}
-      {(photo.light || photo.dark) && (
-        <div className="hero-media" aria-hidden="true">
-          {photo.light && <HeroImg photo={photo.light} sizes={sizes} className="hero-img hero-img-light" />}
-          {photo.dark && <HeroImg photo={photo.dark} sizes={sizes} className="hero-img hero-img-dark" />}
+      {/* Layer 2: car image, masked at top and sides, ending at the stripe. Hidden below 768px so it is not downloaded. */}
+      {firstPhoto && (
+        <div
+          className="hero-media hidden md:block"
+          style={{ aspectRatio: `${firstPhoto.width} / ${firstPhoto.height}` }}
+          aria-hidden="true"
+        >
+          {photo.light && (
+            <div
+              className="hero-img hero-img-light"
+              style={{ backgroundImage: `url("${photo.light.src}")` }}
+            />
+          )}
+          {photo.dark && (
+            <div
+              className="hero-img hero-img-dark"
+              style={{ backgroundImage: `url("${photo.dark.src}")` }}
+            />
+          )}
         </div>
       )}
       {/* Layer 3: stripe with an opaque --bg backing polygon, same geometry source. */}

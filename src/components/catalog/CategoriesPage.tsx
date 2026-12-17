@@ -56,7 +56,7 @@ export default async function CategoriesPage() {
                 </p>
               </div>
             </div>
-            <HeroBackdrop photo={heroPhoto} sizes="(min-width: 1100px) 57vw, 100vw" />
+            <HeroBackdrop photo={heroPhoto} />
           </header>
 
           <section aria-label="Categories">

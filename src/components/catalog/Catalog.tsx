@@ -298,7 +298,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
             )}
           </div>
         </div>
-        <HeroBackdrop photo={heroPhoto} sizes="(min-width: 1100px) 57vw, 100vw" />
+        <HeroBackdrop photo={heroPhoto} />
       </header>
 
       {/* Fixed, so the bar floats at the top while the search stays the first interactive element after the skip link (P3). Its width matches the content gutters (24px, 40px) so the two line up edge to edge. */}
