@@ -24,6 +24,20 @@ export const metadata: Metadata = {
     default: "SVR Rims",
   },
   description: siteDescription,
+  icons: {
+    icon: [
+      {
+        url: "/icons/icon-for-light.svg",
+        media: "(prefers-color-scheme: light)",
+        type: "image/svg+xml",
+      },
+      {
+        url: "/icons/icon-for-dark.svg",
+        media: "(prefers-color-scheme: dark)",
+        type: "image/svg+xml",
+      },
+    ],
+  },
   openGraph: {
     type: "website",
     siteName: "SVR Rims",
