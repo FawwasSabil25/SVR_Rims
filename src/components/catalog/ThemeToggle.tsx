@@ -46,7 +46,11 @@ function subscribe(onStoreChange: () => void) {
   };
 }
 
-export default function ThemeToggle() {
+type ThemeToggleProps = {
+  variant?: "nav" | "surface";
+};
+
+export default function ThemeToggle({ variant = "surface" }: ThemeToggleProps) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function handleToggle() {
@@ -61,22 +65,55 @@ export default function ThemeToggle() {
     notify();
   }
 
-  const label = theme === null ? "Theme" : theme === "dark" ? "Dark" : "Light";
-  const ariaLabel =
+  const isDark = theme === "dark";
+  const label =
     theme === null
-      ? "Theme. Switch color theme"
-      : theme === "dark"
-        ? "Theme: Dark. Switch to light theme"
-        : "Theme: Light. Switch to dark theme";
+      ? "Switch color theme"
+      : isDark
+        ? "Switch to light theme"
+        : "Switch to dark theme";
+  const toneClasses =
+    variant === "nav"
+      ? "site-nav-pill border-nav-border text-nav-muted hover:border-nav-text hover:text-nav-text"
+      : "border-border text-muted hover:border-text hover:text-text";
 
   return (
     <button
       type="button"
       onClick={handleToggle}
-      aria-label={ariaLabel}
-      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-nav-border px-3 text-sm font-semibold text-nav-muted transition-colors duration-150 hover:border-nav-text hover:text-nav-text md:px-4"
+      aria-label={label}
+      title={label}
+      className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border p-0 transition-colors duration-150 ${toneClasses}`}
     >
-      {label}
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="theme-icon theme-icon-sun pointer-events-none absolute inset-0 m-auto"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+      </svg>
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="theme-icon theme-icon-moon pointer-events-none absolute inset-0 m-auto"
+      >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </svg>
     </button>
   );
 }

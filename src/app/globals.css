@@ -140,6 +140,88 @@ body {
   outline-color: var(--nav-text);
 }
 
+/* Public nav pills (owner-approved motion exception). */
+@keyframes nav-pill-in {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes nav-pill-bg-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.site-nav .site-nav-pill {
+  position: relative;
+  isolation: isolate;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 100ms ease;
+}
+
+.site-nav .site-nav-pill:active {
+  transform: scale(0.97);
+}
+
+.site-nav .site-nav-pill[aria-current="page"] {
+  border-color: transparent;
+  background-color: transparent;
+  animation: nav-pill-in 250ms ease-out;
+}
+
+.site-nav .site-nav-pill[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--nav-active-bg);
+  animation: nav-pill-bg-in 250ms ease-out;
+}
+
+/* Theme toggle icon crossfade: driven by data-theme on <html> so the first
+   painted frame already shows the right icon. */
+.theme-icon {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+  transition:
+    opacity 300ms ease,
+    transform 300ms ease;
+}
+
+.theme-icon-moon,
+:root[data-theme="dark"] .theme-icon-sun {
+  opacity: 1;
+  transform: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-icon-moon {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+
+  :root:not([data-theme]) .theme-icon-sun {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Admin shell: shared palette and type, plain and dense. */
 .admin-shell {
   background: var(--bg);
@@ -415,6 +497,30 @@ body {
   .admin-shell *::before,
   .admin-shell *::after {
     transition-duration: 0.01ms !important;
+  }
+
+  .theme-icon,
+  .theme-icon-moon,
+  :root[data-theme="dark"] .theme-icon-moon,
+  :root[data-theme="dark"] .theme-icon-sun {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .site-nav .site-nav-pill,
+  .site-nav .site-nav-pill[aria-current="page"],
+  .site-nav .site-nav-pill[aria-current="page"]::before {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-icon-moon,
+  :root:not([data-theme]) .theme-icon-sun {
+    transform: none !important;
+    transition: none !important;
   }
 }
 
