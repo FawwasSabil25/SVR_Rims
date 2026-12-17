@@ -19,6 +19,7 @@ export async function uploadObject(
     .from("rim-images")
     .upload(key, body, {
       contentType,
+      cacheControl: "31536000",
       upsert: false,
     });
 
