@@ -34,6 +34,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
   const [openGroup, setOpenGroup] = useState<keyof FilterState | null>(null);
   const [optionSearch, setOptionSearch] = useState("");
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const groupHeaderRefs = useRef<Partial<Record<keyof FilterState, HTMLButtonElement | null>>>({});
   const didReadUrlRef = useRef(false);
 
@@ -74,6 +75,8 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     if (!matchesFilters(rim, selected)) return false;
     return true;
   });
+  const resultCountLabel =
+    filteredRims.length === 1 ? "1 rim" : `${filteredRims.length} rims`;
 
   const handleToggleFilter = (group: keyof FilterState, value: string) => {
     setSelected((prev) => {
@@ -223,6 +226,36 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [openGroup, showFilters]);
 
+  // Slash focuses the catalog search unless the visitor is already typing in a field.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   // Clicking outside the open group's header/popover closes it. Clicks on another
   // group header are handled by that header's toggle.
   useEffect(() => {
@@ -285,34 +318,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
               pick a filter below.
             </p>
 
-            {/* Search box */}
-            <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-              Search the library
-            </p>
-            <form
-              role="search"
-              onSubmit={(e) => e.preventDefault()}
-              className="mt-3 flex items-center gap-2 rounded-full border border-border bg-surface py-1.5 pl-5 pr-1.5 transition-colors duration-150 focus-within:border-muted/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--focus)"
-            >
-              <label htmlFor="search" className="sr-only">
-                Search rims by name or brand
-              </label>
-              <input
-                id="search"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by wheel name or brand..."
-                className="min-w-0 flex-1 bg-transparent py-2 text-base text-text outline-none placeholder:text-muted focus-visible:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-text px-6 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
-              >
-                Search
-              </button>
-            </form>
-
+            {/* Popular brand shortcuts */}
             {popularBrands.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
@@ -417,31 +423,67 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
         </div>
       )}
 
+      {/* Sticky search toolbar: one compact row that stays directly under the fixed
+          nav while the catalog scrolls. Popovers sit above it (z-30 vs z-20). */}
+      <div className="catalog-toolbar mb-4 flex items-center gap-2 rounded-full border border-border/60 bg-bg/95 p-1 backdrop-blur-md">
+        <form
+          role="search"
+          onSubmit={(e) => e.preventDefault()}
+          className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-border bg-surface py-0.5 pl-4 pr-0.5 transition-colors duration-150 focus-within:border-muted/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--focus)"
+        >
+          <label htmlFor="search" className="sr-only">
+            Search rims by name or brand
+          </label>
+          <input
+            ref={searchInputRef}
+            id="search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && search.length > 0) {
+                e.preventDefault();
+                e.stopPropagation();
+                setSearch("");
+              }
+            }}
+            placeholder="Search by wheel name or brand..."
+            className="min-h-[44px] min-w-0 flex-1 bg-transparent py-2 text-base text-text outline-none placeholder:text-muted focus-visible:outline-none"
+          />
+          <button
+            type="submit"
+            className="hidden min-h-[44px] shrink-0 items-center rounded-full bg-text px-5 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90 sm:inline-flex"
+          >
+            Search
+          </button>
+        </form>
+        <p
+          aria-live="polite"
+          className="hidden shrink-0 whitespace-nowrap text-sm text-muted sm:block"
+        >
+          {resultCountLabel}
+        </p>
+        <button
+          ref={filtersButtonRef}
+          type="button"
+          onClick={() => setShowFilters((open) => !open)}
+          aria-expanded={showFilters}
+          aria-controls="filter-panel"
+          className="min-h-[44px] shrink-0 rounded-full border border-border bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:border-muted/40 md:hidden"
+        >
+          Filters ({activeFilterCount})
+        </button>
+      </div>
+
       {/* Results section (P7): heading row with the count and the mobile Filters button;
           then the compact filter panel; then the grid. `id="results"` stays the skip link
           target and keeps its scroll offset. */}
-      <section id="results" tabIndex={-1} className="min-h-[200px] scroll-mt-24">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="display-heading text-xl tracking-tight text-text md:text-2xl">All rims</h2>
-            <p aria-live="polite" className="text-sm text-muted">
-              {filteredRims.length === 1 ? "1 rim" : `${filteredRims.length} rims`}
-            </p>
-          </div>
-
-          {/* Mobile only: opens the same compact panel. On desktop the panel is always shown. */}
-          <div className="flex flex-wrap items-center gap-2 md:hidden">
-            <button
-              ref={filtersButtonRef}
-              type="button"
-              onClick={() => setShowFilters((open) => !open)}
-              aria-expanded={showFilters}
-              aria-controls="filter-panel"
-              className="min-h-[44px] rounded-lg border border-border bg-surface px-4 py-2 font-medium text-text transition-colors duration-150 hover:border-muted/40"
-            >
-              Filters ({activeFilterCount})
-            </button>
-          </div>
+      <section id="results" tabIndex={-1} className="catalog-results-anchor min-h-[200px]">
+        <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="display-heading text-xl tracking-tight text-text md:text-2xl">All rims</h2>
+          <p aria-live="polite" className="text-sm text-muted sm:hidden">
+            {resultCountLabel}
+          </p>
         </div>
 
         {/* Compact filter panel: active chips on top, then collapsible checkbox groups. */}
