@@ -32,5 +32,5 @@ export default function PublicPageTransition({ children }: PublicPageTransitionP
     return <>{children}</>;
   }
 
-  return <PageTransition effect="fade">{children}</PageTransition>;
+  return <PageTransition effect="bands">{children}</PageTransition>;
 }
