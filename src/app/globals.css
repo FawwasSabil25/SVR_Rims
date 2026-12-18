@@ -679,3 +679,42 @@ body {
     width: 57%;
   }
 }
+
+/* Public page transitions: plain opacity crossfade. Drop the effect's blur
+   filter so the full-page snapshot stays light over the hero. */
+::view-transition-old(*.page-transition),
+::view-transition-new(*.page-transition) {
+  filter: none !important;
+}
+
+/* Keep the fixed nav anchored while the page content fades. */
+.site-nav {
+  view-transition-name: site-nav;
+}
+
+::view-transition-group(site-nav) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-nav) {
+  display: none;
+}
+
+::view-transition-new(site-nav) {
+  animation: none;
+}
+
+/* Let clicks reach the live page while a transition runs. */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
