@@ -59,37 +59,6 @@
   --nav-active-text: #1E2A4D;
 }
 
-/* With no theme attribute, follow the device setting (light is the default). */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --bg: #0B1020;
-    --band: #0F1731;
-    --surface: #131B33;
-    --surface-on-band: #18233F;
-    --border: #5B6FA9;
-    --border-hover: #7E93C7;
-    --text: #EEF2FA;
-    --muted: #9AA6C0;
-    --accent: #5AA9FF;
-    --accent-text: #0B1020;
-    --accent-surface: #131F36;
-    --focus: #5AA9FF;
-    --highlight-surface: #1E263D;
-    --danger: #FF8A80;
-    --danger-text: #1A0B0A;
-    --success: #6FD59A;
-    --stripe-1: #1F4FBF;
-    --stripe-2: #2E7BE8;
-    --stripe-3: #6CB6FF;
-    --nav-bg: color-mix(in srgb, #1E2A4D 74%, transparent);
-    --nav-border: color-mix(in srgb, #FFFFFF 56%, transparent);
-    --nav-text: #F2F4F8;
-    --nav-muted: #DEE2EA;
-    --nav-active-bg: #F2F4F8;
-    --nav-active-text: #1E2A4D;
-  }
-}
-
 @theme inline {
   --color-bg: var(--bg);
   --color-band: var(--band);
@@ -208,18 +177,6 @@ body {
 :root[data-theme="dark"] .theme-icon-moon {
   opacity: 0;
   transform: rotate(-60deg) scale(0.6);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .theme-icon-moon {
-    opacity: 0;
-    transform: rotate(-60deg) scale(0.6);
-  }
-
-  :root:not([data-theme]) .theme-icon-sun {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* Admin shell: shared palette and type, plain and dense. */
@@ -516,14 +473,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .theme-icon-moon,
-  :root:not([data-theme]) .theme-icon-sun {
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
 /* Stage 7c display headings: bold uppercase italic in the existing family. */
 .display-heading {
   font-family: inherit;
@@ -590,16 +539,6 @@ body {
 
 :root[data-theme="dark"] .home-hero-photo-dark {
   opacity: 1;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .home-hero-photo-light {
-    opacity: 0;
-  }
-
-  :root:not([data-theme]) .home-hero-photo-dark {
-    opacity: 1;
-  }
 }
 
 .home-hero-media .home-hero-photo:only-child {
@@ -680,16 +619,6 @@ body {
 
 :root[data-theme="dark"] .hero-img-dark {
   opacity: 1;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .hero-img-light {
-    opacity: 0;
-  }
-
-  :root:not([data-theme]) .hero-img-dark {
-    opacity: 1;
-  }
 }
 
 .hero-media .hero-img:only-child {

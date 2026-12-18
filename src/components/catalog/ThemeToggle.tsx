@@ -6,16 +6,6 @@ type Theme = "light" | "dark";
 
 const STORAGE_KEY = "theme";
 const listeners = new Set<() => void>();
-let chosenInMemory: Theme | null = null;
-
-function readStoredTheme(): Theme | null {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === "light" || value === "dark" ? value : null;
-  } catch {
-    return null;
-  }
-}
 
 function getSnapshot(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -33,16 +23,8 @@ function notify() {
 
 function subscribe(onStoreChange: () => void) {
   listeners.add(onStoreChange);
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const handleMediaChange = (event: MediaQueryListEvent) => {
-    if (chosenInMemory !== null || readStoredTheme() !== null) return;
-    document.documentElement.dataset.theme = event.matches ? "dark" : "light";
-    onStoreChange();
-  };
-  media.addEventListener("change", handleMediaChange);
   return () => {
     listeners.delete(onStoreChange);
-    media.removeEventListener("change", handleMediaChange);
   };
 }
 
@@ -55,7 +37,6 @@ export default function ThemeToggle({ variant = "surface" }: ThemeToggleProps) {
 
   function handleToggle() {
     const next: Theme = getSnapshot() === "dark" ? "light" : "dark";
-    chosenInMemory = next;
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem(STORAGE_KEY, next);
