@@ -710,6 +710,25 @@ body {
   pointer-events: none;
 }
 
+/* Theme toggle transition: hold still the per-element transitions (hero photo,
+   icons) so the new snapshot is the final theme, then reveal it as a circle
+   from the toggle button. */
+:root.theme-view-transition *,
+:root.theme-view-transition *::before,
+:root.theme-view-transition *::after {
+  transition: none !important;
+}
+
+:root.theme-view-transition .site-nav {
+  view-transition-name: none;
+}
+
+:root.theme-view-transition::view-transition-old(root),
+:root.theme-view-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),

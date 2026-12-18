@@ -1,11 +1,19 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type MouseEvent } from "react";
 
 type Theme = "light" | "dark";
 
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => {
+    ready: Promise<void>;
+    finished: Promise<void>;
+  };
+};
+
 const STORAGE_KEY = "theme";
 const listeners = new Set<() => void>();
+let activeThemeTransitions = 0;
 
 function getSnapshot(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -35,8 +43,7 @@ type ThemeToggleProps = {
 export default function ThemeToggle({ variant = "surface" }: ThemeToggleProps) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  function handleToggle() {
-    const next: Theme = getSnapshot() === "dark" ? "light" : "dark";
+  function applyTheme(next: Theme) {
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem(STORAGE_KEY, next);
@@ -44,6 +51,78 @@ export default function ThemeToggle({ variant = "surface" }: ThemeToggleProps) {
       // Storage can be blocked; the theme still switches for this page.
     }
     notify();
+  }
+
+  function handleToggle(event: MouseEvent<HTMLButtonElement>) {
+    const next: Theme = getSnapshot() === "dark" ? "light" : "dark";
+    const root = document.documentElement;
+    const startViewTransition = (
+      document as ViewTransitionDocument
+    ).startViewTransition;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const canAnimatePseudoElement =
+      typeof KeyframeEffect !== "undefined" &&
+      "pseudoElement" in KeyframeEffect.prototype;
+
+    if (
+      typeof startViewTransition !== "function" ||
+      reduceMotion ||
+      !canAnimatePseudoElement
+    ) {
+      applyTheme(next);
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.detail > 0 ? event.clientX : rect.left + rect.width / 2;
+    const y = event.detail > 0 ? event.clientY : rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    activeThemeTransitions += 1;
+    root.classList.add("theme-view-transition");
+    const cleanup = () => {
+      activeThemeTransitions -= 1;
+      if (activeThemeTransitions === 0) {
+        root.classList.remove("theme-view-transition");
+      }
+    };
+
+    let transition: ReturnType<
+      NonNullable<ViewTransitionDocument["startViewTransition"]>
+    >;
+    try {
+      transition = startViewTransition.call(document, () => {
+        applyTheme(next);
+      });
+    } catch {
+      cleanup();
+      applyTheme(next);
+      return;
+    }
+
+    void transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${radius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 350,
+            easing: "ease-out",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {});
+    void transition.finished.finally(cleanup).catch(() => {});
   }
 
   const isDark = theme === "dark";
