@@ -41,8 +41,9 @@ export default function Hero({ rims }: HeroProps) {
             For the community.
           </h1>
           <p className="mt-6 max-w-[540px] text-[18px] leading-relaxed text-muted">
-            Browse the collection of custom rims for your roblox build, compare the specs,
-            and get the style you need.
+            Explore custom rims for CDID, DEJP, and beyond.
+            <br />
+            Browse different styles, compare specs, and find the right fit for your build!
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link

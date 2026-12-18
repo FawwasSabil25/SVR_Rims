@@ -49,10 +49,9 @@ export default async function CategoriesPage() {
                   VIBE.
                 </h1>
                 <p className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-muted">
-                  Every category with at least one published rim.
+                  From track days to slammed builds and muddy trails.
                   <br/>
-                  Pick one and the catalog
-                  opens with that category already selected.
+                  Whatever your vibe is, There's a style for every build.
                 </p>
               </div>
             </div>

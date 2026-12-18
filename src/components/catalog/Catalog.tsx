@@ -347,13 +347,15 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
               STYLED.
             </h1>
             <p className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-muted">
-              The whole collection on one page:{" "}
+              One collection. Countless ways to build.{" "}
               <span className="font-semibold text-text">
                 {rims.length} {rims.length === 1 ? "rim" : "rims"}
               </span>{" "}
-              across brands, colors, finishes, and styles. 
-              Search by wheel name or brand, or
-              pick a filter below.
+              across different brands, finishes, colors, and styles.
+              <br/> 
+              Know what you're looking for? Search by name or brand, or explore with the filters below.
+              <br/>
+              Search what you want. Filter what you need.
             </p>
 
             {/* Popular brand shortcuts */}
