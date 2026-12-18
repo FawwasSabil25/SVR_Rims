@@ -1,11 +1,10 @@
-
-
 "use server";
 
 import { randomUUID } from "crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import type { ActionResult } from "@/lib/action-result";
 import { generateSlug } from "@/lib/rims/slug";
 import {
   canPublish,
@@ -43,8 +42,17 @@ const SNIFFED_MIME: Record<SniffedImageType, string> = {
   webp: "image/webp",
 };
 
-function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : "Unknown error.";
+function logFailure(action: string, code?: string) {
+  if (code) {
+    console.error(`Admin action failed: ${action} (${code})`);
+  } else {
+    console.error(`Admin action failed: ${action}`);
+  }
+}
+
+function readString(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value : "";
 }
 
 // Returns the uploaded image file from the form, or null when none was chosen.
@@ -53,63 +61,94 @@ function getImageFile(formData: FormData): File | null {
   return file instanceof File && file.size > 0 ? file : null;
 }
 
-// Validates and converts the file to WebP (full + thumbnail). Throws on bad input.
-async function prepareImage(file: File): Promise<ProcessedImage> {
+type PreparedImage =
+  | { ok: true; image: ProcessedImage }
+  | { ok: false; error: string };
+
+// Validates and converts the file to WebP (full + thumbnail).
+async function prepareImage(file: File): Promise<PreparedImage> {
   const check = validateImage(file.type, file.size);
-  if (!check.ok) throw new Error(check.error);
+  if (!check.ok) return check;
   try {
-    return await processRimImage(Buffer.from(await file.arrayBuffer()));
+    const image = await processRimImage(Buffer.from(await file.arrayBuffer()));
+    return { ok: true, image };
   } catch {
-    throw new Error("Could not read this image. Try a different file.");
+    return { ok: false, error: "Could not read this image. Try a different file." };
   }
 }
 
+type StoredImage =
+  | { ok: true; fullKey: string; thumbKey: string }
+  | { ok: false; error: string };
+
 // Uploads both files. If the second upload fails, the first is removed.
-async function storeImage(supabase: AdminClient, rimId: string, image: ProcessedImage) {
+async function storeImage(
+  supabase: AdminClient,
+  rimId: string,
+  image: ProcessedImage
+): Promise<StoredImage> {
   const base = `rims/${rimId}/${randomUUID()}`;
   const fullKey = `${base}-full.webp`;
   const thumbKey = `${base}-thumb.webp`;
 
-  const fullResult = await uploadObject(supabase, fullKey, image.full, "image/webp");
-  if (fullResult.error) throw new Error(`Image upload failed: ${fullResult.error}`);
-
-  const thumbResult = await uploadObject(supabase, thumbKey, image.thumb, "image/webp");
-  if (thumbResult.error) {
-    await removeObjects(supabase, [fullKey]);
-    throw new Error(`Image upload failed: ${thumbResult.error}`);
+  let fullResult: { error?: string };
+  try {
+    fullResult = await uploadObject(supabase, fullKey, image.full, "image/webp");
+  } catch {
+    logFailure("storeImage");
+    return { ok: false, error: "Image upload failed. Please try again." };
+  }
+  if (fullResult.error) {
+    logFailure("storeImage");
+    return { ok: false, error: "Image upload failed. Please try again." };
   }
 
-  return { fullKey, thumbKey };
+  let thumbResult: { error?: string };
+  try {
+    thumbResult = await uploadObject(supabase, thumbKey, image.thumb, "image/webp");
+  } catch {
+    await removeObjects(supabase, [fullKey]);
+    logFailure("storeImage");
+    return { ok: false, error: "Image upload failed. Please try again." };
+  }
+  if (thumbResult.error) {
+    await removeObjects(supabase, [fullKey]);
+    logFailure("storeImage");
+    return { ok: false, error: "Image upload failed. Please try again." };
+  }
+
+  return { ok: true, fullKey, thumbKey };
 }
 
 // Roblox import: fetch info, check state and host, download, then run the existing image
-// pipeline. Throws on any failure so the caller writes nothing.
-async function importRobloxImage(assetId: string): Promise<ProcessedImage> {
+// pipeline. Any failure returns an error so the caller writes nothing.
+async function importRobloxImage(assetId: string): Promise<PreparedImage> {
   if (!ASSET_ID_PATTERN.test(assetId)) {
-    throw new Error("Asset ID must be digits only, 1 to 20 characters.");
+    return { ok: false, error: "Asset ID must be digits only, 1 to 20 characters." };
   }
 
   const info = await fetchThumbnailInfo(assetId);
-  if (!info.ok) throw new Error(info.error);
+  if (!info.ok) return info;
 
   const stateCheck = describeThumbnailState(info.info.state);
-  if (!stateCheck.ok) throw new Error(stateCheck.error);
+  if (!stateCheck.ok) return stateCheck;
 
   const { imageUrl } = info.info;
   if (!imageUrl || !isAllowedImageHost(imageUrl)) {
-    throw new Error("The thumbnail is not on an allowed host.");
+    return { ok: false, error: "The thumbnail is not on an allowed host." };
   }
 
   const download = await downloadThumbnail(imageUrl);
-  if (!download.ok) throw new Error(download.error);
+  if (!download.ok) return download;
 
   const check = validateImage(SNIFFED_MIME[download.image.type], download.image.bytes.length);
-  if (!check.ok) throw new Error(check.error);
+  if (!check.ok) return check;
 
   try {
-    return await processRimImage(Buffer.from(download.image.bytes));
+    const image = await processRimImage(Buffer.from(download.image.bytes));
+    return { ok: true, image };
   } catch {
-    throw new Error("Could not read this image. Try a different Asset ID.");
+    return { ok: false, error: "Could not read this image. Try a different Asset ID." };
   }
 }
 
@@ -117,31 +156,36 @@ async function importRobloxImage(assetId: string): Promise<ProcessedImage> {
 export async function previewRobloxThumbnail(assetId: string): Promise<PreviewResult> {
   await requireAdmin();
 
-  const trimmed = (assetId ?? "").trim();
-  if (!ASSET_ID_PATTERN.test(trimmed)) {
-    return { state: null, previewUrl: null, creatorName: null, error: "Asset ID must be digits only, 1 to 20 characters." };
+  try {
+    const trimmed = (assetId ?? "").trim();
+    if (!ASSET_ID_PATTERN.test(trimmed)) {
+      return { state: null, previewUrl: null, creatorName: null, error: "Asset ID must be digits only, 1 to 20 characters." };
+    }
+
+    const result = await fetchThumbnailInfo(trimmed);
+    if (!result.ok) {
+      return { state: null, previewUrl: null, creatorName: null, error: result.error };
+    }
+
+    const { state, imageUrl } = result.info;
+    const stateCheck = describeThumbnailState(state);
+    if (!stateCheck.ok) {
+      return { state, previewUrl: null, creatorName: null, error: stateCheck.error };
+    }
+
+    const creator = await fetchAssetCreator(trimmed);
+    if (!creator.ok) return { state, previewUrl: null, creatorName: null, error: creator.error };
+
+    // Completed is not enough on its own: the URL must also be on the allowed host
+    if (!imageUrl || !isAllowedImageHost(imageUrl)) {
+      return { state, previewUrl: null, creatorName: null, error: "The thumbnail is not on an allowed host." };
+    }
+
+    return { state, previewUrl: imageUrl, creatorName: creator.creatorName, error: null };
+  } catch {
+    logFailure("previewRobloxThumbnail");
+    return { state: null, previewUrl: null, creatorName: null, error: "Could not fetch the thumbnail. Please try again." };
   }
-
-  const result = await fetchThumbnailInfo(trimmed);
-  if (!result.ok) {
-    return { state: null, previewUrl: null, creatorName: null, error: result.error };
-  }
-
-  const { state, imageUrl } = result.info;
-  const stateCheck = describeThumbnailState(state);
-  if (!stateCheck.ok) {
-    return { state, previewUrl: null, creatorName: null, error: stateCheck.error };
-  }
-
-  const creator = await fetchAssetCreator(trimmed);
-  if (!creator.ok) return { state, previewUrl: null, creatorName: null, error: creator.error };
-
-  // Completed is not enough on its own: the URL must also be on the allowed host
-  if (!imageUrl || !isAllowedImageHost(imageUrl)) {
-    return { state, previewUrl: null, creatorName: null, error: "The thumbnail is not on an allowed host." };
-  }
-
-  return { state, previewUrl: imageUrl, creatorName: creator.creatorName, error: null };
 }
 
 export async function createRim(
@@ -150,19 +194,19 @@ export async function createRim(
 ): Promise<RimFormState> {
   const { supabase } = await requireAdmin();
 
-  const name = formData.get("name") as string;
-  const assetId = formData.get("asset_id") as string;
-  const colorId = formData.get("color_id") as string;
-  const finishId = formData.get("finish_id") as string;
-  const brandId = formData.get("brand_id") as string;
-  const lugsPattern = formData.get("lugs_pattern") as string;
-  const construction = formData.get("construction") as string;
-  const profile = formData.get("profile") as string;
+  const name = readString(formData, "name");
+  const assetId = readString(formData, "asset_id");
+  const colorId = readString(formData, "color_id");
+  const finishId = readString(formData, "finish_id");
+  const brandId = readString(formData, "brand_id");
+  const lugsPattern = readString(formData, "lugs_pattern");
+  const construction = readString(formData, "construction");
+  const profile = readString(formData, "profile");
   // One entry per checked box: getAll, not get, so every selected category is kept
   const categoryIds = formData
     .getAll("category_ids")
     .filter((value): value is string => typeof value === "string" && value !== "");
-  const status = formData.get("status") as RimStatus;
+  const status = readString(formData, "status") as RimStatus;
 
   const nameError = validateName(name);
   if (nameError) return { error: nameError };
@@ -171,7 +215,13 @@ export async function createRim(
   if (assetIdError) return { error: assetIdError };
 
   // Slug: always generated from the name on create (the form has no slug field)
-  const existingSlugs = await getExistingSlugs(supabase);
+  let existingSlugs: string[];
+  try {
+    existingSlugs = await getExistingSlugs(supabase);
+  } catch {
+    logFailure("createRim");
+    return { error: "Failed to create rim." };
+  }
   const slug = generateSlug(name, existingSlugs);
   const slugError = validateSlug(slug);
   if (slugError) return { error: slugError };
@@ -208,17 +258,13 @@ export async function createRim(
   const creator = await fetchAssetCreator(assetId.trim());
   if (!creator.ok) return { error: creator.error };
   if (file) {
-    try {
-      image = await prepareImage(file);
-    } catch (e) {
-      return { error: errorMessage(e) };
-    }
+    const prepared = await prepareImage(file);
+    if (!prepared.ok) return { error: prepared.error };
+    image = prepared.image;
   } else if (useRobloxImage) {
-    try {
-      image = await importRobloxImage(assetId.trim());
-    } catch (e) {
-      return { error: errorMessage(e) };
-    }
+    const imported = await importRobloxImage(assetId.trim());
+    if (!imported.ok) return { error: imported.error };
+    image = imported.image;
   }
 
   // The rim is always inserted as a draft; publishing happens after the image is attached
@@ -246,6 +292,7 @@ export async function createRim(
     if (insertError.code === "23505") {
       return { error: "A rim with this slug already exists. Please choose a different name." };
     }
+    logFailure("createRim", insertError.code);
     return { error: "Failed to create rim." };
   }
 
@@ -263,28 +310,28 @@ export async function createRim(
   if (categoryIds.length > 0) {
     const categoryRows = categoryIds.map((categoryId) => ({ rim_id: createdRim.id, category_id: categoryId }));
     const { error: categoriesError } = await supabase.from("rim_categories").insert(categoryRows);
-    if (categoriesError) savedDraft();
+    if (categoriesError) {
+      logFailure("createRim", categoriesError.code);
+      savedDraft();
+    }
   }
 
   if (image) {
-    let keys: { fullKey: string; thumbKey: string };
-    try {
-      keys = await storeImage(supabase, createdRim.id, image);
-    } catch {
-      savedDraft();
-    }
+    const stored = await storeImage(supabase, createdRim.id, image);
+    if (!stored.ok) savedDraft();
 
     const { error: attachError } = await supabase
       .from("rims")
       .update({
-        image_key: keys.fullKey,
-        thumb_key: keys.thumbKey,
+        image_key: stored.fullKey,
+        thumb_key: stored.thumbKey,
         ...(status === "published" ? { status: "published" } : {}),
       })
       .eq("id", createdRim.id);
 
     if (attachError) {
-      await removeObjects(supabase, [keys.fullKey, keys.thumbKey]);
+      logFailure("createRim", attachError.code);
+      await removeObjects(supabase, [stored.fullKey, stored.thumbKey]);
       savedDraft();
     }
   }
@@ -303,21 +350,21 @@ export async function updateRim(
 ): Promise<RimFormState> {
   const { supabase } = await requireAdmin();
 
-  const id = formData.get("id") as string;
-  const name = formData.get("name") as string;
-  const assetId = formData.get("asset_id") as string;
-  const slug = ((formData.get("slug") ?? "") as string).trim();
-  const colorId = formData.get("color_id") as string;
-  const finishId = formData.get("finish_id") as string;
-  const brandId = formData.get("brand_id") as string;
-  const lugsPattern = formData.get("lugs_pattern") as string;
-  const construction = formData.get("construction") as string;
-  const profile = formData.get("profile") as string;
+  const id = readString(formData, "id");
+  const name = readString(formData, "name");
+  const assetId = readString(formData, "asset_id");
+  const slug = readString(formData, "slug").trim();
+  const colorId = readString(formData, "color_id");
+  const finishId = readString(formData, "finish_id");
+  const brandId = readString(formData, "brand_id");
+  const lugsPattern = readString(formData, "lugs_pattern");
+  const construction = readString(formData, "construction");
+  const profile = readString(formData, "profile");
   // One entry per checked box: getAll, not get, so every selected category is kept
   const categoryIds = formData
     .getAll("category_ids")
     .filter((value): value is string => typeof value === "string" && value !== "");
-  const status = formData.get("status") as RimStatus;
+  const status = readString(formData, "status") as RimStatus;
 
   if (!isUuid(id)) return { error: "Invalid rim ID." };
 
@@ -330,7 +377,13 @@ export async function updateRim(
   const slugError = validateSlug(slug);
   if (slugError) return { error: slugError };
 
-  const existingSlugs = await getExistingSlugs(supabase, id);
+  let existingSlugs: string[];
+  try {
+    existingSlugs = await getExistingSlugs(supabase, id);
+  } catch {
+    logFailure("updateRim");
+    return { error: "Failed to update rim." };
+  }
   if (existingSlugs.includes(slug)) {
     return { error: "A rim with this slug already exists." };
   }
@@ -362,7 +415,10 @@ export async function updateRim(
     .select("image_key, thumb_key, asset_id")
     .eq("id", id)
     .single();
-  if (rimError) return { error: "Failed to load rim." };
+  if (rimError) {
+    logFailure("updateRim", rimError.code);
+    return { error: "Failed to load rim." };
+  }
 
   // New image (optional): the manual file wins; otherwise an explicit Roblox flag imports
   // by Asset ID. All fetching and processing happens before touching anything.
@@ -376,17 +432,13 @@ export async function updateRim(
     creatorName = creator.creatorName;
   }
   if (file) {
-    try {
-      image = await prepareImage(file);
-    } catch (e) {
-      return { error: errorMessage(e) };
-    }
+    const prepared = await prepareImage(file);
+    if (!prepared.ok) return { error: prepared.error };
+    image = prepared.image;
   } else if (useRobloxImage) {
-    try {
-      image = await importRobloxImage(assetId.trim());
-    } catch (e) {
-      return { error: errorMessage(e) };
-    }
+    const imported = await importRobloxImage(assetId.trim());
+    if (!imported.ok) return { error: imported.error };
+    image = imported.image;
   }
 
   if (status === "published" && !image && !canPublish(existingRim?.image_key ?? null)) {
@@ -409,11 +461,9 @@ export async function updateRim(
   // Upload the new files first; the database only points to them once they exist
   let newKeys: { fullKey: string; thumbKey: string } | null = null;
   if (image) {
-    try {
-      newKeys = await storeImage(supabase, id, image);
-    } catch (e) {
-      return { error: errorMessage(e) };
-    }
+    const stored = await storeImage(supabase, id, image);
+    if (!stored.ok) return { error: stored.error };
+    newKeys = { fullKey: stored.fullKey, thumbKey: stored.thumbKey };
     updateData.image_key = newKeys.fullKey;
     updateData.thumb_key = newKeys.thumbKey;
   }
@@ -426,6 +476,7 @@ export async function updateRim(
     if (updateError.code === "23505") {
       return { error: "A rim with this slug already exists." };
     }
+    logFailure("updateRim", updateError.code);
     return { error: "Failed to update rim." };
   }
 
@@ -470,12 +521,12 @@ export async function updateRim(
   redirect("/admin/rims");
 }
 
-export async function deleteRim(formData: FormData) {
+export async function deleteRim(formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
-  const id = formData.get("id") as string;
+  const id = readString(formData, "id");
   if (!isUuid(id)) {
-    throw new Error("Invalid rim ID.");
+    return { ok: false, error: "Invalid rim ID." };
   }
 
   const { data: rim, error: loadError } = await supabase
@@ -484,12 +535,14 @@ export async function deleteRim(formData: FormData) {
     .eq("id", id)
     .single();
   if (loadError) {
-    throw new Error("Failed to load rim.");
+    logFailure("deleteRim", loadError.code);
+    return { ok: false, error: "Failed to load rim." };
   }
 
   const { error } = await supabase.from("rims").delete().eq("id", id);
   if (error) {
-    throw new Error("Failed to delete rim.");
+    logFailure("deleteRim", error.code);
+    return { ok: false, error: "Failed to delete rim." };
   }
 
   // Best-effort cleanup of the stored files
@@ -503,20 +556,21 @@ export async function deleteRim(formData: FormData) {
   revalidatePath("/catalog");
   revalidatePath("/categories");
   revalidatePath("/rims", "layout");
+  return { ok: true };
 }
 
-export async function setRimStatus(formData: FormData) {
+export async function setRimStatus(formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
-  const id = formData.get("id") as string;
-  const status = formData.get("status") as RimStatus;
+  const id = readString(formData, "id");
+  const status = readString(formData, "status") as RimStatus;
 
   if (!isUuid(id)) {
-    throw new Error("Invalid rim ID.");
+    return { ok: false, error: "Invalid rim ID." };
   }
 
   if (status !== "draft" && status !== "published") {
-    throw new Error("Invalid status.");
+    return { ok: false, error: "Invalid status." };
   }
 
   const { data: rim, error: rimError } = await supabase
@@ -526,17 +580,19 @@ export async function setRimStatus(formData: FormData) {
     .single();
 
   if (rimError) {
-    throw new Error("Failed to load rim.");
+    logFailure("setRimStatus", rimError.code);
+    return { ok: false, error: "Failed to load rim." };
   }
 
   if (status === "published" && !canPublish(rim?.image_key ?? null)) {
-    throw new Error("Cannot publish rim without an image. Please upload an image first.");
+    return { ok: false, error: "Cannot publish rim without an image. Please upload an image first." };
   }
 
   const { error } = await supabase.from("rims").update({ status }).eq("id", id);
 
   if (error) {
-    throw new Error("Failed to update status.");
+    logFailure("setRimStatus", error.code);
+    return { ok: false, error: "Failed to update status." };
   }
 
   revalidatePath("/admin/rims");
@@ -544,4 +600,5 @@ export async function setRimStatus(formData: FormData) {
   revalidatePath("/catalog");
   revalidatePath("/categories");
   revalidatePath("/rims", "layout");
+  return { ok: true };
 }

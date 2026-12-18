@@ -1,4 +1,5 @@
 import DeleteButton from "../DeleteButton";
+import ActionForm from "../ActionForm";
 import { deleteColor, reorderColor } from "./actions";
 
 export default async function ColorList({ colors }: { colors: Color[] }) {
@@ -21,7 +22,7 @@ export default async function ColorList({ colors }: { colors: Color[] }) {
               </td>
               <td className="whitespace-nowrap px-6 py-4 text-right">
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <form action={reorderColor} className="flex items-center gap-2">
+                  <ActionForm action={reorderColor} className="flex items-center gap-2">
                     <input
                       type="hidden" name="id" value={color.id}
                     />
@@ -39,11 +40,11 @@ export default async function ColorList({ colors }: { colors: Color[] }) {
                     >
                       Save
                     </button>
-                  </form>
-                  <form action={deleteColor} className="inline">
+                  </ActionForm>
+                  <ActionForm action={deleteColor} className="inline">
                     <input type="hidden" name="id" />
                     <DeleteButton itemId={color.id} itemName={color.name} />
-                  </form>
+                  </ActionForm>
                 </div>
               </td>
             </tr>

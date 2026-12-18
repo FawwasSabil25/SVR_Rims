@@ -1,4 +1,5 @@
 import DeleteButton from "../DeleteButton";
+import ActionForm from "../ActionForm";
 import { deleteFinish, reorderFinish } from "./actions";
 
 export default async function FinishList({ finishes }: { finishes: Finish[] }) {
@@ -21,7 +22,7 @@ export default async function FinishList({ finishes }: { finishes: Finish[] }) {
               </td>
               <td className="whitespace-nowrap px-6 py-4 text-right">
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <form action={reorderFinish} className="flex items-center gap-2">
+                  <ActionForm action={reorderFinish} className="flex items-center gap-2">
                     <input
                       type="hidden" name="id" value={finish.id}
                     />
@@ -39,11 +40,11 @@ export default async function FinishList({ finishes }: { finishes: Finish[] }) {
                     >
                       Save
                     </button>
-                  </form>
-                  <form action={deleteFinish} className="inline">
+                  </ActionForm>
+                  <ActionForm action={deleteFinish} className="inline">
                     <input type="hidden" name="id" />
                     <DeleteButton itemId={finish.id} itemName={finish.name} />
-                  </form>
+                  </ActionForm>
                 </div>
               </td>
             </tr>

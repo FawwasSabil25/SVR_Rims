@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DeleteButton from "../DeleteButton";
+import ActionForm from "../ActionForm";
 import { deleteCategory } from "./actions";
 
 interface Category {
@@ -54,10 +55,10 @@ export default function CategoryList({ categories }: { categories: Category[] })
                   >
                     Edit
                   </Link>
-                  <form action={deleteCategory} className="inline">
+                  <ActionForm action={deleteCategory} className="inline">
                     <input type="hidden" name="id" />
                     <DeleteButton itemId={category.id} itemName={category.name} />
-                  </form>
+                  </ActionForm>
                 </div>
               </td>
             </tr>

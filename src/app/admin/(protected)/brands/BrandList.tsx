@@ -1,4 +1,5 @@
 import DeleteButton from "../DeleteButton";
+import ActionForm from "../ActionForm";
 import { deleteBrand } from "./actions";
 
 export default function BrandList({ brands }: { brands: Brand[] }) {
@@ -28,10 +29,10 @@ export default function BrandList({ brands }: { brands: Brand[] }) {
                 {brand.rim_count} rim{brand.rim_count === 1 ? "" : "s"}
               </td>
               <td className="whitespace-nowrap px-6 py-4 text-right">
-                <form action={deleteBrand} className="inline">
+                <ActionForm action={deleteBrand} className="inline">
                   <input type="hidden" name="id" />
                   <DeleteButton itemId={brand.id} itemName={brand.name} />
-                </form>
+                </ActionForm>
               </td>
             </tr>
           ))}
