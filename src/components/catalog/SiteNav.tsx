@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NavPillHighlighter from "./NavPillHighlighter";
 import ThemeToggle from "./ThemeToggle";
 
 type SiteNavProps = {
@@ -29,39 +30,41 @@ export default function SiteNav({ rimCount, brandCount, current }: SiteNavProps)
         </span>
       </div>
       <div className="flex items-center gap-0.5 md:gap-2">
-        <Link
-          href="/"
-          aria-current={current === "home" ? "page" : undefined}
-          className={`site-nav-pill inline-flex min-h-[44px] items-center rounded-full border px-1 text-[13px] font-semibold transition-colors duration-150 md:px-4 md:text-sm ${
-            current === "home"
-              ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text"
-              : "border-nav-border text-nav-text hover:border-nav-text"
-          }`}
-        >
-          Home
-        </Link>
-        <Link
-          href="/categories"
-          aria-current={current === "categories" ? "page" : undefined}
-          className={`site-nav-pill inline-flex min-h-[44px] items-center rounded-full border px-1 text-[13px] font-semibold transition-colors duration-150 md:px-4 md:text-sm ${
-            current === "categories"
-              ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text hover:opacity-90"
-              : "border-nav-border text-nav-text hover:border-nav-text"
-          }`}
-        >
-          Categories
-        </Link>
-        <Link
-          href="/catalog"
-          aria-current={current === "catalog" ? "page" : undefined}
-          className={`site-nav-pill inline-flex min-h-[44px] items-center rounded-full border px-1 text-[13px] font-semibold transition-colors duration-150 md:px-5 md:text-sm ${
-            current === "catalog"
-              ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text hover:opacity-90"
-              : "border-nav-border text-nav-text hover:border-nav-text"
-          }`}
-        >
-          Catalog
-        </Link>
+        <NavPillHighlighter className="relative flex items-center gap-0.5 md:gap-2">
+          <Link
+            href="/"
+            aria-current={current === "home" ? "page" : undefined}
+            className={`site-nav-pill inline-flex min-h-[44px] items-center rounded-full border px-1 text-[13px] font-semibold transition-colors duration-150 md:px-4 md:text-sm ${
+              current === "home"
+                ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text"
+                : "border-nav-border text-nav-text hover:border-nav-text"
+            }`}
+          >
+            Home
+          </Link>
+          <Link
+            href="/categories"
+            aria-current={current === "categories" ? "page" : undefined}
+            className={`site-nav-pill inline-flex min-h-[44px] items-center rounded-full border px-1 text-[13px] font-semibold transition-colors duration-150 md:px-4 md:text-sm ${
+              current === "categories"
+                ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text hover:opacity-90"
+                : "border-nav-border text-nav-text hover:border-nav-text"
+            }`}
+          >
+            Categories
+          </Link>
+          <Link
+            href="/catalog"
+            aria-current={current === "catalog" ? "page" : undefined}
+            className={`site-nav-pill inline-flex min-h-[44px] items-center rounded-full border px-1 text-[13px] font-semibold transition-colors duration-150 md:px-5 md:text-sm ${
+              current === "catalog"
+                ? "border-nav-active-bg bg-nav-active-bg text-nav-active-text hover:opacity-90"
+                : "border-nav-border text-nav-text hover:border-nav-text"
+            }`}
+          >
+            Catalog
+          </Link>
+        </NavPillHighlighter>
         <ThemeToggle variant="nav" />
       </div>
     </nav>
