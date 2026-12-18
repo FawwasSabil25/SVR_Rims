@@ -15,11 +15,27 @@ type CatalogProps = {
   heroPhoto: ResolvedHeroPhotos;
 };
 
+type FilterGroup = {
+  key: keyof FilterState;
+  label: string;
+  options: string[];
+};
+
+function filterValueLabel(group: keyof FilterState, value: string) {
+  return group === "lugs" || group === "construction" || group === "profile"
+    ? specLabel(value)
+    : value;
+}
+
 export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<FilterState>({});
   const [showFilters, setShowFilters] = useState(false);
+  const [openGroup, setOpenGroup] = useState<keyof FilterState | null>(null);
+  const [optionSearch, setOptionSearch] = useState("");
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const groupHeaderRefs = useRef<Partial<Record<keyof FilterState, HTMLButtonElement | null>>>({});
   const didReadUrlRef = useRef(false);
 
   const filterOptions = buildFilterOptions(rims);
@@ -59,6 +75,8 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     if (!matchesFilters(rim, selected)) return false;
     return true;
   });
+  const resultCountLabel =
+    filteredRims.length === 1 ? "1 rim" : `${filteredRims.length} rims`;
 
   const handleToggleFilter = (group: keyof FilterState, value: string) => {
     setSelected((prev) => {
@@ -67,6 +85,44 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
       const next = exists ? current.filter((v) => v !== value) : [...current, value];
       return { ...prev, [group]: next.length ? next : undefined };
     });
+  };
+
+  const scrollToResults = () => {
+    const results = document.getElementById("results");
+    if (!results) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    results.scrollIntoView({
+      block: "start",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  };
+
+  // Hero brand pills update the brand filter, mirror it in the URL, and land
+  // the visitor on the All rims section. Filter controls inside the results
+  // section stay put and never scroll.
+  const handlePopularBrandClick = (brand: string) => {
+    const current = selected.brand ?? [];
+    const nextBrands = current.includes(brand)
+      ? current.filter((value) => value !== brand)
+      : [...current, brand];
+    handleToggleFilter("brand", brand);
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("brand");
+    if (nextBrands.includes(brand)) {
+      url.searchParams.set("brand", brand);
+    } else if (nextBrands.length > 0) {
+      url.searchParams.set("brand", nextBrands[0]);
+    }
+    url.hash = "results";
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+    scrollToResults();
   };
 
   const handleClearAll = () => {
@@ -154,22 +210,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     });
   }, [highlightSlug, rims]);
 
-  // Escape closes the open Filters panel and hands focus back to the button that opened it.
-  useEffect(() => {
-    if (!showFilters) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setShowFilters(false);
-      filtersButtonRef.current?.focus();
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [showFilters]);
-
-  // Groups dengan opsi langsung dari filterOptions
-  const groups: { key: keyof FilterState; label: string; options: string[] }[] = [
+  const groups: FilterGroup[] = [
     { key: "brand", label: "Brand", options: filterOptions.brands },
     { key: "color", label: "Color", options: filterOptions.colors },
     { key: "finish", label: "Surface Finish", options: filterOptions.finishes },
@@ -179,25 +220,97 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     { key: "categories", label: "Categories", options: filterOptions.categories },
   ];
 
-  const renderChip = (group: keyof FilterState, value: string) => {
-    const isActive = !!selected[group]?.includes(value);
-    const label = group === "lugs" || group === "construction" || group === "profile" ? specLabel(value) : value;
-    return (
-      <button
-        key={value}
-        type="button"
-        onClick={() => handleToggleFilter(group, value)}
-        aria-pressed={isActive}
-        className={`min-h-[40px] rounded-full border px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-          isActive
-            ? "border-accent bg-accent-surface text-accent"
-            : "border-border bg-bg text-muted hover:border-muted/40 hover:text-text"
-        }`}
-      >
-        {label}
-      </button>
-    );
+  const activeChips = groups.flatMap(({ key, label, options }) =>
+    (selected[key] ?? [])
+      .filter((value) => options.includes(value))
+      .map((value) => ({
+        key,
+        groupLabel: label,
+        value,
+        displayLabel: filterValueLabel(key, value),
+      })),
+  );
+
+  const toggleGroup = (key: keyof FilterState) => {
+    setOpenGroup((prev) => (prev === key ? null : key));
+    setOptionSearch("");
   };
+
+  const clearAll = () => {
+    handleClearAll();
+    setOpenGroup(null);
+    setOptionSearch("");
+  };
+
+  // Escape closes the open option popover first (returning focus to its header button),
+  // then closes the mobile Filters panel and hands focus back to its button.
+  useEffect(() => {
+    if (!openGroup && !showFilters) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (openGroup) {
+        const closingGroup = openGroup;
+        setOpenGroup(null);
+        setOptionSearch("");
+        groupHeaderRefs.current[closingGroup]?.focus();
+        return;
+      }
+      setShowFilters(false);
+      filtersButtonRef.current?.focus();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [openGroup, showFilters]);
+
+  // Slash focuses the catalog search unless the visitor is already typing in a field.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Clicking outside the open group's header/popover closes it. Clicks on another
+  // group header are handled by that header's toggle.
+  useEffect(() => {
+    if (!openGroup) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const wrapper = target.closest("[data-filter-group]");
+      if (wrapper?.getAttribute("data-filter-group") === openGroup) return;
+      setOpenGroup(null);
+      setOptionSearch("");
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [openGroup]);
 
   return (
     <div className="w-full px-6 pt-24 pb-12 md:px-10">
@@ -243,34 +356,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
               pick a filter below.
             </p>
 
-            {/* Search box */}
-            <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-              Search the library
-            </p>
-            <form
-              role="search"
-              onSubmit={(e) => e.preventDefault()}
-              className="mt-3 flex items-center gap-2 rounded-full border border-border bg-surface py-1.5 pl-5 pr-1.5 transition-colors duration-150 focus-within:border-muted/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--focus)"
-            >
-              <label htmlFor="search" className="sr-only">
-                Search rims by name or brand
-              </label>
-              <input
-                id="search"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by wheel name or brand..."
-                className="min-w-0 flex-1 bg-transparent py-2 text-base text-text outline-none placeholder:text-muted focus-visible:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-text px-6 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
-              >
-                Search
-              </button>
-            </form>
-
+            {/* Popular brand shortcuts */}
             {popularBrands.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
@@ -282,7 +368,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
                     <button
                       key={brand}
                       type="button"
-                      onClick={() => handleToggleFilter("brand", brand)}
+                      onClick={() => handlePopularBrandClick(brand)}
                       aria-pressed={isActive}
                       className={`rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-150 ${
                         isActive
@@ -375,58 +461,243 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
         </div>
       )}
 
-      {/* Results section (P7): heading row with the count, Clear all, and the one Filters
-          button; then the panel of chip groups; then the grid. `id="results"` stays the
-          skip link target and keeps its scroll offset. */}
-      <section id="results" tabIndex={-1} className="min-h-[200px] scroll-mt-24">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="display-heading text-xl tracking-tight text-text md:text-2xl">All rims</h2>
-            <p aria-live="polite" className="text-sm text-muted">
-              {filteredRims.length === 1 ? "1 rim" : `${filteredRims.length} rims`}
-            </p>
-          </div>
+      {/* Sticky search toolbar: one compact row that stays directly under the fixed
+          nav while the catalog scrolls. Popovers sit above it (z-30 vs z-20). */}
+      <div className="catalog-toolbar mb-4 flex items-center gap-2 rounded-full border border-border/60 bg-bg/95 p-1 backdrop-blur-md">
+        <form
+          role="search"
+          onSubmit={(e) => e.preventDefault()}
+          className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-border bg-surface py-0.5 pl-4 pr-0.5 transition-colors duration-150 focus-within:border-muted/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--focus)"
+        >
+          <label htmlFor="search" className="sr-only">
+            Search rims by name or brand
+          </label>
+          <input
+            ref={searchInputRef}
+            id="search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && search.length > 0) {
+                e.preventDefault();
+                e.stopPropagation();
+                setSearch("");
+              }
+            }}
+            placeholder="Search by wheel name or brand..."
+            className="min-h-[44px] min-w-0 flex-1 bg-transparent py-2 text-base text-text outline-none placeholder:text-muted focus-visible:outline-none"
+          />
+          <button
+            type="submit"
+            className="hidden min-h-[44px] shrink-0 items-center rounded-full bg-text px-5 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90 sm:inline-flex"
+          >
+            Search
+          </button>
+        </form>
+        <p
+          aria-live="polite"
+          className="hidden shrink-0 whitespace-nowrap text-sm text-muted sm:block"
+        >
+          {resultCountLabel}
+        </p>
+        <button
+          ref={filtersButtonRef}
+          type="button"
+          onClick={() => setShowFilters((open) => !open)}
+          aria-expanded={showFilters}
+          aria-controls="filter-panel"
+          className="min-h-[44px] shrink-0 rounded-full border border-border bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:border-muted/40 md:hidden"
+        >
+          Filters ({activeFilterCount})
+        </button>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="min-h-[44px] rounded-lg border border-border px-4 py-2 text-muted transition-colors duration-150 hover:border-muted/40 hover:bg-surface hover:text-text"
-              >
-                Clear all
-              </button>
-            )}
-
-            {/* One Filters button at every screen size. The panel starts closed everywhere. */}
-            <button
-              ref={filtersButtonRef}
-              type="button"
-              onClick={() => setShowFilters((open) => !open)}
-              aria-expanded={showFilters}
-              aria-controls="filter-panel"
-              className="min-h-[44px] rounded-lg border border-border bg-surface px-4 py-2 font-medium text-text transition-colors duration-150 hover:border-muted/40"
-            >
-              Filters ({activeFilterCount})
-            </button>
-          </div>
+      {/* Results section (P7): heading row with the count and the mobile Filters button;
+          then the compact filter panel; then the grid. `id="results"` stays the skip link
+          target and keeps its scroll offset. */}
+      <section id="results" tabIndex={-1} className="catalog-results-anchor min-h-[200px]">
+        <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="display-heading text-xl tracking-tight text-text md:text-2xl">All rims</h2>
+          <p aria-live="polite" className="text-sm text-muted sm:hidden">
+            {resultCountLabel}
+          </p>
         </div>
 
-        {/* Filter panel: the existing chip groups, unchanged. */}
-        <div id="filter-panel" className={`${showFilters ? "block" : "hidden"} mb-6 rounded-xl border border-border bg-surface p-4`}>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Compact filter panel: active chips on top, then collapsible checkbox groups. */}
+        <div
+          id="filter-panel"
+          className={`${showFilters ? "block" : "hidden"} mb-4 rounded-xl border border-border bg-surface p-3 md:mb-6 md:block md:p-4`}
+        >
+          <div className="flex min-h-[32px] items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold tracking-tight text-text">Filters</h3>
+            <button
+              type="button"
+              onClick={clearAll}
+              disabled={!hasActiveFilters}
+              className="inline-flex min-h-[36px] items-center rounded-md px-2 text-xs font-semibold text-accent transition-colors duration-150 hover:bg-accent-surface disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60"
+            >
+              Clear all
+            </button>
+          </div>
+
+          {activeChips.length > 0 && (
+            <ul aria-label="Active filters" className="mt-1.5 flex flex-wrap gap-1.5">
+              {activeChips.map(({ key, groupLabel, value, displayLabel }) => (
+                <li
+                  key={`${key}-${value}`}
+                  className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-accent bg-accent-surface py-0.5 pl-2.5 pr-0.5 text-xs font-medium text-accent"
+                >
+                  <span className="truncate">
+                    {groupLabel}: {displayLabel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFilter(key, value)}
+                    aria-label={`Remove ${groupLabel}: ${displayLabel}`}
+                    className="inline-flex size-6 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-accent hover:text-accent-text"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="12"
+                      height="12"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-2 grid grid-cols-1 gap-x-6 border-t border-border/40 pt-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {groups.map(({ key, label, options }) => {
               if (options.length === 0) return null;
 
+              const selectedValues = selected[key] ?? [];
+              const activeCount = selectedValues.length;
+              const open = openGroup === key;
+              const headerId = `filter-group-${key}-header`;
+              const panelId = `filter-group-${key}-panel`;
+              const searchable = options.length > 10;
+              const normalizedQuery = searchable ? optionSearch.trim().toLowerCase() : "";
+              const sortedOptions = [
+                ...options.filter((opt) => selectedValues.includes(opt)),
+                ...options.filter((opt) => !selectedValues.includes(opt)),
+              ];
+              const visibleOptions = normalizedQuery
+                ? sortedOptions.filter((opt) =>
+                    filterValueLabel(key, opt).toLowerCase().includes(normalizedQuery),
+                  )
+                : sortedOptions;
+
               return (
-                <fieldset key={key} className="border-none p-0 m-0">
-                  <legend className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
-                    {label}
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
-                    {options.map((opt) => renderChip(key, opt))}
+                <div
+                  key={key}
+                  data-filter-group={key}
+                  className="relative border-b border-border/30 last:border-b-0 sm:border-b-0"
+                >
+                  <button
+                    type="button"
+                    id={headerId}
+                    ref={(el) => {
+                      groupHeaderRefs.current[key] = el;
+                    }}
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={() => toggleGroup(key)}
+                    className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-md px-0.5 py-1.5 text-left transition-colors duration-150 hover:bg-bg"
+                  >
+                    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                        {label}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted">{options.length}</span>
+                      {activeCount > 0 && (
+                        <span className="rounded-full border border-accent bg-accent-surface px-1.5 py-0.5 font-mono text-[10px] leading-none text-accent">
+                          {activeCount} {activeCount === 1 ? "filter" : "filters"}
+                        </span>
+                      )}
+                    </span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={`size-4 shrink-0 text-muted transition-transform duration-150 motion-reduce:transition-none ${
+                        open ? "rotate-180" : ""
+                      }`}
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+
+                  <div
+                    id={panelId}
+                    role="group"
+                    aria-labelledby={headerId}
+                    hidden={!open}
+                    className="absolute left-0 top-full z-30 mt-1 w-full rounded-lg border border-border bg-surface p-2 shadow-[0_14px_30px_-12px_color-mix(in_srgb,var(--text)_35%,transparent)]"
+                  >
+                    {open && (
+                      <>
+                        {searchable && (
+                          <div className="mb-2">
+                            <label htmlFor={`filter-search-${key}`} className="sr-only">
+                              Search {label} options
+                            </label>
+                            <input
+                              id={`filter-search-${key}`}
+                              type="search"
+                              value={optionSearch}
+                              onChange={(event) => setOptionSearch(event.target.value)}
+                              placeholder={`Search ${label.toLowerCase()}...`}
+                              autoComplete="off"
+                              className="min-h-[36px] w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-[13px] text-text placeholder:text-muted"
+                            />
+                          </div>
+                        )}
+                        <div className="filter-options-scroll max-h-[260px] overflow-y-auto overscroll-contain pr-1">
+                          {visibleOptions.length === 0 ? (
+                            <p className="px-1 py-2 text-[13px] text-muted">No results</p>
+                          ) : (
+                            <div className="flex flex-col">
+                              {visibleOptions.map((opt) => {
+                                const checked = selectedValues.includes(opt);
+                                return (
+                                  <label
+                                    key={opt}
+                                    className="flex cursor-pointer items-center gap-2 rounded px-0.5 py-1.5 text-[13px] leading-tight text-text transition-colors duration-150 hover:bg-bg"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() => handleToggleFilter(key, opt)}
+                                      className="size-4 shrink-0 cursor-pointer accent-accent"
+                                    />
+                                    <span className={checked ? "font-medium text-accent" : undefined}>
+                                      {filterValueLabel(key, opt)}
+                                    </span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
-                </fieldset>
+                </div>
               );
             })}
           </div>
@@ -445,7 +716,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
             <p className="mb-4 text-lg text-muted">No rims match your search or filters.</p>
             <button
               type="button"
-              onClick={handleClearAll}
+              onClick={clearAll}
               className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-text transition-colors duration-150 hover:bg-accent/90"
             >
               Clear all

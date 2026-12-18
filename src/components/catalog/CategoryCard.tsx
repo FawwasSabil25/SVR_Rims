@@ -10,7 +10,7 @@ type CategoryCardProps = {
 export default function CategoryCard({ category, coverSrc, featured }: CategoryCardProps) {
   return (
     <Link
-      href={`/catalog?category=${category.slug}`}
+      href={`/catalog?category=${category.slug}#results`}
       className={`group relative flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-accent hover:shadow-[0_14px_30px_-12px_color-mix(in_srgb,var(--text)_35%,transparent)] focus-visible:-translate-y-1 focus-visible:border-accent focus-visible:shadow-[0_14px_30px_-12px_color-mix(in_srgb,var(--text)_35%,transparent)] ${
         featured ? "min-[1100px]:col-span-2" : ""
       }`}

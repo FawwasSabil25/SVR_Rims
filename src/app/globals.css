@@ -28,6 +28,18 @@
   --nav-muted: #D2D7E1;
   --nav-active-bg: #F2F4F8;
   --nav-active-text: #12151C;
+  /* Fixed public nav geometry (SiteNav: top-4 + py-2 + 44px controls). */
+  --site-nav-top: 1rem;
+  --site-nav-height: 3.75rem;
+  --site-nav-bottom: calc(var(--site-nav-top) + var(--site-nav-height));
+  /* Catalog sticky search toolbar: a small gap below the nav. The results anchor
+     clears the nav, the toolbar, and another small gap so the heading stays visible. */
+  --catalog-toolbar-gap: 0.5rem;
+  --catalog-toolbar-top: calc(var(--site-nav-bottom) + var(--catalog-toolbar-gap));
+  --catalog-toolbar-height: 3.75rem;
+  --catalog-results-scroll-margin: calc(
+    var(--catalog-toolbar-top) + var(--catalog-toolbar-height) + var(--catalog-toolbar-gap)
+  );
 }
 
 /* Dark theme: an explicit data-theme attribute always wins. */
@@ -107,6 +119,41 @@ body {
 
 .catalog-shell .site-nav :focus-visible {
   outline-color: var(--nav-text);
+}
+
+/* Sticky catalog search toolbar, below the fixed site nav (z-40) and below
+   the filter popovers (z-30). */
+.catalog-toolbar {
+  position: sticky;
+  top: var(--catalog-toolbar-top);
+  z-index: 20;
+}
+
+/* Anchor offset for #results so the "All rims" heading lands below the nav
+   and the sticky toolbar. */
+.catalog-results-anchor {
+  scroll-margin-top: var(--catalog-results-scroll-margin);
+}
+
+/* Thin scrollbar for the catalog filter option lists, using theme tokens. */
+.filter-options-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+}
+
+.filter-options-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.filter-options-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.filter-options-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: var(--border-hover);
+  background-clip: content-box;
 }
 
 /* Public nav pills (owner-approved motion exception). */

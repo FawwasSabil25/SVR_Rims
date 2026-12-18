@@ -57,13 +57,13 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
     ].filter((pool) => pool.values.length > 0);
 
     if (pools.length === 0) {
-      router.push("/catalog");
+      router.push("/catalog#results");
       return;
     }
 
     const pool = pools[Math.floor(Math.random() * pools.length)];
     const value = pool.values[Math.floor(Math.random() * pool.values.length)];
-    router.push(`/catalog?${pool.param}=${encodeURIComponent(value)}`);
+    router.push(`/catalog?${pool.param}=${encodeURIComponent(value)}#results`);
   };
 
   const panelClass = (active: boolean) =>
@@ -146,7 +146,7 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
               {colors.map((color) => (
                 <Link
                   key={color}
-                  href={`/catalog?color=${encodeURIComponent(color)}`}
+                  href={`/catalog?color=${encodeURIComponent(color)}#results`}
                   className="inline-flex min-h-[40px] items-center rounded-full border border-border bg-surface px-4 text-sm font-medium text-muted transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent"
                 >
                   {color}
@@ -166,7 +166,7 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
               {lugs.map((lug) => (
                 <Link
                   key={lug}
-                  href={`/catalog?lugs=${encodeURIComponent(lug)}`}
+                  href={`/catalog?lugs=${encodeURIComponent(lug)}#results`}
                   className="inline-flex min-h-[40px] items-center rounded-full border border-border bg-surface px-4 text-sm font-medium text-muted transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent"
                 >
                   {specLabel(lug)}
