@@ -3,6 +3,7 @@ import { getRims } from "@/lib/rims/query";
 import { setRimStatus, deleteRim } from "@/lib/rims/actions";
 import { getPublicUrl } from "@/lib/storage";
 import ConfirmDeleteButton from "./ConfirmDeleteButton";
+import ActionForm from "../ActionForm";
 import Link from "next/link";
 
 const STATUS_OPTIONS = ["all", "draft", "published"] as const;
@@ -139,7 +140,7 @@ export default async function RimsPage({
                       </Link>
 
                       {rim.status === "draft" ? (
-                        <form action={setRimStatus} className="inline">
+                        <ActionForm action={setRimStatus} className="inline">
                           <input type="hidden" name="id" value={rim.id} />
                           <input type="hidden" name="status" value="published" />
                           <button
@@ -150,21 +151,21 @@ export default async function RimsPage({
                           >
                             Publish
                           </button>
-                        </form>
+                        </ActionForm>
                       ) : (
-                        <form action={setRimStatus} className="inline">
+                        <ActionForm action={setRimStatus} className="inline">
                           <input type="hidden" name="id" value={rim.id} />
                           <input type="hidden" name="status" value="draft" />
                           <button type="submit" className="admin-btn admin-btn-secondary whitespace-nowrap">
                             Unpublish
                           </button>
-                        </form>
+                        </ActionForm>
                       )}
 
-                      <form action={deleteRim} className="inline">
+                      <ActionForm action={deleteRim} className="inline">
                         <input type="hidden" name="id" value={rim.id} />
                         <ConfirmDeleteButton message={`Delete "${rim.name}"? This cannot be undone.`} />
-                      </form>
+                      </ActionForm>
                     </div>
                   </td>
                 </tr>

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { signIn } from "./actions";
+import LoginForm from "./LoginForm";
 import ThemeToggle from "@/components/catalog/ThemeToggle";
 
 
@@ -32,51 +33,7 @@ export default async function LoginPage() {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form action={signIn} className="space-y-6 rounded-xl border border-border bg-surface p-6">
-          <div>
-            <label htmlFor="email" className="block text-sm/6 font-medium text-text">
-              Email address
-            </label>
-            <div className="mt-2">
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="admin-input w-full"
-                placeholder="admin@example.com"
-              />
-            </div>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="password" className="block text-sm/6 font-medium text-text">
-                Password
-              </label>
-            </div>
-            <div className="mt-2">
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="admin-input w-full"
-              />
-            </div>
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              className="admin-btn admin-btn-primary w-full"
-            >
-              Sign in
-            </button>
-          </div>
-        </form>
+        <LoginForm action={signIn} />
       </div>
     </div>
   );

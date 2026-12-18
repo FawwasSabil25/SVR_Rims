@@ -39,11 +39,11 @@ export async function removeObjects(
   try {
     const { data, error } = await supabase.storage.from("rim-images").remove(keys);
     if (error) {
-      console.error("Storage remove failed:", error.message);
+      console.error("Storage remove failed");
     } else if ((data?.length ?? 0) < keys.length) {
-      console.error(`Storage remove: removed ${data?.length ?? 0} of ${keys.length} files`);
+      console.error("Storage remove incomplete");
     }
-  } catch (error) {
-    console.error("Storage remove threw:", error);
+  } catch {
+    console.error("Storage remove failed");
   }
 }
