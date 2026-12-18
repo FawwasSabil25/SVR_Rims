@@ -15,10 +15,23 @@ type CatalogProps = {
   heroPhoto: ResolvedHeroPhotos;
 };
 
+type FilterGroup = {
+  key: keyof FilterState;
+  label: string;
+  options: string[];
+};
+
+function filterValueLabel(group: keyof FilterState, value: string) {
+  return group === "lugs" || group === "construction" || group === "profile"
+    ? specLabel(value)
+    : value;
+}
+
 export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<FilterState>({});
   const [showFilters, setShowFilters] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Partial<Record<keyof FilterState, boolean>>>({});
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
   const didReadUrlRef = useRef(false);
 
@@ -168,8 +181,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [showFilters]);
 
-  // Groups dengan opsi langsung dari filterOptions
-  const groups: { key: keyof FilterState; label: string; options: string[] }[] = [
+  const groups: FilterGroup[] = [
     { key: "brand", label: "Brand", options: filterOptions.brands },
     { key: "color", label: "Color", options: filterOptions.colors },
     { key: "finish", label: "Surface Finish", options: filterOptions.finishes },
@@ -179,24 +191,28 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     { key: "categories", label: "Categories", options: filterOptions.categories },
   ];
 
-  const renderChip = (group: keyof FilterState, value: string) => {
-    const isActive = !!selected[group]?.includes(value);
-    const label = group === "lugs" || group === "construction" || group === "profile" ? specLabel(value) : value;
-    return (
-      <button
-        key={value}
-        type="button"
-        onClick={() => handleToggleFilter(group, value)}
-        aria-pressed={isActive}
-        className={`min-h-[40px] rounded-full border px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-          isActive
-            ? "border-accent bg-accent-surface text-accent"
-            : "border-border bg-bg text-muted hover:border-muted/40 hover:text-text"
-        }`}
-      >
-        {label}
-      </button>
-    );
+  const activeChips = groups.flatMap(({ key, label, options }) =>
+    (selected[key] ?? [])
+      .filter((value) => options.includes(value))
+      .map((value) => ({
+        key,
+        groupLabel: label,
+        value,
+        displayLabel: filterValueLabel(key, value),
+      })),
+  );
+
+  const toggleGroup = (key: keyof FilterState) => {
+    setOpenGroups((prev) => {
+      const defaultOpen = (selected[key]?.length ?? 0) > 0;
+      const currentOpen = prev[key] ?? defaultOpen;
+      return { ...prev, [key]: !currentOpen };
+    });
+  };
+
+  const clearAll = () => {
+    handleClearAll();
+    setOpenGroups({});
   };
 
   return (
@@ -375,9 +391,9 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
         </div>
       )}
 
-      {/* Results section (P7): heading row with the count, Clear all, and the one Filters
-          button; then the panel of chip groups; then the grid. `id="results"` stays the
-          skip link target and keeps its scroll offset. */}
+      {/* Results section (P7): heading row with the count and the mobile Filters button;
+          then the compact filter panel; then the grid. `id="results"` stays the skip link
+          target and keeps its scroll offset. */}
       <section id="results" tabIndex={-1} className="min-h-[200px] scroll-mt-24">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -387,18 +403,8 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="min-h-[44px] rounded-lg border border-border px-4 py-2 text-muted transition-colors duration-150 hover:border-muted/40 hover:bg-surface hover:text-text"
-              >
-                Clear all
-              </button>
-            )}
-
-            {/* One Filters button at every screen size. The panel starts closed everywhere. */}
+          {/* Mobile only: opens the same compact panel. On desktop the panel is always shown. */}
+          <div className="flex flex-wrap items-center gap-2 md:hidden">
             <button
               ref={filtersButtonRef}
               type="button"
@@ -412,21 +418,140 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
           </div>
         </div>
 
-        {/* Filter panel: the existing chip groups, unchanged. */}
-        <div id="filter-panel" className={`${showFilters ? "block" : "hidden"} mb-6 rounded-xl border border-border bg-surface p-4`}>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Compact filter panel: active chips on top, then collapsible checkbox groups. */}
+        <div
+          id="filter-panel"
+          className={`${showFilters ? "block" : "hidden"} mb-4 rounded-xl border border-border bg-surface p-3 md:mb-6 md:block md:p-4`}
+        >
+          <div className="flex min-h-[32px] items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold tracking-tight text-text">Filters</h3>
+            <button
+              type="button"
+              onClick={clearAll}
+              disabled={!hasActiveFilters}
+              className="inline-flex min-h-[36px] items-center rounded-md px-2 text-xs font-semibold text-accent transition-colors duration-150 hover:bg-accent-surface disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60"
+            >
+              Clear all
+            </button>
+          </div>
+
+          {activeChips.length > 0 && (
+            <ul aria-label="Active filters" className="mt-1.5 flex flex-wrap gap-1.5">
+              {activeChips.map(({ key, groupLabel, value, displayLabel }) => (
+                <li
+                  key={`${key}-${value}`}
+                  className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-accent bg-accent-surface py-0.5 pl-2.5 pr-0.5 text-xs font-medium text-accent"
+                >
+                  <span className="truncate">
+                    {groupLabel}: {displayLabel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFilter(key, value)}
+                    aria-label={`Remove ${groupLabel}: ${displayLabel}`}
+                    className="inline-flex size-6 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-accent hover:text-accent-text"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="12"
+                      height="12"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-2 grid grid-cols-1 gap-x-6 border-t border-border/40 pt-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {groups.map(({ key, label, options }) => {
               if (options.length === 0) return null;
 
+              const activeCount = selected[key]?.length ?? 0;
+              const open = openGroups[key] ?? activeCount > 0;
+              const headerId = `filter-group-${key}-header`;
+              const panelId = `filter-group-${key}-panel`;
+
               return (
-                <fieldset key={key} className="border-none p-0 m-0">
-                  <legend className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
-                    {label}
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
-                    {options.map((opt) => renderChip(key, opt))}
+                <div key={key} className="border-b border-border/30 last:border-b-0 sm:border-b-0">
+                  <button
+                    type="button"
+                    id={headerId}
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={() => toggleGroup(key)}
+                    className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-md px-0.5 py-1.5 text-left transition-colors duration-150 hover:bg-bg"
+                  >
+                    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                        {label}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted">{options.length}</span>
+                      {activeCount > 0 && (
+                        <span className="rounded-full border border-accent bg-accent-surface px-1.5 py-0.5 font-mono text-[10px] leading-none text-accent">
+                          {activeCount} {activeCount === 1 ? "filter" : "filters"}
+                        </span>
+                      )}
+                    </span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={`size-4 shrink-0 text-muted transition-transform duration-150 motion-reduce:transition-none ${
+                        open ? "rotate-180" : ""
+                      }`}
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+
+                  <div
+                    id={panelId}
+                    role="group"
+                    aria-labelledby={headerId}
+                    aria-hidden={!open}
+                    inert={!open ? true : undefined}
+                    className={`grid transition-[grid-template-rows] duration-150 ease-out motion-reduce:transition-none ${
+                      open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="flex flex-col pb-1.5">
+                        {options.map((opt) => {
+                          const checked = !!selected[key]?.includes(opt);
+                          return (
+                            <label
+                              key={opt}
+                              className="flex cursor-pointer items-center gap-2 rounded px-0.5 py-1 text-[13px] leading-tight text-text transition-colors duration-150 hover:bg-bg"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => handleToggleFilter(key, opt)}
+                                className="size-4 shrink-0 cursor-pointer accent-accent"
+                              />
+                              <span className={checked ? "font-medium text-accent" : undefined}>
+                                {filterValueLabel(key, opt)}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
-                </fieldset>
+                </div>
               );
             })}
           </div>
@@ -445,7 +570,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
             <p className="mb-4 text-lg text-muted">No rims match your search or filters.</p>
             <button
               type="button"
-              onClick={handleClearAll}
+              onClick={clearAll}
               className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-text transition-colors duration-150 hover:bg-accent/90"
             >
               Clear all
