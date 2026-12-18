@@ -87,6 +87,44 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     });
   };
 
+  const scrollToResults = () => {
+    const results = document.getElementById("results");
+    if (!results) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    results.scrollIntoView({
+      block: "start",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  };
+
+  // Hero brand pills update the brand filter, mirror it in the URL, and land
+  // the visitor on the All rims section. Filter controls inside the results
+  // section stay put and never scroll.
+  const handlePopularBrandClick = (brand: string) => {
+    const current = selected.brand ?? [];
+    const nextBrands = current.includes(brand)
+      ? current.filter((value) => value !== brand)
+      : [...current, brand];
+    handleToggleFilter("brand", brand);
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("brand");
+    if (nextBrands.includes(brand)) {
+      url.searchParams.set("brand", brand);
+    } else if (nextBrands.length > 0) {
+      url.searchParams.set("brand", nextBrands[0]);
+    }
+    url.hash = "results";
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+    scrollToResults();
+  };
+
   const handleClearAll = () => {
     setSearch("");
     setSelected({});
@@ -330,7 +368,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
                     <button
                       key={brand}
                       type="button"
-                      onClick={() => handleToggleFilter("brand", brand)}
+                      onClick={() => handlePopularBrandClick(brand)}
                       aria-pressed={isActive}
                       className={`rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-150 ${
                         isActive
