@@ -31,7 +31,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<FilterState>({});
   const [showFilters, setShowFilters] = useState(false);
-  const [openGroup, setOpenGroup] = useState<keyof FilterState | null | undefined>(undefined);
+  const [openGroup, setOpenGroup] = useState<keyof FilterState | null>(null);
   const [optionSearch, setOptionSearch] = useState("");
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
   const groupHeaderRefs = useRef<Partial<Record<keyof FilterState, HTMLButtonElement | null>>>({});
@@ -190,15 +190,8 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
       })),
   );
 
-  const activeGroupKey =
-    groups.find(({ key }) => (selected[key]?.length ?? 0) > 0)?.key ?? null;
-  const resolvedOpenGroup = openGroup === undefined ? activeGroupKey : openGroup;
-
   const toggleGroup = (key: keyof FilterState) => {
-    setOpenGroup((prev) => {
-      const current = prev === undefined ? activeGroupKey : prev;
-      return current === key ? null : key;
-    });
+    setOpenGroup((prev) => (prev === key ? null : key));
     setOptionSearch("");
   };
 
@@ -211,12 +204,12 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
   // Escape closes the open option popover first (returning focus to its header button),
   // then closes the mobile Filters panel and hands focus back to its button.
   useEffect(() => {
-    if (!resolvedOpenGroup && !showFilters) return;
+    if (!openGroup && !showFilters) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (resolvedOpenGroup) {
-        const closingGroup = resolvedOpenGroup;
+      if (openGroup) {
+        const closingGroup = openGroup;
         setOpenGroup(null);
         setOptionSearch("");
         groupHeaderRefs.current[closingGroup]?.focus();
@@ -228,25 +221,25 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [resolvedOpenGroup, showFilters]);
+  }, [openGroup, showFilters]);
 
   // Clicking outside the open group's header/popover closes it. Clicks on another
   // group header are handled by that header's toggle.
   useEffect(() => {
-    if (!resolvedOpenGroup) return;
+    if (!openGroup) return;
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const wrapper = target.closest("[data-filter-group]");
-      if (wrapper?.getAttribute("data-filter-group") === resolvedOpenGroup) return;
+      if (wrapper?.getAttribute("data-filter-group") === openGroup) return;
       setOpenGroup(null);
       setOptionSearch("");
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [resolvedOpenGroup]);
+  }, [openGroup]);
 
   return (
     <div className="w-full px-6 pt-24 pb-12 md:px-10">
@@ -508,7 +501,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
 
               const selectedValues = selected[key] ?? [];
               const activeCount = selectedValues.length;
-              const open = resolvedOpenGroup === key;
+              const open = openGroup === key;
               const headerId = `filter-group-${key}-header`;
               const panelId = `filter-group-${key}-panel`;
               const searchable = options.length > 10;
