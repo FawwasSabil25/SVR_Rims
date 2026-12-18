@@ -109,6 +109,27 @@ body {
   outline-color: var(--nav-text);
 }
 
+/* Thin scrollbar for the catalog filter option lists, using theme tokens. */
+.filter-options-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+}
+
+.filter-options-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.filter-options-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.filter-options-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: var(--border-hover);
+  background-clip: content-box;
+}
+
 /* Public nav pills (owner-approved motion exception). */
 @keyframes nav-pill-in {
   from {

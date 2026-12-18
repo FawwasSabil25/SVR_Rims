@@ -31,8 +31,10 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<FilterState>({});
   const [showFilters, setShowFilters] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Partial<Record<keyof FilterState, boolean>>>({});
+  const [openGroup, setOpenGroup] = useState<keyof FilterState | null | undefined>(undefined);
+  const [optionSearch, setOptionSearch] = useState("");
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
+  const groupHeaderRefs = useRef<Partial<Record<keyof FilterState, HTMLButtonElement | null>>>({});
   const didReadUrlRef = useRef(false);
 
   const filterOptions = buildFilterOptions(rims);
@@ -167,20 +169,6 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
     });
   }, [highlightSlug, rims]);
 
-  // Escape closes the open Filters panel and hands focus back to the button that opened it.
-  useEffect(() => {
-    if (!showFilters) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setShowFilters(false);
-      filtersButtonRef.current?.focus();
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [showFilters]);
-
   const groups: FilterGroup[] = [
     { key: "brand", label: "Brand", options: filterOptions.brands },
     { key: "color", label: "Color", options: filterOptions.colors },
@@ -202,18 +190,63 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
       })),
   );
 
+  const activeGroupKey =
+    groups.find(({ key }) => (selected[key]?.length ?? 0) > 0)?.key ?? null;
+  const resolvedOpenGroup = openGroup === undefined ? activeGroupKey : openGroup;
+
   const toggleGroup = (key: keyof FilterState) => {
-    setOpenGroups((prev) => {
-      const defaultOpen = (selected[key]?.length ?? 0) > 0;
-      const currentOpen = prev[key] ?? defaultOpen;
-      return { ...prev, [key]: !currentOpen };
+    setOpenGroup((prev) => {
+      const current = prev === undefined ? activeGroupKey : prev;
+      return current === key ? null : key;
     });
+    setOptionSearch("");
   };
 
   const clearAll = () => {
     handleClearAll();
-    setOpenGroups({});
+    setOpenGroup(null);
+    setOptionSearch("");
   };
+
+  // Escape closes the open option popover first (returning focus to its header button),
+  // then closes the mobile Filters panel and hands focus back to its button.
+  useEffect(() => {
+    if (!resolvedOpenGroup && !showFilters) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (resolvedOpenGroup) {
+        const closingGroup = resolvedOpenGroup;
+        setOpenGroup(null);
+        setOptionSearch("");
+        groupHeaderRefs.current[closingGroup]?.focus();
+        return;
+      }
+      setShowFilters(false);
+      filtersButtonRef.current?.focus();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [resolvedOpenGroup, showFilters]);
+
+  // Clicking outside the open group's header/popover closes it. Clicks on another
+  // group header are handled by that header's toggle.
+  useEffect(() => {
+    if (!resolvedOpenGroup) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const wrapper = target.closest("[data-filter-group]");
+      if (wrapper?.getAttribute("data-filter-group") === resolvedOpenGroup) return;
+      setOpenGroup(null);
+      setOptionSearch("");
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [resolvedOpenGroup]);
 
   return (
     <div className="w-full px-6 pt-24 pb-12 md:px-10">
@@ -473,16 +506,35 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
             {groups.map(({ key, label, options }) => {
               if (options.length === 0) return null;
 
-              const activeCount = selected[key]?.length ?? 0;
-              const open = openGroups[key] ?? activeCount > 0;
+              const selectedValues = selected[key] ?? [];
+              const activeCount = selectedValues.length;
+              const open = resolvedOpenGroup === key;
               const headerId = `filter-group-${key}-header`;
               const panelId = `filter-group-${key}-panel`;
+              const searchable = options.length > 10;
+              const normalizedQuery = searchable ? optionSearch.trim().toLowerCase() : "";
+              const sortedOptions = [
+                ...options.filter((opt) => selectedValues.includes(opt)),
+                ...options.filter((opt) => !selectedValues.includes(opt)),
+              ];
+              const visibleOptions = normalizedQuery
+                ? sortedOptions.filter((opt) =>
+                    filterValueLabel(key, opt).toLowerCase().includes(normalizedQuery),
+                  )
+                : sortedOptions;
 
               return (
-                <div key={key} className="border-b border-border/30 last:border-b-0 sm:border-b-0">
+                <div
+                  key={key}
+                  data-filter-group={key}
+                  className="relative border-b border-border/30 last:border-b-0 sm:border-b-0"
+                >
                   <button
                     type="button"
                     id={headerId}
+                    ref={(el) => {
+                      groupHeaderRefs.current[key] = el;
+                    }}
                     aria-expanded={open}
                     aria-controls={panelId}
                     onClick={() => toggleGroup(key)}
@@ -521,35 +573,56 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
                     id={panelId}
                     role="group"
                     aria-labelledby={headerId}
-                    aria-hidden={!open}
-                    inert={!open ? true : undefined}
-                    className={`grid transition-[grid-template-rows] duration-150 ease-out motion-reduce:transition-none ${
-                      open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                    }`}
+                    hidden={!open}
+                    className="absolute left-0 top-full z-30 mt-1 w-full rounded-lg border border-border bg-surface p-2 shadow-[0_14px_30px_-12px_color-mix(in_srgb,var(--text)_35%,transparent)]"
                   >
-                    <div className="overflow-hidden">
-                      <div className="flex flex-col pb-1.5">
-                        {options.map((opt) => {
-                          const checked = !!selected[key]?.includes(opt);
-                          return (
-                            <label
-                              key={opt}
-                              className="flex cursor-pointer items-center gap-2 rounded px-0.5 py-1 text-[13px] leading-tight text-text transition-colors duration-150 hover:bg-bg"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => handleToggleFilter(key, opt)}
-                                className="size-4 shrink-0 cursor-pointer accent-accent"
-                              />
-                              <span className={checked ? "font-medium text-accent" : undefined}>
-                                {filterValueLabel(key, opt)}
-                              </span>
+                    {open && (
+                      <>
+                        {searchable && (
+                          <div className="mb-2">
+                            <label htmlFor={`filter-search-${key}`} className="sr-only">
+                              Search {label} options
                             </label>
-                          );
-                        })}
-                      </div>
-                    </div>
+                            <input
+                              id={`filter-search-${key}`}
+                              type="search"
+                              value={optionSearch}
+                              onChange={(event) => setOptionSearch(event.target.value)}
+                              placeholder={`Search ${label.toLowerCase()}...`}
+                              autoComplete="off"
+                              className="min-h-[36px] w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-[13px] text-text placeholder:text-muted"
+                            />
+                          </div>
+                        )}
+                        <div className="filter-options-scroll max-h-[260px] overflow-y-auto overscroll-contain pr-1">
+                          {visibleOptions.length === 0 ? (
+                            <p className="px-1 py-2 text-[13px] text-muted">No results</p>
+                          ) : (
+                            <div className="flex flex-col">
+                              {visibleOptions.map((opt) => {
+                                const checked = selectedValues.includes(opt);
+                                return (
+                                  <label
+                                    key={opt}
+                                    className="flex cursor-pointer items-center gap-2 rounded px-0.5 py-1.5 text-[13px] leading-tight text-text transition-colors duration-150 hover:bg-bg"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() => handleToggleFilter(key, opt)}
+                                      className="size-4 shrink-0 cursor-pointer accent-accent"
+                                    />
+                                    <span className={checked ? "font-medium text-accent" : undefined}>
+                                      {filterValueLabel(key, opt)}
+                                    </span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               );
