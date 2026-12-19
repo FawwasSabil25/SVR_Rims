@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Root as Accordion,
   AccordionContent,
@@ -5,6 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@animate-ui/react/primitives/radix-ui/accordion";
+import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import RimRequestForm from "@/components/home/RimRequestForm";
 import SupportBlock from "@/components/home/SupportBlock";
 
@@ -40,6 +43,9 @@ const ROADMAP = [
 ];
 
 export default function WhatsNext() {
+  const reduceMotion = useShouldReduceMotion();
+  const instantTransition = reduceMotion ? { duration: 0 } : undefined;
+
   return (
     <section
       id="whats-next"
@@ -62,23 +68,34 @@ export default function WhatsNext() {
       </p>
 
       <ul className="mt-8 grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1100px]:grid-cols-4 md:gap-6">
-        {ROADMAP.map((item) => (
+        {ROADMAP.map((item, index) => (
           <li
             key={item.title}
             className="flex flex-col rounded-xl border border-border bg-surface p-5"
           >
-            <h3 className="text-base font-semibold text-text">{item.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{item.benefit}</p>
+            <span
+              aria-hidden="true"
+              className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <h3 className="mt-3 text-base font-semibold leading-snug text-text">
+              {item.title}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-text">{item.benefit}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted" lang="id">
               {item.benefitId}
             </p>
-            <div className="mt-auto flex flex-col items-start gap-1 pt-5">
-              <span className="inline-flex items-center rounded-full border border-border px-2.5 py-1 text-xs font-medium text-text">
-                {item.status}
-              </span>
-              <span className="text-xs text-muted" lang="id">
-                {item.statusId}
-              </span>
+            <div className="mt-auto pt-5">
+              <div className="border-t border-border pt-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-xs font-medium text-text">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+                  {item.status}
+                </span>
+                <span className="mt-1 block text-xs text-muted" lang="id">
+                  {item.statusId}
+                </span>
+              </div>
             </div>
           </li>
         ))}
@@ -122,7 +139,11 @@ export default function WhatsNext() {
                 </AccordionTrigger>
               </h4>
             </AccordionHeader>
-            <AccordionContent forceMount>
+            <AccordionContent
+              forceMount
+              transition={instantTransition}
+              exitTransition={instantTransition}
+            >
               <div className="px-5 pb-5 text-sm leading-relaxed text-text">
                 <p>
                   Yes. Tell me what you have in mind below. A reference link or an Asset ID
@@ -159,7 +180,10 @@ export default function WhatsNext() {
                 </AccordionTrigger>
               </h4>
             </AccordionHeader>
-            <AccordionContent>
+            <AccordionContent
+              transition={instantTransition}
+              exitTransition={instantTransition}
+            >
               <div className="px-5 pb-5 text-sm leading-relaxed text-text">
                 <p>
                   Not automatically. Rims made by other people need a conversation with the
@@ -195,7 +219,10 @@ export default function WhatsNext() {
                 </AccordionTrigger>
               </h4>
             </AccordionHeader>
-            <AccordionContent>
+            <AccordionContent
+              transition={instantTransition}
+              exitTransition={instantTransition}
+            >
               <div className="px-5 pb-5 text-sm leading-relaxed text-text">
                 <p>Use the feedback form at the bottom of this page.</p>
                 <p className="mt-1 text-muted" lang="id">
