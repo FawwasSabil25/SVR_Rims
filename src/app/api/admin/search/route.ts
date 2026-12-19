@@ -1,21 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getPublicUrl } from "@/lib/storage";
+import { buildRimSearchOr, rimSearchPattern } from "@/lib/rims/search";
 
 const MIN_LENGTH = 2;
 const MAX_LENGTH = 100;
 const LIMIT = 8;
 const MAX_BRAND_MATCHES = 50;
-
-// Escape LIKE wildcards so a query containing % or _ matches those characters literally.
-function escapeLike(value: string) {
-  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
-}
-
-// PostgREST quoted filter values escape backslashes and double quotes.
-function quoteFilterValue(value: string) {
-  return `"${value.replace(/[\\"]/g, (char) => `\\${char}`)}"`;
-}
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -44,7 +35,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ results: [] }, { headers: NO_STORE });
   }
 
-  const pattern = `%${escapeLike(term)}%`;
+  const pattern = rimSearchPattern(term);
 
   // Brand names live on a joined table, so collect matching brand ids first.
   const { data: brands, error: brandError } = await supabase
@@ -57,18 +48,12 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Search failed." }, { status: 500, headers: NO_STORE });
   }
 
-  const quoted = quoteFilterValue(pattern);
-  const conditions = [`name.ilike.${quoted}`, `asset_id.ilike.${quoted}`];
-
   const brandIds = (brands ?? []).map((brand) => brand.id);
-  if (brandIds.length > 0) {
-    conditions.push(`brand_id.in.(${brandIds.join(",")})`);
-  }
 
   const { data, error } = await supabase
     .from("rims")
     .select("id, name, status, thumb_key, brand:brands (name)")
-    .or(conditions.join(","))
+    .or(buildRimSearchOr(term, brandIds))
     .order("name", { ascending: true })
     .limit(LIMIT);
 
