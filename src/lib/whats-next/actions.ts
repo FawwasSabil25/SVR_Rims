@@ -10,13 +10,9 @@ const MAX_ASSET_ID_LENGTH = 20;
 const RATE_WINDOW_MS = 60_000;
 const MAX_SENDS_PER_WINDOW = 10;
 
-type SupportState =
-  | { ok: true }
-  | { ok: false; error: string; invite?: boolean };
+type SupportState = { ok: true } | { ok: false; error: string };
 
-type RequestState =
-  | { ok: true }
-  | { ok: false; error: string; invite?: boolean };
+type RequestState = { ok: true } | { ok: false; error: string };
 
 let windowStart = 0;
 let windowCount = 0;
@@ -74,8 +70,7 @@ export async function submitSupport(formData: FormData): Promise<SupportState> {
   if (!result.ok) {
     return {
       ok: false,
-      error: "Couldn't send that right now. Please try again, or find me on Discord:",
-      invite: true,
+      error: "Couldn't send that right now. Please try again later.",
     };
   }
 
@@ -150,8 +145,7 @@ export async function submitRimRequest(formData: FormData): Promise<RequestState
   if (!result.ok) {
     return {
       ok: false,
-      error: "Couldn't send that right now. Please try again, or find me on Discord:",
-      invite: true,
+      error: "Couldn't send that right now. Please try again later.",
     };
   }
 

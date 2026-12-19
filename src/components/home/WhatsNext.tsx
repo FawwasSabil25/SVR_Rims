@@ -1,6 +1,5 @@
 import RimRequestForm from "@/components/home/RimRequestForm";
 import SupportBlock from "@/components/home/SupportBlock";
-import { DISCORD_INVITE_URL } from "@/lib/discord-invite";
 
 const ROADMAP = [
   {
@@ -136,20 +135,13 @@ export default function WhatsNext() {
             <div className="px-5 pb-5 text-sm leading-relaxed text-text">
               <p>
                 Not automatically. Rims made by other people need a conversation with the
-                asset&apos;s owner first, so come talk to us on{" "}
-                <a
-                  href={DISCORD_INVITE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-accent underline underline-offset-2 transition-colors duration-150 hover:text-text"
-                >
-                  Discord
-                </a>{" "}
-                and we can sort it out together.
+                asset&apos;s owner first. Send it through the rim request form above with its
+                Asset ID and your Discord name, and we&apos;ll get in touch.
               </p>
               <p className="mt-1 text-muted" lang="id">
                 Tidak otomatis. Velg buatan orang lain perlu obrolan dulu dengan pemilik
-                asset-nya, jadi ngobrol yuk di Discord supaya bisa diurus bareng.
+                asset-nya. Kirim lewat form permintaan di atas dengan Asset ID dan nama
+                Discord kamu, nanti kami hubungi.
               </p>
             </div>
           </details>

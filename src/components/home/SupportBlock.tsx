@@ -8,14 +8,13 @@ import {
   useTransition,
   type FormEvent,
 } from "react";
-import { DISCORD_INVITE_URL } from "@/lib/discord-invite";
 import { submitSupport } from "@/lib/whats-next/actions";
 
 const DONE_KEY = "severe-whats-next-support-done";
 const COOLDOWN_KEY = "severe-whats-next-support-cooldown";
 const COOLDOWN_MS = 60_000;
 
-type SupportState = { ok: true } | { ok: false; error: string; invite?: boolean };
+type SupportState = { ok: true } | { ok: false; error: string };
 
 function subscribe() {
   return () => {};
@@ -81,7 +80,6 @@ export default function SupportBlock() {
 
   const serverError = state && !state.ok ? state : null;
   const error = cooldownError || serverError?.error || "";
-  const showInvite = !cooldownError && Boolean(serverError?.invite);
 
   return (
     <div className="mt-10 rounded-xl border border-border bg-surface p-5 md:p-6">
@@ -183,19 +181,6 @@ export default function SupportBlock() {
             className={`min-h-5 text-sm ${error ? "text-danger" : "text-success"}`}
           >
             {error}
-            {showInvite && (
-              <>
-                {" "}
-                <a
-                  href={DISCORD_INVITE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold underline underline-offset-2"
-                >
-                  Join the Discord
-                </a>
-              </>
-            )}
           </p>
         </form>
       )}

@@ -8,13 +8,12 @@ import {
   useTransition,
   type FormEvent,
 } from "react";
-import { DISCORD_INVITE_URL } from "@/lib/discord-invite";
 import { submitRimRequest } from "@/lib/whats-next/actions";
 
 const COOLDOWN_KEY = "severe-whats-next-request-cooldown";
 const COOLDOWN_MS = 60_000;
 
-type RequestState = { ok: true } | { ok: false; error: string; invite?: boolean };
+type RequestState = { ok: true } | { ok: false; error: string };
 
 const inputClass =
   "mt-2 min-h-[44px] w-full rounded-xl border border-border bg-bg px-3 text-base text-text placeholder:text-muted transition-colors duration-150 hover:border-muted/60 focus-visible:border-accent";
@@ -59,7 +58,6 @@ export default function RimRequestForm() {
 
   const serverError = state && !state.ok ? state : null;
   const error = cooldownError || serverError?.error || "";
-  const showInvite = !cooldownError && Boolean(serverError?.invite);
   const success = Boolean(state?.ok) && !cooldownError;
 
   return (
@@ -181,24 +179,7 @@ export default function RimRequestForm() {
             </p>
           </>
         )}
-        {error && (
-          <p className="text-sm text-danger">
-            {error}
-            {showInvite && (
-              <>
-                {" "}
-                <a
-                  href={DISCORD_INVITE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold underline underline-offset-2"
-                >
-                  Join the Discord
-                </a>
-              </>
-            )}
-          </p>
-        )}
+        {error && <p className="text-sm text-danger">{error}</p>}
       </div>
     </form>
   );
