@@ -3,10 +3,15 @@
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { generateSlug } from "@/lib/rims/slug";
+import { escapeLike } from "@/lib/rims/search";
 import type { ActionResult } from "@/lib/action-result";
 
 const MAX_LENGTH = 60;
 const MAX_DESCRIPTION_LENGTH = 200;
+const MIN_SORT_ORDER = -10000;
+const MAX_SORT_ORDER = 10000;
+const SORT_ORDER_PATTERN = /^-?\d+$/;
+const SORT_ORDER_ERROR = `Sort order must be a whole number between ${MIN_SORT_ORDER} and ${MAX_SORT_ORDER}.`;
 
 type NameTable = "brands" | "colors" | "finishes" | "categories";
 
@@ -50,6 +55,15 @@ function normalizeName(name: string) {
   return name.trim();
 }
 
+function parseSortOrder(raw: string): { ok: true; value: number } | { ok: false } {
+  if (!SORT_ORDER_PATTERN.test(raw)) return { ok: false };
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < MIN_SORT_ORDER || value > MAX_SORT_ORDER) {
+    return { ok: false };
+  }
+  return { ok: true, value };
+}
+
 async function ensureUniqueName(
   supabase: SupabaseClient,
   table: NameTable,
@@ -59,7 +73,7 @@ async function ensureUniqueName(
   let query = supabase
     .from(table)
     .select("id", { count: "exact", head: true })
-    .ilike("name", name);
+    .ilike("name", escapeLike(name));
 
   if (excludeId) {
     query = query.neq("id", excludeId);
@@ -213,7 +227,14 @@ function parseCategoryFields(formData: FormData): ParsedCategoryFields {
   const rawDescription = readTrimmedString(formData.get("description"));
   const description = rawDescription || null;
   const rawSortOrder = readTrimmedString(formData.get("sort_order"));
-  const sortOrder = rawSortOrder === "" ? null : Number(rawSortOrder);
+  let sortOrder: number | null = null;
+  if (rawSortOrder !== "") {
+    const parsedSortOrder = parseSortOrder(rawSortOrder);
+    if (!parsedSortOrder.ok) {
+      return { ok: false, error: SORT_ORDER_ERROR };
+    }
+    sortOrder = parsedSortOrder.value;
+  }
 
   if (!name || name.length > MAX_LENGTH) {
     return { ok: false, error: "Name must be 1–60 characters." };
@@ -221,10 +242,6 @@ function parseCategoryFields(formData: FormData): ParsedCategoryFields {
 
   if (description && description.length > MAX_DESCRIPTION_LENGTH) {
     return { ok: false, error: "Description must be 200 characters or fewer." };
-  }
-
-  if (sortOrder !== null && (!Number.isFinite(sortOrder) || !Number.isInteger(sortOrder))) {
-    return { ok: false, error: "Sort order must be a whole number." };
   }
 
   return { ok: true, name, description, sortOrder };
@@ -626,11 +643,11 @@ export async function reorderColor(formData: FormData): Promise<ActionResult> {
     const id = readTrimmedString(formData.get("id"));
     if (!id) return fail("Invalid item.");
 
-    const sortOrder = parseInt(readTrimmedString(formData.get("sort_order")), 10);
-
-    if (isNaN(sortOrder)) {
-      return fail("Invalid sort order.");
+    const parsedSortOrder = parseSortOrder(readTrimmedString(formData.get("sort_order")));
+    if (!parsedSortOrder.ok) {
+      return fail(SORT_ORDER_ERROR);
     }
+    const sortOrder = parsedSortOrder.value;
 
     const { error } = await supabase
       .from("colors")
@@ -657,11 +674,11 @@ export async function reorderFinish(formData: FormData): Promise<ActionResult> {
     const id = readTrimmedString(formData.get("id"));
     if (!id) return fail("Invalid item.");
 
-    const sortOrder = parseInt(readTrimmedString(formData.get("sort_order")), 10);
-
-    if (isNaN(sortOrder)) {
-      return fail("Invalid sort order.");
+    const parsedSortOrder = parseSortOrder(readTrimmedString(formData.get("sort_order")));
+    if (!parsedSortOrder.ok) {
+      return fail(SORT_ORDER_ERROR);
     }
+    const sortOrder = parsedSortOrder.value;
 
     const { error } = await supabase
       .from("finishes")
