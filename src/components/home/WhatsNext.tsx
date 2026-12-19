@@ -9,7 +9,6 @@ import {
 } from "@animate-ui/react/primitives/radix-ui/accordion";
 import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import RimRequestForm from "@/components/home/RimRequestForm";
-import SupportBlock from "@/components/home/SupportBlock";
 
 const ROADMAP = [
   {
@@ -100,8 +99,6 @@ export default function WhatsNext() {
           </li>
         ))}
       </ul>
-
-      <SupportBlock />
 
       <section aria-labelledby="faq-heading" className="mt-12">
         <h3
