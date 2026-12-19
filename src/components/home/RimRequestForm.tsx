@@ -66,84 +66,86 @@ export default function RimRequestForm() {
       onSubmit={handleSubmit}
       noValidate
       aria-busy={isPending || undefined}
-      className="mt-5 max-w-[640px] space-y-4 border-t border-border pt-5"
+      className="mt-5 w-full space-y-4 border-t border-border pt-5"
     >
-      <div>
-        <label htmlFor="request-description" className="block text-sm font-medium text-text">
-          Describe the rim
-        </label>
-        <p className="mt-0.5 text-xs text-muted" lang="id">
-          Jelaskan velgnya
-        </p>
-        <textarea
-          id="request-description"
-          name="description"
-          rows={3}
-          maxLength={500}
-          className="mt-2 w-full rounded-xl border border-border bg-bg px-3 py-2 text-base text-text placeholder:text-muted transition-colors duration-150 hover:border-muted/60 focus-visible:border-accent"
-        />
-      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="md:col-span-2">
+          <label htmlFor="request-description" className="block text-sm font-medium text-text">
+            Describe the rim
+          </label>
+          <p className="mt-0.5 text-xs text-muted" lang="id">
+            Jelaskan velgnya
+          </p>
+          <textarea
+            id="request-description"
+            name="description"
+            rows={3}
+            maxLength={500}
+            className="mt-2 w-full rounded-xl border border-border bg-bg px-3 py-2 text-base text-text placeholder:text-muted transition-colors duration-150 hover:border-muted/60 focus-visible:border-accent"
+          />
+        </div>
 
-      <div>
-        <label htmlFor="request-link" className="block text-sm font-medium text-text">
-          Reference link (optional)
-        </label>
-        <p className="mt-0.5 text-xs text-muted" lang="id">
-          Link referensi (opsional)
-        </p>
-        <input
-          id="request-link"
-          name="link"
-          type="text"
-          inputMode="url"
-          maxLength={200}
-          autoComplete="off"
-          className={inputClass}
-        />
-      </div>
+        <div>
+          <label htmlFor="request-link" className="block text-sm font-medium text-text">
+            Reference link (optional)
+          </label>
+          <p className="mt-0.5 text-xs text-muted" lang="id">
+            Link referensi (opsional)
+          </p>
+          <input
+            id="request-link"
+            name="link"
+            type="text"
+            inputMode="url"
+            maxLength={200}
+            autoComplete="off"
+            className={inputClass}
+          />
+        </div>
 
-      <div>
-        <label htmlFor="request-asset-id" className="block text-sm font-medium text-text">
-          Asset ID (optional)
-        </label>
-        <p className="mt-0.5 text-xs text-muted" lang="id">
-          Asset ID (opsional)
-        </p>
-        <input
-          id="request-asset-id"
-          name="assetId"
-          type="text"
-          inputMode="numeric"
-          maxLength={20}
-          autoComplete="off"
-          aria-describedby="request-asset-id-note"
-          className={inputClass}
-        />
-        <p id="request-asset-id-note" className="mt-1 text-xs text-muted">
-          Numbers only, up to 20 digits. Used only to talk about the rim, never published or
-          imported.
-        </p>
-        <p className="mt-0.5 text-xs text-muted" lang="id">
-          Hanya angka, maksimal 20 digit. Hanya untuk diskusi, tidak pernah diterbitkan atau
-          diimpor.
-        </p>
-      </div>
+        <div>
+          <label htmlFor="request-asset-id" className="block text-sm font-medium text-text">
+            Asset ID (optional)
+          </label>
+          <p className="mt-0.5 text-xs text-muted" lang="id">
+            Asset ID (opsional)
+          </p>
+          <input
+            id="request-asset-id"
+            name="assetId"
+            type="text"
+            inputMode="numeric"
+            maxLength={20}
+            autoComplete="off"
+            aria-describedby="request-asset-id-note"
+            className={inputClass}
+          />
+          <p id="request-asset-id-note" className="mt-1 text-xs text-muted">
+            Numbers only, up to 20 digits. Used only to talk about the rim, never published or
+            imported.
+          </p>
+          <p className="mt-0.5 text-xs text-muted" lang="id">
+            Hanya angka, maksimal 20 digit. Hanya untuk diskusi, tidak pernah diterbitkan atau
+            diimpor.
+          </p>
+        </div>
 
-      <div>
-        <label htmlFor="request-discord-name" className="block text-sm font-medium text-text">
-          Discord name (optional)
-        </label>
-        <p className="mt-0.5 text-xs text-muted" lang="id">
-          Nama Discord (opsional)
-        </p>
-        <input
-          id="request-discord-name"
-          name="discordName"
-          type="text"
-          maxLength={40}
-          autoComplete="off"
-          className={inputClass}
-        />
+        <div className="md:col-span-2">
+          <label htmlFor="request-discord-name" className="block text-sm font-medium text-text">
+            Discord name (optional)
+          </label>
+          <p className="mt-0.5 text-xs text-muted" lang="id">
+            Nama Discord (opsional)
+          </p>
+          <input
+            id="request-discord-name"
+            name="discordName"
+            type="text"
+            maxLength={40}
+            autoComplete="off"
+            className={inputClass}
+          />
+        </div>
       </div>
 
       <div aria-hidden="true" className="hidden">
