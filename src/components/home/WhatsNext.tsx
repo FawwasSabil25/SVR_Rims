@@ -1,3 +1,5 @@
+import SupportBlock from "@/components/home/SupportBlock";
+
 const ROADMAP = [
   {
     title: "Public accounts",
@@ -73,6 +75,8 @@ export default function WhatsNext() {
           </li>
         ))}
       </ul>
+
+      <SupportBlock />
     </section>
   );
 }
