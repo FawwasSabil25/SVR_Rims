@@ -46,6 +46,96 @@ export async function getRims(
   return { rims };
 }
 
+export async function getDashboardCounts(
+  supabase: SupabaseClient<any, "public", "public", any, any>
+) {
+  const [total, published, draft, brands] = await Promise.all([
+    supabase.from("rims").select("id", { count: "exact", head: true }),
+    supabase
+      .from("rims")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "published"),
+    supabase
+      .from("rims")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "draft"),
+    supabase.from("brands").select("id", { count: "exact", head: true }),
+  ]);
+
+  if (total.error || published.error || draft.error || brands.error) {
+    throw new Error("Failed to load dashboard counts.");
+  }
+
+  return {
+    total: total.count ?? 0,
+    published: published.count ?? 0,
+    draft: draft.count ?? 0,
+    brands: brands.count ?? 0,
+  };
+}
+
+export async function getRecentRims(
+  supabase: SupabaseClient<any, "public", "public", any, any>,
+  limit = 4
+) {
+  const { data, error } = await supabase
+    .from("rims")
+    .select("id, name, status, thumb_key, created_at, brand:brands (name)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    throw new Error("Failed to load recent rims.");
+  }
+
+  return {
+    rims: (data || []).map((item: any) => ({
+      id: item.id,
+      name: item.name,
+      status: item.status,
+      thumb_key: item.thumb_key,
+      created_at: item.created_at,
+      brand_name: item.brand?.name ?? null,
+    })),
+  };
+}
+
+export async function getNeedsAttentionRims(
+  supabase: SupabaseClient<any, "public", "public", any, any>
+) {
+  const [imageResult, categoryResult] = await Promise.all([
+    supabase
+      .from("rims")
+      .select("id, name")
+      .is("image_key", null)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("rims")
+      .select("id, name, rim_categories (rim_id)")
+      .order("created_at", { ascending: false }),
+  ]);
+
+  if (imageResult.error || categoryResult.error) {
+    throw new Error("Failed to load rims needing attention.");
+  }
+
+  const byId = new Map<string, { id: string; name: string; issues: string[] }>();
+
+  for (const rim of imageResult.data || []) {
+    byId.set(rim.id, { id: rim.id, name: rim.name, issues: ["Missing image"] });
+  }
+
+  for (const rim of categoryResult.data || []) {
+    const categories = (rim as { rim_categories?: { rim_id: string }[] }).rim_categories;
+    if (Array.isArray(categories) && categories.length > 0) continue;
+    const existing = byId.get(rim.id);
+    if (existing) existing.issues.push("No category");
+    else byId.set(rim.id, { id: rim.id, name: rim.name, issues: ["No category"] });
+  }
+
+  return { rims: Array.from(byId.values()) };
+}
+
 export async function getRimById(
   supabase: SupabaseClient<any, "public", "public", any, any>,
   id: string
