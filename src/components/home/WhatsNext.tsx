@@ -94,7 +94,7 @@ export default function WhatsNext() {
         <div className="mt-5 divide-y divide-border rounded-xl border border-border bg-surface">
           <details className="group">
             <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-text transition-colors duration-150 hover:text-accent [&::-webkit-details-marker]:hidden">
-              <span>
+              <span className="min-w-0 break-words">
                 Can I request a rim?
                 <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
                   Bisa request velg?
@@ -122,7 +122,7 @@ export default function WhatsNext() {
 
           <details className="group">
             <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-text transition-colors duration-150 hover:text-accent [&::-webkit-details-marker]:hidden">
-              <span>
+              <span className="min-w-0 break-words">
                 Can you add a rim I found on Roblox?
                 <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
                   Bisa tambahkan velg yang saya temukan di Roblox?
@@ -156,7 +156,7 @@ export default function WhatsNext() {
 
           <details className="group">
             <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-text transition-colors duration-150 hover:text-accent [&::-webkit-details-marker]:hidden">
-              <span>
+              <span className="min-w-0 break-words">
                 Where can I send feedback?
                 <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
                   Di mana saya bisa kirim masukan?

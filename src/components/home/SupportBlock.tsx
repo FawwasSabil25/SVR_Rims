@@ -93,7 +93,7 @@ export default function SupportBlock() {
           }}
           disabled={locked}
           aria-expanded={locked ? undefined : open}
-          aria-controls={locked ? undefined : "support-form"}
+          aria-controls={!locked && open ? "support-form" : undefined}
           className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-transparent bg-accent px-6 text-sm font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90 disabled:cursor-default disabled:opacity-100"
         >
           {locked ? "Thanks!" : "I support you!"}
