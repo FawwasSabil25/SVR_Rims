@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/catalog/ThemeToggle";
 import { signOut } from "@/app/admin/logout/actions";
+import AdminSearch from "@/components/admin/AdminSearch";
 
 type NavItem = { name: string; href: string; badge?: string };
 type NavGroup = { label: string; items: NavItem[] };
@@ -311,18 +312,7 @@ export default function AdminShell({
               </form>
             </div>
 
-            <div className="w-full" role="search">
-              <label htmlFor="admin-search" className="sr-only">
-                Search rims
-              </label>
-              <input
-                id="admin-search"
-                type="search"
-                disabled
-                placeholder="Search rims by name, brand, or Asset ID"
-                className="admin-input w-full"
-              />
-            </div>
+            <AdminSearch />
           </div>
 
           <div
