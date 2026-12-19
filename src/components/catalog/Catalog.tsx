@@ -353,7 +353,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
               </span>{" "}
               across different brands, finishes, colors, and styles.
               <br/> 
-              Know what you're looking for? Search by name or brand, or explore with the filters below.
+              Know what you&apos;re looking for? Search by name or brand, or explore with the filters below.
               <br/>
               Search what you want. Filter what you need.
             </p>

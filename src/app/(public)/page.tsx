@@ -5,6 +5,7 @@ import RimNameStrip from "@/components/home/RimNameStrip";
 import FreshArrivals from "@/components/home/FreshArrivals";
 import Gallery from "@/components/home/Gallery";
 import ClosingBlock from "@/components/home/ClosingBlock";
+import WhatsNext from "@/components/home/WhatsNext";
 import { getPublishedRims } from "@/lib/catalog/query";
 
 export const revalidate = 60;
@@ -31,6 +32,7 @@ export default async function Home() {
           <FreshArrivals rims={rims} />
           <Gallery />
           <ClosingBlock />
+          <WhatsNext />
         </div>
       </main>
       <Footer />
