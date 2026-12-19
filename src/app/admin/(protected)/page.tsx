@@ -35,7 +35,7 @@ export default async function AdminPage() {
               href={stat.href}
               className="block h-full rounded-xl border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-hover"
             >
-              <span className="block truncate text-xs font-medium uppercase tracking-wide text-muted">
+              <span className="block break-words text-xs font-medium uppercase tracking-wide text-muted">
                 {stat.label}
               </span>
               <span className="mt-2 block text-2xl font-bold tabular-nums text-text">
@@ -86,10 +86,10 @@ export default async function AdminPage() {
                     )}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
-                    <span className="truncate text-sm font-medium text-text" title={rim.name}>
+                    <span className="break-words text-sm font-medium text-text" title={rim.name}>
                       {rim.name}
                     </span>
-                    <span className="truncate text-xs text-muted" title={rim.brand_name ?? undefined}>
+                    <span className="break-words text-xs text-muted" title={rim.brand_name ?? undefined}>
                       {rim.brand_name ?? "No brand"}
                     </span>
                     <span
@@ -127,7 +127,7 @@ export default async function AdminPage() {
                   className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                 >
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                    <span className="min-w-0 max-w-full truncate text-sm font-medium text-text" title={rim.name}>
+                    <span className="min-w-0 max-w-full break-words text-sm font-medium text-text" title={rim.name}>
                       {rim.name}
                     </span>
                     {rim.issues.map((issue) => (

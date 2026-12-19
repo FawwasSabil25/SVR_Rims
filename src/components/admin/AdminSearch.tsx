@@ -35,6 +35,7 @@ export default function AdminSearch() {
 
   const trimmed = query.trim();
   const hasQuery = trimmed.length >= MIN_LENGTH;
+  const visibleResults = searchedQuery === trimmed ? results : [];
 
   function resetSearch() {
     setQuery("");
@@ -128,23 +129,23 @@ export default function AdminSearch() {
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
-      if (results.length === 0) return;
+      if (visibleResults.length === 0) return;
       event.preventDefault();
       setOpen(true);
-      setActiveIndex((index) => (index + 1) % results.length);
+      setActiveIndex((index) => (index + 1) % visibleResults.length);
       return;
     }
     if (event.key === "ArrowUp") {
-      if (results.length === 0) return;
+      if (visibleResults.length === 0) return;
       event.preventDefault();
       setOpen(true);
-      setActiveIndex((index) => (index <= 0 ? results.length - 1 : index - 1));
+      setActiveIndex((index) => (index <= 0 ? visibleResults.length - 1 : index - 1));
       return;
     }
     if (event.key === "Enter") {
       event.preventDefault();
-      if (open && activeIndex >= 0 && results[activeIndex]) {
-        const id = results[activeIndex].id;
+      if (open && activeIndex >= 0 && visibleResults[activeIndex]) {
+        const id = visibleResults[activeIndex].id;
         resetSearch();
         router.push(`/admin/rims/${id}/edit`);
         return;
@@ -167,7 +168,8 @@ export default function AdminSearch() {
   }
 
   const showDropdown = open && hasQuery;
-  const showEmpty = showDropdown && !loading && results.length === 0 && searchedQuery === trimmed;
+  const showEmpty =
+    showDropdown && !loading && visibleResults.length === 0 && searchedQuery === trimmed;
 
   return (
     <div ref={containerRef} role="search" className="relative w-full">
@@ -190,7 +192,7 @@ export default function AdminSearch() {
         value={query}
         onChange={(event) => handleChange(event.target.value)}
         onFocus={() => {
-          if (hasQuery && results.length > 0) setOpen(true);
+          if (hasQuery && visibleResults.length > 0) setOpen(true);
         }}
         onKeyDown={handleKeyDown}
         placeholder="Search rims by name, brand, or Asset ID"
@@ -199,14 +201,14 @@ export default function AdminSearch() {
 
       {showDropdown && (
         <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-border bg-surface shadow-lg">
-          {results.length > 0 ? (
+          {visibleResults.length > 0 ? (
             <ul
               id={listboxId}
               role="listbox"
               aria-label="Search results"
               className="max-h-[min(24rem,60vh)] overflow-y-auto py-1"
             >
-              {results.map((result, index) => (
+              {visibleResults.map((result, index) => (
                 <li key={result.id} role="presentation">
                   <Link
                     id={`${listboxId}-option-${index}`}
@@ -235,10 +237,10 @@ export default function AdminSearch() {
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-text">
+                      <span className="block break-words text-sm font-medium text-text">
                         {result.name}
                       </span>
-                      <span className="block truncate text-xs text-muted">
+                      <span className="block break-words text-xs text-muted">
                         {result.brand_name ?? "No brand"}
                       </span>
                     </span>
@@ -260,7 +262,7 @@ export default function AdminSearch() {
               {loading || !showEmpty ? "Searching..." : "No rims found."}
             </p>
           )}
-          {results.length > 0 && (
+          {visibleResults.length > 0 && (
             <p className="border-t border-border px-3 py-2 text-xs text-muted">
               Enter on a result opens it. Enter without a selection searches the rim list.
             </p>

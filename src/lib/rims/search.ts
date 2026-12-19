@@ -1,6 +1,7 @@
 // Escape LIKE wildcards so a query containing % or _ matches those characters literally.
+// "*" is PostgREST's URL alias for "%" in like/ilike patterns, so it is escaped too.
 export function escapeLike(value: string) {
-  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+  return value.replace(/[\\%_*]/g, (char) => `\\${char}`);
 }
 
 // PostgREST quoted filter values escape backslashes and double quotes.

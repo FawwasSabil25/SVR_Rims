@@ -137,7 +137,7 @@ function SidebarContent({
       <div className="border-t border-border p-3">
         {email && (
           <p
-            className="mb-2 truncate px-3 text-xs text-muted"
+            className="mb-2 break-all px-3 text-xs text-muted"
             title={email}
           >
             {email}
@@ -173,6 +173,7 @@ export default function AdminShell({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const closeDrawerRef = useRef<(restoreFocus?: boolean) => void>(() => {});
 
   const openDrawer = useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -201,6 +202,10 @@ export default function AdminShell({
   );
 
   useEffect(() => {
+    closeDrawerRef.current = closeDrawer;
+  }, [closeDrawer]);
+
+  useEffect(() => {
     return () => {
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
@@ -222,7 +227,7 @@ export default function AdminShell({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        closeDrawer();
+        closeDrawerRef.current();
         return;
       }
       if (event.key !== "Tab" || !panel) return;
@@ -246,7 +251,7 @@ export default function AdminShell({
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [drawerOpen, closeDrawer]);
+  }, [drawerOpen]);
 
   const title = pageTitle(pathname);
 
@@ -297,7 +302,7 @@ export default function AdminShell({
 
             <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-start">
               <span
-                className="min-w-0 truncate text-xs text-muted sm:max-w-[10rem] lg:max-w-[14rem]"
+                className="min-w-0 break-all text-xs text-muted sm:max-w-[10rem] lg:max-w-[14rem]"
                 title={email}
               >
                 {email}
