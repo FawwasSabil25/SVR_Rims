@@ -1,10 +1,62 @@
 import { NextResponse } from "next/server";
 
 const MAX_LENGTH = 1000;
+const MAX_BODY_BYTES = 4 * 1024;
 const RATE_WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
+
+function safeErrorLabel(error: unknown): string {
+  if (error && typeof error === "object") {
+    const record = error as { name?: unknown; code?: unknown };
+    const name = typeof record.name === "string" ? record.name : "";
+    const code = typeof record.code === "string" ? record.code : "";
+    if (name || code) return [name, code].filter(Boolean).join("/");
+  }
+  return "unknown";
+}
+
+async function readBoundedBody(
+  request: Request
+): Promise<{ ok: true; text: string } | { ok: false; status: 400 | 413 }> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    const trimmed = contentLength.trim();
+    if (!/^\d+$/.test(trimmed)) return { ok: false, status: 400 };
+    if (Number(trimmed) > MAX_BODY_BYTES) return { ok: false, status: 413 };
+  }
+
+  if (!request.body) return { ok: true, text: "" };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { ok: false, status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400 };
+  }
+
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return { ok: true, text: new TextDecoder().decode(merged) };
+}
 
 function getClientKey(request: Request) {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -40,9 +92,17 @@ export async function POST(request: Request) {
     );
   }
 
+  const rawBody = await readBoundedBody(request);
+  if (!rawBody.ok) {
+    return NextResponse.json(
+      { error: rawBody.status === 413 ? "Request too large." : "Invalid request." },
+      { status: rawBody.status }
+    );
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody.text);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
@@ -92,6 +152,7 @@ export async function POST(request: Request) {
         allowed_mentions: { parse: [] },
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!discordResponse.ok) {
@@ -104,7 +165,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Discord feedback webhook request failed", error);
+    console.error("Discord feedback webhook request failed", safeErrorLabel(error));
     return NextResponse.json(
       { error: "Could not send feedback. Please try again." },
       { status: 502 }

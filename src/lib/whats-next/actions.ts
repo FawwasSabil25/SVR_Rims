@@ -65,6 +65,26 @@ export async function submitRimRequest(formData: FormData): Promise<RequestState
     };
   }
 
+  let referenceLink: string | null = null;
+  if (link) {
+    let parsed: URL;
+    try {
+      parsed = new URL(link);
+    } catch {
+      return { ok: false, error: "Reference link must be a valid http or https URL." };
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { ok: false, error: "Reference link must start with http:// or https://." };
+    }
+    if (parsed.username || parsed.password) {
+      return {
+        ok: false,
+        error: "Reference link cannot include a username or password.",
+      };
+    }
+    referenceLink = parsed.href;
+  }
+
   if (assetId && !new RegExp(`^\\d{1,${MAX_ASSET_ID_LENGTH}}$`).test(assetId)) {
     return {
       ok: false,
@@ -84,7 +104,7 @@ export async function submitRimRequest(formData: FormData): Promise<RequestState
   }
 
   const fields: DiscordEmbedField[] = [{ name: "Description", value: description }];
-  if (link) fields.push({ name: "Reference link", value: link });
+  if (referenceLink) fields.push({ name: "Reference link", value: referenceLink });
   if (assetId) fields.push({ name: "Asset ID", value: assetId });
   if (robloxUsername) fields.push({ name: "Roblox username", value: robloxUsername });
 
