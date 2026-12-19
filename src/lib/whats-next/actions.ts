@@ -10,6 +10,19 @@ const MAX_ASSET_ID_LENGTH = 20;
 const RATE_WINDOW_MS = 60_000;
 const MAX_SENDS_PER_WINDOW = 10;
 
+const SUPPORT_IDENTITY_LABELS = {
+  name: "Name",
+  discord: "Discord username",
+  roblox: "Roblox username",
+} as const;
+
+type SupportIdentity = keyof typeof SUPPORT_IDENTITY_LABELS;
+
+function parseSupportIdentity(value: FormDataEntryValue | null): SupportIdentity | null {
+  if (value === "name" || value === "discord" || value === "roblox") return value;
+  return null;
+}
+
 type SupportState = { ok: true } | { ok: false; error: string };
 
 type RequestState = { ok: true } | { ok: false; error: string };
@@ -37,9 +50,17 @@ export async function submitSupport(formData: FormData): Promise<SupportState> {
   }
 
   const commentValue = formData.get("comment");
+  const identityType = parseSupportIdentity(formData.get("identityType"));
   const nameValue = formData.get("name");
   const comment = typeof commentValue === "string" ? commentValue.trim() : "";
   const name = typeof nameValue === "string" ? nameValue.trim() : "";
+
+  if (!identityType) {
+    return {
+      ok: false,
+      error: "Choose Name, Discord username, or Roblox username.",
+    };
+  }
 
   if (comment.length > MAX_COMMENT_LENGTH) {
     return {
@@ -48,10 +69,12 @@ export async function submitSupport(formData: FormData): Promise<SupportState> {
     };
   }
 
+  const identityLabel = SUPPORT_IDENTITY_LABELS[identityType];
+
   if (name.length > MAX_NAME_LENGTH) {
     return {
       ok: false,
-      error: `Keep your name under ${MAX_NAME_LENGTH} characters.`,
+      error: `Keep your ${identityLabel.toLowerCase()} under ${MAX_NAME_LENGTH} characters.`,
     };
   }
 
@@ -63,7 +86,7 @@ export async function submitSupport(formData: FormData): Promise<SupportState> {
     title: "New support message",
     fields: [
       { name: "Message", value: comment || "(empty)" },
-      { name: "Name", value: name || "(anonymous)" },
+      { name: identityLabel, value: name || "(anonymous)" },
     ],
   });
 

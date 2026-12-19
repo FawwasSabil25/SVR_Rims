@@ -27,6 +27,17 @@ const COOLDOWN_MS = 60_000;
 
 type SupportState = { ok: true } | { ok: false; error: string };
 
+type IdentityType = "name" | "discord" | "roblox";
+
+const IDENTITY_LABELS: Record<
+  IdentityType,
+  { label: string; labelId: string }
+> = {
+  name: { label: "Your name", labelId: "Nama kamu" },
+  discord: { label: "Your Discord username", labelId: "Username Discord kamu" },
+  roblox: { label: "Your Roblox username", labelId: "Username Roblox kamu" },
+};
+
 function subscribe() {
   return () => {};
 }
@@ -51,6 +62,7 @@ export default function SupportBlock() {
   const [isPending, startSubmit] = useTransition();
   const [open, setOpen] = useState(false);
   const [comment, setComment] = useState("");
+  const [identityType, setIdentityType] = useState<IdentityType>("name");
   const [name, setName] = useState("");
   const [cooldownError, setCooldownError] = useState("");
   const storedDone = useSyncExternalStore(subscribe, getDoneSnapshot, getDoneServerSnapshot);
@@ -205,13 +217,39 @@ export default function SupportBlock() {
 
               <div>
                 <label
+                  htmlFor="support-identity-type"
+                  className="block text-sm font-medium text-text"
+                >
+                  What are you sharing?
+                </label>
+                <p className="mt-0.5 text-xs text-muted" lang="id">
+                  Kamu mau kasih apa? Nama, username Discord, atau username Roblox?
+                </p>
+                <select
+                  id="support-identity-type"
+                  name="identityType"
+                  value={identityType}
+                  onChange={(event) => {
+                    setIdentityType(event.target.value as IdentityType);
+                    setCooldownError("");
+                  }}
+                  className="mt-2 min-h-[44px] w-full rounded-xl border border-border bg-bg px-3 text-base text-text transition-colors duration-150 hover:border-muted/60 focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <option value="name">Name</option>
+                  <option value="discord">Discord username</option>
+                  <option value="roblox">Roblox username</option>
+                </select>
+              </div>
+
+              <div>
+                <label
                   htmlFor="support-name"
                   className="block text-sm font-medium text-text"
                 >
-                  Your name (optional)
+                  {IDENTITY_LABELS[identityType].label} (optional)
                 </label>
                 <p className="mt-0.5 text-xs text-muted" lang="id">
-                  Nama kamu (opsional)
+                  {IDENTITY_LABELS[identityType].labelId} (opsional)
                 </p>
                 <input
                   id="support-name"
