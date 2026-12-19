@@ -17,13 +17,12 @@ A "What's Next?" section on the homepage, above the footer, that tells visitors 
 | N2 | Copy is English first. Each short text gets one small muted Indonesian line below it. These strings are hardcoded in the section's component file on purpose (Stage 7e is not done). Listed as an intentional exception; they move into the dictionaries if 7e is built later. |
 | N3 | Roadmap: four static cards from one config array in the component: Public accounts, Favorite rims, Submit your own rim, Revamped admin. Each has a one-line benefit for visitors and the status label "Exploring". No dates, no promises, no technical wording. |
 | N4 | Support block: a button "I support you!". When pressed it reveals an optional text field with the label "What do you think will help us grow? It's fine if it's empty." and an optional name field, then a Send button. Anonymous: no account, no required field. After sending, the button becomes "Thanks!" and stays that way on that browser (`localStorage`, every access in try/catch; the page works without it). No public counter, no vote totals. |
-| N5 | FAQ with native `<details>` and `<summary>` (keyboard accessible, no JS). Entries: "Can I request a rim?", "Can you add a rim I found on Roblox?", "Where can I send feedback?". The answer to the second one says rims made by other people are not added automatically and need a conversation with the asset's owner first, so the visitor should talk to us on Discord. The third answer simply points to the feedback form at the bottom of the page (it already exists in the footer); no new feedback code and no change to `FeedbackForm.tsx` or `/api/feedback`. |
+| N5 | FAQ with native `<details>` and `<summary>` (keyboard accessible, no JS). Entries: "Can I request a rim?", "Can you add a rim I found on Roblox?", "Where can I send feedback?". The answer to the second one says rims made by other people are not added automatically and need a conversation with the asset's owner first; the visitor can send it through the rim request form above (Asset ID and an optional Discord name), and we will get in touch. The third answer simply points to the feedback form at the bottom of the page (it already exists in the footer); no new feedback code and no change to `FeedbackForm.tsx` or `/api/feedback`. |
 | N6 | Rim request: a short inline form inside the first FAQ entry (description, optional reference link, optional Asset ID, optional Discord name). The Asset ID is only discussion material and is NEVER published or imported automatically. O1 is decided: the inline form is built. |
 | N7 | Discord, server side only. Three channels: `#support`, `#rim-requests`, `#feedback`. Env vars follow the existing naming pattern: `DISCORD_SUPPORT_WEBHOOK_URL` and `DISCORD_REQUESTS_WEBHOOK_URL` (new). Feedback already exists (Footer `FeedbackForm` to `/api/feedback`, env var `DISCORD_FEEDBACK_WEBHOOK_URL`) and is reused untouched; no new feedback webhook. No `NEXT_PUBLIC_` prefix on any webhook. The new server-only Discord helper lives in its own file (for example `src/lib/discord/webhook.ts`) and does not refactor the existing feedback route. The URLs are never logged, never returned to the client, never put in the repo. |
 | N8 | Every webhook call sends `allowed_mentions: { parse: [] }` so visitor text can never ping anyone. Visitor text goes into an embed field, never into the message content, and is truncated to the Discord limits. |
 | N9 | Anti-spam (starting set, no new dependency): server-side length limits (comment 500, name 40, description 500, link 200, Asset ID digits only up to 20), a hidden honeypot field (a filled honeypot returns success without sending), and a cooldown per browser (`localStorage` timestamp, 60 seconds) plus a small server-side check where it is cheap. No claim of real rate limiting; Cloudflare Turnstile is the next step if spam starts. |
-| N10 | Errors are returned values, not thrown (`useActionState`), so production does not redact them and typed input is kept. If the webhook is missing or Discord fails, the visitor sees a short friendly message and the Discord invite link instead. The failure is never silent and never shows internals. |
-| N11 | The Discord invite link is a public constant in its own small file (for example `src/lib/discord-invite.ts`), separate from the webhook helper so client components can import it safely. The owner supplies the URL. The Discord link currently in the footer is a personal profile link, not a server invite; leave it as is. |
+| N10 | Errors are returned values, not thrown (`useActionState`), so production does not redact them and typed input is kept. If the webhook is missing or Discord fails, the visitor sees a short friendly message instead. The failure is never silent and never shows internals. |
 | N12 | This is the first public write. No database, RLS, or schema changes. The public actions import no admin code, no `requireAdmin`, no `src/lib/auth`, no `src/lib/roblox`, never read cookies, and never use the secret key. `/` and `/catalog` stay statically generated. |
 | N13 | Tone: casual and honest, no startup talk. No made-up numbers, no fake social proof. |
 
@@ -36,7 +35,7 @@ A "What's Next?" section on the homepage, above the footer, that tells visitors 
 
 ## Owner prerequisites (before the agent starts)
 
-- Discord server and the three channels exist; the owner has the invite link.
+- Discord server and the three channels exist.
 - Webhooks created for `#support` and `#rim-requests`, pasted into `.env.local` only as `DISCORD_SUPPORT_WEBHOOK_URL` and `DISCORD_REQUESTS_WEBHOOK_URL`. The feedback webhook already exists. Vercel environment variables are added later, before deploying this branch (see owner steps).
 - Never paste a webhook URL into the chat, the repo, or a screenshot.
 
@@ -44,13 +43,13 @@ A "What's Next?" section on the homepage, above the footer, that tells visitors 
 
 Result: the homepage order is nav, hero, rim name strip, fresh arrivals, gallery, closing block, footer. `Footer` (used by `/`, `/catalog`, `/rims/[slug]`, `/categories`) already contains `FeedbackForm`, which posts to `/api/feedback` and uses `DISCORD_FEEDBACK_WEBHOOK_URL`. There is no shared config file; constants live in `src/lib/`. Original checklist for reference:
 
-Report: the current homepage section order, the footer and nav components, any existing feedback link, form, or webhook code and which env var it uses, and where a shared config constant (Discord invite) would fit. The owner confirms O1 and O2 before Task 1.
+Report: the current homepage section order, the footer and nav components, any existing feedback link, form, or webhook code and which env var it uses. The owner confirms O1 and O2 before Task 1.
 
 ## Tasks (one per session, commit after each working step)
 
 1. Section and navigation: the `#whats-next` section on `/` with heading, one casual intro line (plus Indonesian line), the four roadmap cards, the anchor offset, and the wide "What's Next" button on `/catalog`, `/rims/[slug]`, and `/categories`. Static only, no forms yet. Both themes, 360px.
 2. Support: the "I support you!" block, its client component, the server action, a small shared Discord helper (server only, `allowed_mentions`, truncation), honeypot, cooldown, and the locked "Thanks!" state. Returned error values with `useActionState`.
-3. FAQ and rim request: the three `<details>` entries, the inline request form (if O1 says yes) with its own server action and the `#rim-requests` webhook, the Discord invite link, and the feedback entry.
+3. FAQ and rim request: the three `<details>` entries, the inline request form (if O1 says yes) with its own server action and the `#rim-requests` webhook, and the feedback entry.
 4. Hardening and mobile pass: missing-env behavior, Discord-down behavior, long input, special characters and fake `@everyone` text, double submit, `localStorage` blocked, keyboard, reduced motion, 360px and 1400px in both themes.
 5. Final review (report only): acceptance checks, greps, security review of the write path, review skills. Report findings, do not fix.
 
@@ -74,7 +73,7 @@ Public accounts, favorites, visitor uploads, moderation, counters, polls, vote t
 3. "I support you!" reveals the optional fields; sending with both empty works; a message arrives in `#support` as an embed; the button then shows "Thanks!" and stays locked after reload; with `localStorage` blocked the page still works.
 4. A request sent from the FAQ arrives in `#rim-requests`. A filled honeypot sends nothing and shows no error. An Asset ID with letters is rejected with a clear message.
 5. Text like `@everyone` or `@here` in any field does not ping anyone (`allowed_mentions`), and over-length input is rejected or truncated with a clear message.
-6. With a webhook env var removed, the visitor sees the friendly fallback with the Discord link; the page does not crash and no secret or stack trace is shown.
+6. With a webhook env var removed, the visitor sees the friendly fallback; the page does not crash and no secret or stack trace is shown.
 7. Webhook URLs appear only in env files and in server-only code: `grep -rn "discord.com/api/webhooks" src` returns nothing, no webhook env var has a `NEXT_PUBLIC_` prefix, and no webhook value is present in the client bundle.
 8. `/` and `/catalog` are still static in the build route table. No `cookies()` or `headers()` call in public code. No public file imports admin code, `src/lib/auth`, or `src/lib/roblox`.
 9. Both themes and 360 / 768 / 1100 / 1400px: no horizontal scroll, no clipped text, readable Indonesian lines.
