@@ -77,7 +77,9 @@ export default function Footer() {
           ))}
         </nav>
 
-        <FeedbackForm />
+        <div id="feedback" className="feedback-anchor flex w-full justify-center">
+          <FeedbackForm />
+        </div>
 
         <p className="max-w-3xl text-sm text-muted">
           Unofficial fan site.

@@ -140,6 +140,11 @@ body {
   scroll-margin-top: calc(var(--site-nav-bottom) + 1rem);
 }
 
+/* Anchor offset for #feedback so the form lands below the fixed site nav. */
+.feedback-anchor {
+  scroll-margin-top: calc(var(--site-nav-bottom) + 1rem);
+}
+
 /* Thin scrollbar for the catalog filter option lists, using theme tokens. */
 .filter-options-scroll {
   scrollbar-width: thin;

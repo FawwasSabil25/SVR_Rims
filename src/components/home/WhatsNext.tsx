@@ -100,6 +100,27 @@ export default function WhatsNext() {
         ))}
       </ul>
 
+      <div className="mt-8 max-w-[640px]">
+        <p className="text-base leading-relaxed text-text">
+          If you like this site and want me to keep going, tell me what you&apos;d like next.
+        </p>
+        <p className="mt-1 text-xs text-muted" lang="id">
+          Kalau kamu suka situs ini dan ingin saya terus lanjut, kasih tahu apa yang kamu mau
+          berikutnya.
+        </p>
+        <div className="mt-4 flex flex-col items-start gap-1">
+          <a
+            href="#feedback"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90"
+          >
+            Tell me what you&apos;d like next
+          </a>
+          <p className="text-xs text-muted" lang="id">
+            Kasih tahu apa yang kamu mau berikutnya.
+          </p>
+        </div>
+      </div>
+
       <section aria-labelledby="faq-heading" className="mt-12">
         <h3
           id="faq-heading"
