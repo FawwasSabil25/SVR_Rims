@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Footer from "@/components/catalog/Footer";
+import WhatsNextButton from "@/components/catalog/WhatsNextButton";
 import CategoryCard from "@/components/catalog/CategoryCard";
 import SiteNav from "@/components/catalog/SiteNav";
 import HeroBackdrop, { HERO_STYLE } from "@/components/HeroBackdrop";
@@ -51,7 +52,7 @@ export default async function CategoriesPage() {
                 <p className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-muted">
                   From track days to slammed builds and muddy trails.
                   <br/>
-                  Whatever your vibe is, There's a style for every build.
+                  Whatever your vibe is, There&apos;s a style for every build.
                 </p>
               </div>
             </div>
@@ -84,6 +85,7 @@ export default async function CategoriesPage() {
           </section>
         </div>
       </main>
+      <WhatsNextButton />
       <Footer />
     </div>
   );

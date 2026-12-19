@@ -135,6 +135,16 @@ body {
   scroll-margin-top: var(--catalog-results-scroll-margin);
 }
 
+/* Anchor offset for #whats-next so the heading lands below the fixed site nav. */
+.whats-next-anchor {
+  scroll-margin-top: calc(var(--site-nav-bottom) + 1rem);
+}
+
+/* Anchor offset for #feedback so the form lands below the fixed site nav. */
+.feedback-anchor {
+  scroll-margin-top: calc(var(--site-nav-bottom) + 1rem);
+}
+
 /* Thin scrollbar for the catalog filter option lists, using theme tokens. */
 .filter-options-scroll {
   scrollbar-width: thin;
