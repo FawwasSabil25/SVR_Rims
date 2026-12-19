@@ -59,10 +59,24 @@ export default function FeedbackForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="w-full max-w-xl">
-      <label htmlFor="footer-feedback" className="block text-sm text-muted">
-        Help me grow this web to be accepted by the community.
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      aria-labelledby="feedback-heading"
+      className="w-full max-w-xl"
+    >
+      <h2 id="feedback-heading" className="text-lg font-semibold text-text">
+        What do you think?
+      </h2>
+      <p className="mt-1 text-xs text-muted" lang="id">
+        Menurutmu gimana?
+      </p>
+      <label htmlFor="footer-feedback" className="mt-4 block text-sm text-muted">
+        Tell me what you like or want next, or any problems or ideas.
       </label>
+      <p className="mt-0.5 text-xs text-muted" lang="id">
+        Ceritakan apa yang kamu suka atau mau berikutnya, atau masalah dan ide yang kamu punya.
+      </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <input
           id="footer-feedback"
@@ -71,7 +85,7 @@ export default function FeedbackForm() {
           value={message}
           onChange={(event) => handleChange(event.target.value)}
           maxLength={1000}
-          placeholder="Share your feedback"
+          placeholder="Share a thought, idea, or problem"
           aria-describedby="footer-feedback-status"
           aria-invalid={status === "error" ? true : undefined}
           className="min-h-[44px] min-w-0 flex-1 rounded-full border border-border bg-surface px-4 text-base text-text placeholder:text-muted transition-colors duration-150 hover:border-muted/40 focus-visible:border-accent"
@@ -102,7 +116,7 @@ export default function FeedbackForm() {
         {status === "error"
           ? error
           : status === "sent"
-            ? "Thanks! Feedback sent."
+            ? "Thanks! I got it."
             : ""}
       </p>
     </form>
