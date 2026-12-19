@@ -22,6 +22,16 @@ function truncate(value: string, limit: number): string {
   return `${value.slice(0, limit - 1)}…`;
 }
 
+function safeErrorLabel(error: unknown): string {
+  if (error && typeof error === "object") {
+    const record = error as { name?: unknown; code?: unknown };
+    const name = typeof record.name === "string" ? record.name : "";
+    const code = typeof record.code === "string" ? record.code : "";
+    if (name || code) return [name, code].filter(Boolean).join("/");
+  }
+  return "unknown";
+}
+
 function fitEmbed(embed: DiscordEmbed) {
   const title = truncate(embed.title, MAX_TITLE_LENGTH);
   let remaining = MAX_EMBED_LENGTH - title.length;
@@ -60,6 +70,7 @@ export async function sendDiscordEmbed(
         allowed_mentions: { parse: [] },
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!response.ok) {
@@ -68,8 +79,8 @@ export async function sendDiscordEmbed(
     }
 
     return { ok: true };
-  } catch {
-    console.error("Discord webhook request failed");
+  } catch (error) {
+    console.error("Discord webhook request failed", safeErrorLabel(error));
     return { ok: false };
   }
 }
