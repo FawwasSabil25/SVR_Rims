@@ -246,9 +246,6 @@ export default function SupportBlock() {
                 >
                   {isPending ? "Sending..." : "Send"}
                 </button>
-                <p className="text-xs text-muted" lang="id">
-                  Kirim
-                </p>
               </div>
 
               <p

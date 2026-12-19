@@ -165,9 +165,6 @@ export default function RimRequestForm() {
         >
           {isPending ? "Sending..." : "Send request"}
         </button>
-        <p className="text-xs text-muted" lang="id">
-          Kirim permintaan
-        </p>
       </div>
 
       <div id="rim-request-status" aria-live="polite">
