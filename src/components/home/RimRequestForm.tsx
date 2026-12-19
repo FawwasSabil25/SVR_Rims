@@ -131,20 +131,27 @@ export default function RimRequestForm() {
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="request-discord-name" className="block text-sm font-medium text-text">
-            Discord name (optional)
+          <label htmlFor="request-roblox-username" className="block text-sm font-medium text-text">
+            Roblox username (optional)
           </label>
           <p className="mt-0.5 text-xs text-muted" lang="id">
-            Nama Discord (opsional)
+            Username Roblox (opsional)
           </p>
           <input
-            id="request-discord-name"
-            name="discordName"
+            id="request-roblox-username"
+            name="robloxUsername"
             type="text"
-            maxLength={40}
+            maxLength={20}
             autoComplete="off"
+            aria-describedby="request-roblox-username-note"
             className={inputClass}
           />
+          <p id="request-roblox-username-note" className="mt-1 text-xs text-muted">
+            Used to verify the request when you made the rim yourself.
+          </p>
+          <p className="mt-0.5 text-xs text-muted" lang="id">
+            Dipakai untuk verifikasi permintaan kalau kamu sendiri yang membuat velgnya.
+          </p>
         </div>
       </div>
 

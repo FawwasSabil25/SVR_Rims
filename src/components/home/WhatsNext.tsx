@@ -188,12 +188,12 @@ export default function WhatsNext() {
                 <p>
                   Not automatically. Rims made by other people need a conversation with the
                   asset&apos;s owner first. Send it through the rim request form above with
-                  its Asset ID and your Discord name, and we&apos;ll get in touch.
+                  its Asset ID and your Roblox username, and we&apos;ll look into it.
                 </p>
                 <p className="mt-1 text-muted" lang="id">
                   Tidak otomatis. Velg buatan orang lain perlu obrolan dulu dengan pemilik
-                  asset-nya. Kirim lewat form permintaan di atas dengan Asset ID dan nama
-                  Discord kamu, nanti kami hubungi.
+                  asset-nya. Kirim lewat form permintaan di atas dengan Asset ID dan username
+                  Roblox kamu, nanti kami cek.
                 </p>
               </div>
             </AccordionContent>
