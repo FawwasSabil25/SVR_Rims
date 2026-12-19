@@ -59,8 +59,14 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border pt-8 text-center">
-      <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-6 px-6 pb-8 md:px-10">
+    <footer className="border-t border-border pt-12 text-center md:pt-16">
+      <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-8 px-6 pb-10 md:px-10">
+        <div id="feedback" className="feedback-anchor flex w-full justify-center">
+          <FeedbackForm />
+        </div>
+
+        <div aria-hidden="true" className="h-px w-full max-w-xl bg-border" />
+
         <nav aria-label="Social links" className="flex flex-wrap justify-center gap-2">
           {socials.map((social) => (
             <a
@@ -77,22 +83,20 @@ export default function Footer() {
           ))}
         </nav>
 
-        <div id="feedback" className="feedback-anchor flex w-full justify-center">
-          <FeedbackForm />
+        <div className="flex flex-col items-center gap-3">
+          <p className="max-w-3xl text-sm text-muted">
+            Unofficial fan site.
+            <br />
+            Not affiliated with Roblox or any driving game assosiated with roblox. All brand names and
+            trademarks belong to their respective owners and are used for identification
+            only. No endorsement or affiliation is implied. Rim designs shown are custom
+            in-game assets, not official products.
+          </p>
+
+          <p className="text-sm font-semibold text-text">
+            Made with 💖 4 Roblox and Cars by PlebsiVoXx in 2026
+          </p>
         </div>
-
-        <p className="max-w-3xl text-sm text-muted">
-          Unofficial fan site.
-          <br />
-          Not affiliated with Roblox or any driving game assosiated with roblox. All brand names and
-          trademarks belong to their respective owners and are used for identification
-          only. No endorsement or affiliation is implied. Rim designs shown are custom
-          in-game assets, not official products.
-        </p>
-
-        <p className="text-sm font-semibold text-text">
-          Made with 💖 4 Roblox and Cars by PlebsiVoXx in 2026
-        </p>
       </div>
 
       <div
