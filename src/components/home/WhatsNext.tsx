@@ -1,3 +1,10 @@
+import {
+  Root as Accordion,
+  AccordionContent,
+  AccordionHeader,
+  AccordionItem,
+  AccordionTrigger,
+} from "@animate-ui/react/primitives/radix-ui/accordion";
 import RimRequestForm from "@/components/home/RimRequestForm";
 import SupportBlock from "@/components/home/SupportBlock";
 
@@ -90,83 +97,114 @@ export default function WhatsNext() {
           Pertanyaan yang sering muncul
         </p>
 
-        <div className="mt-5 divide-y divide-border rounded-xl border border-border bg-surface">
-          <details className="group">
-            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-text transition-colors duration-150 hover:text-accent [&::-webkit-details-marker]:hidden">
-              <span className="min-w-0 break-words">
-                Can I request a rim?
-                <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
-                  Bisa request velg?
-                </span>
-              </span>
-              <span aria-hidden="true" className="shrink-0 text-lg leading-none text-muted">
-                <span className="group-open:hidden">+</span>
-                <span className="hidden group-open:inline">−</span>
-              </span>
-            </summary>
-            <div className="px-5 pb-5 text-sm leading-relaxed text-text">
-              <p>
-                Yes. Tell me what you have in mind below. A reference link or an Asset ID
-                helps, but it&apos;s optional. If you share an Asset ID, it&apos;s only for
-                discussion. I won&apos;t publish or import it automatically.
-              </p>
-              <p className="mt-1 text-muted" lang="id">
-                Bisa. Ceritakan apa yang kamu bayangkan lewat form di bawah. Link referensi
-                atau Asset ID membantu, tapi opsional. Kalau kamu kirim Asset ID, itu hanya
-                untuk diskusi. Saya tidak akan menerbitkan atau mengimpornya otomatis.
-              </p>
-              <RimRequestForm />
-            </div>
-          </details>
+        <Accordion
+          type="single"
+          collapsible
+          className="mt-5 divide-y divide-border rounded-xl border border-border bg-surface"
+        >
+          <AccordionItem value="request">
+            <AccordionHeader asChild>
+              <h4>
+                <AccordionTrigger className="group flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left text-base font-semibold text-text transition-colors duration-150 hover:text-accent">
+                  <span className="min-w-0 break-words">
+                    Can I request a rim?
+                    <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
+                      Bisa request velg?
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-lg leading-none text-muted"
+                  >
+                    <span className="group-data-[state=open]:hidden">+</span>
+                    <span className="hidden group-data-[state=open]:inline">−</span>
+                  </span>
+                </AccordionTrigger>
+              </h4>
+            </AccordionHeader>
+            <AccordionContent forceMount>
+              <div className="px-5 pb-5 text-sm leading-relaxed text-text">
+                <p>
+                  Yes. Tell me what you have in mind below. A reference link or an Asset ID
+                  helps, but it&apos;s optional. If you share an Asset ID, it&apos;s only for
+                  discussion. I won&apos;t publish or import it automatically.
+                </p>
+                <p className="mt-1 text-muted" lang="id">
+                  Bisa. Ceritakan apa yang kamu bayangkan lewat form di bawah. Link referensi
+                  atau Asset ID membantu, tapi opsional. Kalau kamu kirim Asset ID, itu hanya
+                  untuk diskusi. Saya tidak akan menerbitkan atau mengimpornya otomatis.
+                </p>
+                <RimRequestForm />
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-          <details className="group">
-            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-text transition-colors duration-150 hover:text-accent [&::-webkit-details-marker]:hidden">
-              <span className="min-w-0 break-words">
-                Can you add a rim I found on Roblox?
-                <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
-                  Bisa tambahkan velg yang saya temukan di Roblox?
-                </span>
-              </span>
-              <span aria-hidden="true" className="shrink-0 text-lg leading-none text-muted">
-                <span className="group-open:hidden">+</span>
-                <span className="hidden group-open:inline">−</span>
-              </span>
-            </summary>
-            <div className="px-5 pb-5 text-sm leading-relaxed text-text">
-              <p>
-                Not automatically. Rims made by other people need a conversation with the
-                asset&apos;s owner first. Send it through the rim request form above with its
-                Asset ID and your Discord name, and we&apos;ll get in touch.
-              </p>
-              <p className="mt-1 text-muted" lang="id">
-                Tidak otomatis. Velg buatan orang lain perlu obrolan dulu dengan pemilik
-                asset-nya. Kirim lewat form permintaan di atas dengan Asset ID dan nama
-                Discord kamu, nanti kami hubungi.
-              </p>
-            </div>
-          </details>
+          <AccordionItem value="roblox-rim">
+            <AccordionHeader asChild>
+              <h4>
+                <AccordionTrigger className="group flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left text-base font-semibold text-text transition-colors duration-150 hover:text-accent">
+                  <span className="min-w-0 break-words">
+                    Can you add a rim I found on Roblox?
+                    <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
+                      Bisa tambahkan velg yang saya temukan di Roblox?
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-lg leading-none text-muted"
+                  >
+                    <span className="group-data-[state=open]:hidden">+</span>
+                    <span className="hidden group-data-[state=open]:inline">−</span>
+                  </span>
+                </AccordionTrigger>
+              </h4>
+            </AccordionHeader>
+            <AccordionContent>
+              <div className="px-5 pb-5 text-sm leading-relaxed text-text">
+                <p>
+                  Not automatically. Rims made by other people need a conversation with the
+                  asset&apos;s owner first. Send it through the rim request form above with
+                  its Asset ID and your Discord name, and we&apos;ll get in touch.
+                </p>
+                <p className="mt-1 text-muted" lang="id">
+                  Tidak otomatis. Velg buatan orang lain perlu obrolan dulu dengan pemilik
+                  asset-nya. Kirim lewat form permintaan di atas dengan Asset ID dan nama
+                  Discord kamu, nanti kami hubungi.
+                </p>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-          <details className="group">
-            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-text transition-colors duration-150 hover:text-accent [&::-webkit-details-marker]:hidden">
-              <span className="min-w-0 break-words">
-                Where can I send feedback?
-                <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
-                  Di mana saya bisa kirim masukan?
-                </span>
-              </span>
-              <span aria-hidden="true" className="shrink-0 text-lg leading-none text-muted">
-                <span className="group-open:hidden">+</span>
-                <span className="hidden group-open:inline">−</span>
-              </span>
-            </summary>
-            <div className="px-5 pb-5 text-sm leading-relaxed text-text">
-              <p>Use the feedback form at the bottom of this page.</p>
-              <p className="mt-1 text-muted" lang="id">
-                Pakai form masukan di bagian bawah halaman ini.
-              </p>
-            </div>
-          </details>
-        </div>
+          <AccordionItem value="feedback">
+            <AccordionHeader asChild>
+              <h4>
+                <AccordionTrigger className="group flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left text-base font-semibold text-text transition-colors duration-150 hover:text-accent">
+                  <span className="min-w-0 break-words">
+                    Where can I send feedback?
+                    <span className="mt-0.5 block text-xs font-normal text-muted" lang="id">
+                      Di mana saya bisa kirim masukan?
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-lg leading-none text-muted"
+                  >
+                    <span className="group-data-[state=open]:hidden">+</span>
+                    <span className="hidden group-data-[state=open]:inline">−</span>
+                  </span>
+                </AccordionTrigger>
+              </h4>
+            </AccordionHeader>
+            <AccordionContent>
+              <div className="px-5 pb-5 text-sm leading-relaxed text-text">
+                <p>Use the feedback form at the bottom of this page.</p>
+                <p className="mt-1 text-muted" lang="id">
+                  Pakai form masukan di bagian bawah halaman ini.
+                </p>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </section>
     </section>
   );
