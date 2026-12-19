@@ -495,6 +495,60 @@ body {
   color: var(--muted);
 }
 
+/* Admin shell (Stage 9): mobile drawer motion and backdrop. */
+@keyframes admin-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes admin-drawer-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes admin-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes admin-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.admin-drawer-panel {
+  animation: admin-drawer-in 180ms ease-out;
+}
+
+.admin-drawer-panel[data-closing="true"] {
+  animation: admin-drawer-out 180ms ease-in forwards;
+}
+
+.admin-drawer-backdrop {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+  animation: admin-fade-in 180ms ease-out;
+}
+
+.admin-drawer-backdrop[data-closing="true"] {
+  animation: admin-fade-out 180ms ease-in forwards;
+}
+
 /* Breaks a block out of the 1400px content column so it reaches both screen edges.
    The parent keeps its padding; the negative inline margins cancel the centring and
    the padding, leaving a box exactly as wide as the viewport. */
@@ -574,6 +628,11 @@ body {
 
   .site-nav .site-nav-highlight {
     transition: none !important;
+  }
+
+  .admin-drawer-panel,
+  .admin-drawer-backdrop {
+    animation: none !important;
   }
 }
 
