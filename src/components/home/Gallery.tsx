@@ -131,6 +131,8 @@ export default function Gallery() {
               <img
                 src={selectedPhoto.src}
                 alt={selectedPhoto.alt}
+                width={selectedPhoto.width ?? 1600}
+                height={selectedPhoto.height ?? 1200}
                 className="block max-h-[85vh] w-auto max-w-full object-contain"
               />
               {selectedPhoto.author && (

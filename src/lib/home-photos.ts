@@ -6,7 +6,7 @@ export type HomePhoto = {
   caption?: string;
   /** Author shown in the gallery lightbox. Static for now. */
   author?: string;
-  /** Intrinsic size of the main file (hero only). */
+  /** Intrinsic size of the file, used for width/height and aspect ratio. */
   width?: number;
   height?: number;
 };
