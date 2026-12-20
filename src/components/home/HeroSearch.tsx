@@ -81,7 +81,7 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setMode(id)}
-                className={`min-h-[40px] rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
+                className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
                   isActive
                     ? "border-accent bg-accent-surface text-accent"
                     : "border-border bg-surface text-muted hover:border-muted/40 hover:text-text"
@@ -95,7 +95,7 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
         <button
           type="button"
           onClick={handleSurprise}
-          className="min-h-[40px] rounded-full border border-border bg-surface px-4 text-sm font-medium text-muted transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent"
+          className="min-h-[44px] rounded-full border border-border bg-surface px-4 text-sm font-medium text-muted transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent"
         >
           Surprise Me!
         </button>
@@ -129,7 +129,7 @@ export default function HeroSearch({ rims }: HeroSearchProps) {
             />
             <button
               type="submit"
-              className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90 min-[480px]:min-h-[48px] min-[480px]:w-auto"
+              className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90 min-[480px]:min-h-[48px] min-[480px]:w-auto"
             >
               Search
             </button>

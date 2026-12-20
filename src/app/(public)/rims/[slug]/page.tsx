@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: path },
     openGraph: {
       type: "website",
-      siteName: "SVR Rims",
+      siteName: "severe.",
       locale: "en_US",
       title: rim.name,
       description,

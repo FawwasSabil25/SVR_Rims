@@ -95,15 +95,25 @@ export default function HeroBackdrop({ photo }: HeroBackdropProps) {
           aria-hidden="true"
         >
           {photo.light && (
-            <div
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photo.light.src}
+              alt=""
+              width={photo.light.width}
+              height={photo.light.height}
+              fetchPriority="high"
               className="hero-img hero-img-light"
-              style={{ backgroundImage: `url("${photo.light.src}")` }}
             />
           )}
           {photo.dark && (
-            <div
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photo.dark.src}
+              alt=""
+              width={photo.dark.width}
+              height={photo.dark.height}
+              fetchPriority="high"
               className="hero-img hero-img-dark"
-              style={{ backgroundImage: `url("${photo.dark.src}")` }}
             />
           )}
         </div>

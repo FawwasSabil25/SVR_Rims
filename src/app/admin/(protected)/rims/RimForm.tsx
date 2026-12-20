@@ -228,6 +228,8 @@ export default function RimForm({
                 <img
                   src={robloxPreviewUrl}
                   alt="Roblox thumbnail preview"
+                  width={700}
+                  height={700}
                   referrerPolicy="no-referrer"
                   className="h-40 w-40 object-cover"
                 />
@@ -530,6 +532,8 @@ export default function RimForm({
                       <img
                         src={previewImage}
                         alt="Preview"
+                        width={96}
+                        height={96}
                         className="h-full w-auto object-cover"
                       />
                     </div>
@@ -552,6 +556,8 @@ export default function RimForm({
                     <img
                       src={getPublicUrl(initialData.image_key)}
                       alt="Current preview"
+                      width={96}
+                      height={96}
                       className="h-full w-auto object-cover"
                     />
                   </div>

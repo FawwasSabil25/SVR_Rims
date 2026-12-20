@@ -42,7 +42,7 @@ export default async function CategoriesPage() {
 
               <div className="mt-8 md:mt-12">
                 <p className="mb-4 text-[clamp(1.5rem,2.4vw,2.5rem)] font-bold uppercase leading-none tracking-[-0.01em] text-accent md:mb-6">
-                  s e v e r e.  Rim Shop
+                  s e v e r e. Rim Shop
                 </p>
                 <h1 className="text-[clamp(3.75rem,9vw,9.5rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.045em] text-text">
                   PICK A 
@@ -52,7 +52,7 @@ export default async function CategoriesPage() {
                 <p className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-muted">
                   From track days to slammed builds and muddy trails.
                   <br/>
-                  Whatever your vibe is, There&apos;s a style for every build.
+                  Whatever your vibe is, there&apos;s a style for every build.
                 </p>
               </div>
             </div>

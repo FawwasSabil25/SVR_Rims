@@ -20,8 +20,8 @@ const siteDescription =
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    template: "%s | SVR Rims",
-    default: "SVR Rims",
+    template: "%s | severe.",
+    default: "severe.",
   },
   description: siteDescription,
   icons: {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "SVR Rims",
+    siteName: "severe.",
     locale: "en_US",
     images: [{ url: "/og/default.jpg", width: 1200, height: 630 }],
   },

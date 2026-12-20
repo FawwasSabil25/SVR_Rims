@@ -27,9 +27,9 @@ export default async function LoginPage() {
         <ThemeToggle />
       </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <h2 className="text-center text-2xl/9 font-bold tracking-tight text-text">
+        <h1 className="text-center text-2xl/9 font-bold tracking-tight text-text">
           Sign in to your admin account
-        </h2>
+        </h1>
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-sm">

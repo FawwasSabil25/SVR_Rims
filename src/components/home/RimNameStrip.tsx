@@ -32,11 +32,10 @@ export default function RimNameStrip({ rims }: RimNameStripProps) {
       aria-label="Rim names"
       className="catalog-bleed mb-16 bg-band px-[calc((100vw_-_100%)/2)] pt-10"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[18px] text-muted"></p>
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
         <Link
           href="/catalog"
-          className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-border px-4 text-lg font-semibold text-text transition-colors duration-150 hover:border-muted/40"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border px-4 text-lg font-semibold text-text transition-colors duration-150 hover:border-muted/40"
         >
           View all
         </Link>

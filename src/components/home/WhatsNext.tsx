@@ -16,28 +16,28 @@ const ROADMAP = [
     benefit: "Sign in and keep your favorite rims on any device.",
     benefitId: "Masuk dan simpan velg favoritmu di perangkat mana pun.",
     status: "Exploring",
-    statusId: "Sedang dijajaki",
+    statusId: "Mungkin menyusul",
   },
   {
     title: "Favorite rims",
     benefit: "Save the rims you like so you can find them again fast.",
     benefitId: "Simpan velg yang kamu suka supaya gampang dicari lagi.",
     status: "Exploring",
-    statusId: "Sedang dijajaki",
+    statusId: "Mungkin menyusul",
   },
   {
     title: "Submit your own rim",
     benefit: "Share your own custom rims with the community.",
     benefitId: "Bagikan velg buatanmu sendiri ke komunitas.",
     status: "Exploring",
-    statusId: "Sedang dijajaki",
+    statusId: "Mungkin menyusul",
   },
   {
     title: "Revamped admin",
     benefit: "A smoother way for me to keep the catalog updated, so new rims show up faster.",
     benefitId: "Cara yang lebih mudah untuk saya menjaga katalog tetap terbaru, supaya velg baru cepat tampil.",
     status: "Exploring",
-    statusId: "Sedang dijajaki",
+    statusId: "Mungkin menyusul",
   },
 ];
 
