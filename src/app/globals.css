@@ -19,6 +19,11 @@
   --danger: #B3261E;
   --danger-text: #FFFFFF;
   --success: #1B6E3A;
+  --overlay: rgb(0 0 0 / 50%);
+  --overlay-strong: rgb(0 0 0 / 78%);
+  --overlay-solid: #000000;
+  --on-media: #FFFFFF;
+  --on-media-border: rgb(255 255 255 / 40%);
   --stripe-1: #D7261E;
   --stripe-2: #F26A1B;
   --stripe-3: #F5B800;
@@ -688,10 +693,13 @@ body {
    when the theme changes, so the photo swaps smoothly instead of snapping. */
 .home-hero-photo {
   position: absolute;
-  inset: 0;
-  background-repeat: no-repeat;
-  background-size: auto 100%;
-  background-position: right center;
+  top: 50%;
+  right: 0;
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  transform: translateY(-50%);
   opacity: 0;
   transition: opacity 350ms ease;
 }
@@ -768,9 +776,11 @@ body {
 .hero-img {
   position: absolute;
   inset: 0;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   pointer-events: none;
   opacity: 0;
   transition: opacity 350ms ease;

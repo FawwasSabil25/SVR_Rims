@@ -78,6 +78,8 @@ export default async function AdminPage() {
                       <img
                         src={getPublicUrl(rim.thumb_key)}
                         alt=""
+                        width={400}
+                        height={300}
                         loading="lazy"
                         className="h-full w-full object-cover"
                       />

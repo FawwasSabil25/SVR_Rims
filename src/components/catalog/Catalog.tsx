@@ -372,7 +372,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
                       type="button"
                       onClick={() => handlePopularBrandClick(brand)}
                       aria-pressed={isActive}
-                      className={`rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-150 ${
+                      className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs transition-colors duration-150 ${
                         isActive
                           ? "border-accent bg-accent-surface text-accent"
                           : "border-border bg-surface text-muted hover:border-muted/40 hover:text-text"
@@ -537,7 +537,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
               type="button"
               onClick={clearAll}
               disabled={!hasActiveFilters}
-              className="inline-flex min-h-[36px] items-center rounded-md px-2 text-xs font-semibold text-accent transition-colors duration-150 hover:bg-accent-surface disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center rounded-md px-2 text-xs font-semibold text-accent transition-colors duration-150 hover:bg-accent-surface disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60"
             >
               Clear all
             </button>
@@ -557,7 +557,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
                     type="button"
                     onClick={() => handleToggleFilter(key, value)}
                     aria-label={`Remove ${groupLabel}: ${displayLabel}`}
-                    className="inline-flex size-6 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-accent hover:text-accent-text"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-accent hover:text-accent-text"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -613,7 +613,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
                     aria-expanded={open}
                     aria-controls={panelId}
                     onClick={() => toggleGroup(key)}
-                    className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-md px-0.5 py-1.5 text-left transition-colors duration-150 hover:bg-bg"
+                    className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-md px-0.5 py-1.5 text-left transition-colors duration-150 hover:bg-bg"
                   >
                     <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span className="text-xs font-semibold uppercase tracking-wider text-muted">
@@ -665,7 +665,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
                               onChange={(event) => setOptionSearch(event.target.value)}
                               placeholder={`Search ${label.toLowerCase()}...`}
                               autoComplete="off"
-                              className="min-h-[36px] w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-[13px] text-text placeholder:text-muted"
+                              className="min-h-[44px] w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-[13px] text-text placeholder:text-muted"
                             />
                           </div>
                         )}
@@ -679,7 +679,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
                                 return (
                                   <label
                                     key={opt}
-                                    className="flex cursor-pointer items-center gap-2 rounded px-0.5 py-1.5 text-[13px] leading-tight text-text transition-colors duration-150 hover:bg-bg"
+                                    className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded px-0.5 py-1.5 text-[13px] leading-tight text-text transition-colors duration-150 hover:bg-bg"
                                   >
                                     <input
                                       type="checkbox"
@@ -719,7 +719,7 @@ export default function Catalog({ rims, highlightSlug, heroPhoto }: CatalogProps
             <button
               type="button"
               onClick={clearAll}
-              className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-text transition-colors duration-150 hover:bg-accent/90"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-accent px-4 py-2 font-medium text-accent-text transition-colors duration-150 hover:bg-accent/90"
             >
               Clear all
             </button>

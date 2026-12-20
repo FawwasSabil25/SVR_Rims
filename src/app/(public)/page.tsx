@@ -11,7 +11,7 @@ import { getPublishedRims } from "@/lib/catalog/query";
 export const revalidate = 60;
 
 export const metadata = {
-  title: "severe.",
+  title: { absolute: "severe." },
   description:
     "Browse the collection of custom rims for Car Driving Indonesia, preview the wheels, and copy each Roblox Asset ID.",
 };

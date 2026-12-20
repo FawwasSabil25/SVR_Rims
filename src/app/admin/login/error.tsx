@@ -19,9 +19,9 @@ export default function ErrorComponent({ error }: { error: unknown }) {
         <ThemeToggle />
       </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-sm rounded-xl border border-border bg-surface p-6">
-        <h2 className="text-center text-2xl/9 font-bold tracking-tight text-text">
+        <h1 className="text-center text-2xl/9 font-bold tracking-tight text-text">
           Login failed
-        </h2>
+        </h1>
         <p className="admin-message admin-message-error mt-4">
           Something went wrong while signing in. Please try again.
         </p>

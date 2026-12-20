@@ -42,7 +42,7 @@ export default function CategoryList({ categories }: { categories: Category[] })
                 <span className="block text-xs font-normal text-muted">{category.slug}</span>
               </td>
               <td className="max-w-md px-6 py-4 text-sm text-muted">
-                {category.description ?? "—"}
+                {category.description ?? "None"}
               </td>
               <td className="whitespace-nowrap px-6 py-4 text-sm text-muted">
                 {category.rim_count} rim{category.rim_count === 1 ? "" : "s"}

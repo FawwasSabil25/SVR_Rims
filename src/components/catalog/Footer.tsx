@@ -85,16 +85,15 @@ export default function Footer() {
 
         <div className="flex flex-col items-center gap-3">
           <p className="max-w-3xl text-sm text-muted">
-            Unofficial fan site.
+            Unofficial fan site. Not affiliated with Roblox or Car Driving Indonesia.
             <br />
-            Not affiliated with Roblox or any driving game assosiated with roblox. All brand names and
-            trademarks belong to their respective owners and are used for identification
-            only. No endorsement or affiliation is implied. Rim designs shown are custom
-            in-game assets, not official products.
+            All brand names and trademarks belong to their respective owners and are used for
+            identification only. No endorsement or affiliation is implied. Rim designs shown are
+            custom in-game assets, not official products.
           </p>
 
           <p className="text-sm font-semibold text-text">
-            Made with 💖 4 Roblox and Cars by PlebsiVoXx in 2026
+            Made for Roblox and Cars by PlebsiVoXx in 2026
           </p>
         </div>
       </div>

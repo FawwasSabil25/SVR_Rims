@@ -20,15 +20,25 @@ export default function Hero({ rims }: HeroProps) {
         {hasPhoto && (
           <div className="home-hero-media hidden md:block" aria-hidden="true">
             {heroPhoto.light && (
-              <div
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={heroPhoto.light.src}
+                alt=""
+                width={heroPhoto.light.width}
+                height={heroPhoto.light.height}
+                fetchPriority="high"
                 className="home-hero-photo home-hero-photo-light"
-                style={{ backgroundImage: `url("${heroPhoto.light.src}")` }}
               />
             )}
             {heroPhoto.dark && (
-              <div
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={heroPhoto.dark.src}
+                alt=""
+                width={heroPhoto.dark.width}
+                height={heroPhoto.dark.height}
+                fetchPriority="high"
                 className="home-hero-photo home-hero-photo-dark"
-                style={{ backgroundImage: `url("${heroPhoto.dark.src}")` }}
               />
             )}
           </div>
