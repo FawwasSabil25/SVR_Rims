@@ -92,6 +92,13 @@ export async function submitRimRequest(formData: FormData): Promise<RequestState
     };
   }
 
+  if (assetId && !robloxUsername) {
+    return {
+      ok: false,
+      error: "Add your Roblox username to verify the Asset ID before sending.",
+    };
+  }
+
   if (robloxUsername.length > MAX_ROBLOX_USERNAME_LENGTH) {
     return {
       ok: false,
@@ -106,7 +113,9 @@ export async function submitRimRequest(formData: FormData): Promise<RequestState
   const fields: DiscordEmbedField[] = [{ name: "Description", value: description }];
   if (referenceLink) fields.push({ name: "Reference link", value: referenceLink });
   if (assetId) fields.push({ name: "Asset ID", value: assetId });
-  if (robloxUsername) fields.push({ name: "Roblox username", value: robloxUsername });
+  if (assetId && robloxUsername) {
+    fields.push({ name: "Roblox username", value: robloxUsername });
+  }
 
   const result = await sendDiscordEmbed(process.env.DISCORD_REQUESTS_WEBHOOK_URL, {
     title: "New rim request",

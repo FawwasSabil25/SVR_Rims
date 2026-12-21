@@ -46,82 +46,87 @@ export default function WhatsNext() {
   const instantTransition = reduceMotion ? { duration: 0 } : undefined;
 
   return (
-    <section
-      id="whats-next"
-      aria-labelledby="whats-next-heading"
-      className="whats-next-anchor mt-16"
-    >
-      <h2
-        id="whats-next-heading"
-        className="display-heading text-[40px] tracking-tight text-text"
+    <>
+      <section
+        id="whats-next"
+        aria-labelledby="whats-next-heading"
+        className="whats-next-anchor mt-16"
       >
-        What&apos;s next?
-      </h2>
-      <p className="mt-4 max-w-[640px] text-[17px] leading-relaxed text-text">
-        The site is still growing, and there&apos;s more I want to build. Here&apos;s what
-        I&apos;m exploring right now.
-      </p>
-      <p className="mt-1 max-w-[640px] text-sm leading-relaxed text-muted" lang="id">
-        Situs ini masih terus berkembang, dan masih banyak yang ingin saya bangun. Ini yang
-        sedang saya jajaki sekarang.
-      </p>
+        <h2
+          id="whats-next-heading"
+          className="display-heading text-[40px] tracking-tight text-text"
+        >
+          What&apos;s next?
+        </h2>
+        <p className="mt-4 max-w-[640px] text-[17px] leading-relaxed text-text">
+          The site is still growing, and there&apos;s more I want to build. Here&apos;s what
+          I&apos;m exploring right now.
+        </p>
+        <p className="mt-1 max-w-[640px] text-sm leading-relaxed text-muted" lang="id">
+          Situs ini masih terus berkembang, dan masih banyak yang ingin saya bangun. Ini yang
+          sedang saya jajaki sekarang.
+        </p>
 
-      <ul className="mt-8 grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1100px]:grid-cols-4 md:gap-6">
-        {ROADMAP.map((item, index) => (
-          <li
-            key={item.title}
-            className="flex flex-col rounded-xl border border-border bg-surface p-5"
-          >
-            <span
-              aria-hidden="true"
-              className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
+        <ul className="mt-8 grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1100px]:grid-cols-4 md:gap-6">
+          {ROADMAP.map((item, index) => (
+            <li
+              key={item.title}
+              className="flex flex-col rounded-xl border border-border bg-surface p-5"
             >
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <h3 className="mt-3 text-base font-semibold leading-snug text-text">
-              {item.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-text">{item.benefit}</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted" lang="id">
-              {item.benefitId}
-            </p>
-            <div className="mt-auto pt-5">
-              <div className="border-t border-border pt-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-xs font-medium text-text">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-                  {item.status}
-                </span>
-                <span className="mt-1 block text-xs text-muted" lang="id">
-                  {item.statusId}
-                </span>
+              <span
+                aria-hidden="true"
+                className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-3 text-base font-semibold leading-snug text-text">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-text">{item.benefit}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted" lang="id">
+                {item.benefitId}
+              </p>
+              <div className="mt-auto pt-5">
+                <div className="border-t border-border pt-4">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-xs font-medium text-text">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+                    {item.status}
+                  </span>
+                  <span className="mt-1 block text-xs text-muted" lang="id">
+                    {item.statusId}
+                  </span>
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
 
-      <div className="mx-auto mt-8 max-w-[680px] rounded-xl border border-border bg-surface p-6 text-center sm:p-8">
-        <p className="text-base leading-relaxed text-text">
-          If you like this site and want me to keep going, tell me what you&apos;d like next.
-        </p>
-        <p className="mt-1 text-xs text-muted" lang="id">
-          Kalau kamu suka situs ini dan ingin saya terus lanjut, kasih tahu apa yang kamu mau
-          berikutnya.
-        </p>
-        <div className="mt-4 flex flex-col items-center gap-1">
-          <a
-            href="#feedback"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90"
-          >
-            Tell me what you&apos;d like next
-          </a>
-          <p className="text-xs text-muted" lang="id">
-            Kasih tahu apa yang kamu mau berikutnya.
+        <div className="mx-auto mt-8 max-w-[680px] rounded-xl border border-border bg-surface p-6 text-center sm:p-8">
+          <p className="text-base leading-relaxed text-text">
+            If you like this site and want me to keep going, tell me what you&apos;d like next.
           </p>
+          <p className="mt-1 text-xs text-muted" lang="id">
+            Kalau kamu suka situs ini dan ingin saya terus lanjut, kasih tahu apa yang kamu mau
+            berikutnya.
+          </p>
+          <div className="mt-4 flex flex-col items-center gap-1">
+            <a
+              href="#feedback"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-text transition-colors duration-150 hover:bg-accent/90"
+            >
+              Tell me what you&apos;d like next
+            </a>
+            <p className="text-xs text-muted" lang="id">
+              Kasih tahu apa yang kamu mau berikutnya.
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <section aria-labelledby="faq-heading" className="mt-12">
+      <section
+        aria-labelledby="faq-heading"
+        className="catalog-bleed mt-12 border-t border-border px-[calc((100vw_-_100%)/2)] pt-12"
+      >
         <h3
           id="faq-heading"
           className="display-heading text-[28px] tracking-tight text-text"
@@ -251,6 +256,6 @@ export default function WhatsNext() {
           </AccordionItem>
         </Accordion>
       </section>
-    </section>
+    </>
   );
 }
