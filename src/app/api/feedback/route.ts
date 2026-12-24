@@ -62,6 +62,74 @@ function getClientKey(request: Request) {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 }
 
+function addAllowedOrigin(allowed: Set<string>, value: string | undefined) {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      allowed.add(url.origin);
+    }
+  } catch {
+    // Ignore malformed configured values.
+  }
+}
+
+function isAllowedOrigin(request: Request, origin: string): boolean {
+  let parsedOrigin: URL;
+  try {
+    parsedOrigin = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (parsedOrigin.protocol !== "http:" && parsedOrigin.protocol !== "https:") {
+    return false;
+  }
+
+  const allowed = new Set<string>();
+  let requestUrl: URL | null = null;
+  try {
+    requestUrl = new URL(request.url);
+    allowed.add(requestUrl.origin);
+  } catch {
+    requestUrl = null;
+  }
+
+  // Production site URL.
+  addAllowedOrigin(allowed, process.env.NEXT_PUBLIC_SITE_URL);
+
+  // The host the visitor actually requested, including preview deployments and localhost.
+  const host = request.headers.get("host");
+  if (host) {
+    const forwardedProto = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim()
+      .toLowerCase();
+    const requestProto = requestUrl?.protocol.replace(":", "");
+    const proto =
+      forwardedProto === "http" || forwardedProto === "https"
+        ? forwardedProto
+        : requestProto === "https"
+          ? "https"
+          : "http";
+    addAllowedOrigin(allowed, `${proto}://${host}`);
+  }
+
+  // Vercel preview/deployment URLs.
+  for (const key of ["VERCEL_URL", "VERCEL_BRANCH_URL"]) {
+    const value = process.env[key];
+    if (!value) continue;
+    addAllowedOrigin(
+      allowed,
+      value.startsWith("http://") || value.startsWith("https://")
+        ? value
+        : `https://${value}`
+    );
+  }
+
+  return allowed.has(parsedOrigin.origin);
+}
+
 function isRateLimited(key: string) {
   const now = Date.now();
 
@@ -84,6 +152,22 @@ function isRateLimited(key: string) {
 }
 
 export async function POST(request: Request) {
+  const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (contentType !== "application/json") {
+    return NextResponse.json(
+      { error: "Content-Type must be application/json." },
+      { status: 415 }
+    );
+  }
+
+  const origin = request.headers.get("origin");
+  if (!origin || !isAllowedOrigin(request, origin)) {
+    return NextResponse.json(
+      { error: "Request origin is not allowed." },
+      { status: 403 }
+    );
+  }
+
   const webhookUrl = process.env.DISCORD_FEEDBACK_WEBHOOK_URL;
   if (!webhookUrl) {
     return NextResponse.json(
