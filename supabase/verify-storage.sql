@@ -1,15 +1,20 @@
--- Verify storage setup for Stage 5
--- Run this in the Supabase SQL editor. All checks should report 'ok'.
+-- Verify storage setup for rim images
+-- Run this in the Supabase SQL editor. All checks should report 'OK'.
 
 DO $$
 DECLARE
   bucket_exists BOOLEAN;
   bucket_is_public BOOLEAN;
-  anon_can_insert BOOLEAN;
-  anon_can_delete BOOLEAN;
-  non_admin_can_insert BOOLEAN;
   has_file_size_limit BOOLEAN;
   has_allowed_mime_types BOOLEAN;
+  legacy_count INTEGER;
+  public_select_count INTEGER;
+  policy_ok BOOLEAN;
+  expected RECORD;
+  p RECORD;
+  normalized_qual TEXT;
+  normalized_check TEXT;
+  expected_condition CONSTANT TEXT := $cond$bucket_id='rim-images'andis_admin()$cond$;
   ok_count INTEGER := 0;
   fail_count INTEGER := 0;
   msg TEXT;
@@ -57,33 +62,106 @@ BEGIN
     RAISE NOTICE 'FAIL: Bucket allowed mime types is not image/webp only';
   END IF;
 
-  -- Check 5: anon cannot insert (policy checks is_admin())
-  SELECT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE tablename = 'objects' AND schemaname = 'storage'
-    AND policyname = 'rim_images_admin_insert'
-  ) INTO anon_can_insert;
-  IF NOT anon_can_insert OR anon_can_insert IS NULL THEN
-    -- Policy either doesn't exist or doesn't allow anon
+  -- Checks 5-8: the four final admin-only policies, including role and conditions
+  FOR expected IN
+    SELECT *
+    FROM (VALUES
+      ('Admin can read rim images', 'SELECT', true, false),
+      ('Admin can upload rim images', 'INSERT', false, true),
+      ('Admin can update rim images', 'UPDATE', true, true),
+      ('Admin can delete rim images', 'DELETE', true, false)
+    ) AS t(policy_name, expected_cmd, needs_qual, needs_with_check)
+  LOOP
+    SELECT * INTO p
+    FROM pg_policies
+    WHERE schemaname = 'storage'
+      AND tablename = 'objects'
+      AND policyname = expected.policy_name;
+
+    IF NOT FOUND THEN
+      fail_count := fail_count + 1;
+      RAISE NOTICE 'FAIL: Policy "%" is missing', expected.policy_name;
+      CONTINUE;
+    END IF;
+
+    -- Normalize pg_get_expr output: lowercase, no whitespace/quotes/parens/schema cast.
+    normalized_qual := regexp_replace(lower(coalesce(p.qual, '')), '[[:space:]]+', '', 'g');
+    normalized_qual := replace(replace(replace(replace(normalized_qual, '"', ''), '::text', ''), 'public.', ''), '(', '');
+    normalized_qual := replace(normalized_qual, ')', '');
+
+    normalized_check := regexp_replace(lower(coalesce(p.with_check, '')), '[[:space:]]+', '', 'g');
+    normalized_check := replace(replace(replace(replace(normalized_check, '"', ''), '::text', ''), 'public.', ''), '(', '');
+    normalized_check := replace(normalized_check, ')', '');
+
+    policy_ok :=
+      p.cmd = expected.expected_cmd
+      AND p.roles::text[] = ARRAY['authenticated']::text[]
+      AND CASE
+        WHEN expected.needs_qual AND expected.needs_with_check THEN
+          p.qual IS NOT NULL
+          AND normalized_qual = expected_condition
+          AND p.with_check IS NOT NULL
+          AND normalized_check = expected_condition
+        WHEN expected.needs_qual THEN
+          p.qual IS NOT NULL
+          AND normalized_qual = expected_condition
+          AND p.with_check IS NULL
+        WHEN expected.needs_with_check THEN
+          p.qual IS NULL
+          AND p.with_check IS NOT NULL
+          AND normalized_check = expected_condition
+        ELSE FALSE
+      END;
+
+    IF policy_ok THEN
+      ok_count := ok_count + 1;
+      RAISE NOTICE 'OK: Policy "%" is % to authenticated with the expected condition',
+        expected.policy_name, expected.expected_cmd;
+    ELSE
+      fail_count := fail_count + 1;
+      RAISE NOTICE 'FAIL: Policy "%" mismatch (expected cmd=%, roles={authenticated}, condition=% as required for that command; got cmd=%, roles=%, qual=%, with_check=%)',
+        expected.policy_name, expected.expected_cmd, expected_condition, p.cmd, p.roles, p.qual, p.with_check;
+    END IF;
+  END LOOP;
+
+  -- Check 9: no legacy rim_images_* policy names remain
+  SELECT count(*) INTO legacy_count
+  FROM pg_policies
+  WHERE schemaname = 'storage'
+    AND tablename = 'objects'
+    AND policyname::text ~ '^rim_images_';
+
+  IF legacy_count = 0 THEN
     ok_count := ok_count + 1;
-    RAISE NOTICE 'OK: Anon cannot insert (policy enforces is_admin())';
+    RAISE NOTICE 'OK: No legacy rim_images_* policies remain';
   ELSE
     fail_count := fail_count + 1;
-    RAISE NOTICE 'FAIL: Anon may be able to insert';
+    RAISE NOTICE 'FAIL: Found % legacy rim_images_* policy/policies on storage.objects', legacy_count;
   END IF;
 
-  -- Check 6: anon cannot delete
-  SELECT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE tablename = 'objects' AND schemaname = 'storage'
-    AND policyname = 'rim_images_admin_delete'
-  ) INTO anon_can_delete;
-  IF NOT anon_can_delete OR anon_can_delete IS NULL THEN
+  -- Check 10: no public (or anon) SELECT policy on rim-images
+  SELECT count(*) INTO public_select_count
+  FROM pg_policies
+  WHERE schemaname = 'storage'
+    AND tablename = 'objects'
+    AND cmd IN ('SELECT', 'ALL')
+    AND (
+      roles::text[] && ARRAY['public', 'anon']::text[]
+      OR policyname = 'rim_images_public_read'
+    )
+    AND (
+      policyname = 'rim_images_public_read'
+      OR qual IS NULL
+      OR btrim(lower(qual)) IN ('true', '(true)')
+      OR qual ILIKE '%rim-images%'
+    );
+
+  IF public_select_count = 0 THEN
     ok_count := ok_count + 1;
-    RAISE NOTICE 'OK: Anon cannot delete (policy enforces is_admin())';
+    RAISE NOTICE 'OK: No public SELECT policy exists on rim-images';
   ELSE
     fail_count := fail_count + 1;
-    RAISE NOTICE 'FAIL: Anon may be able to delete';
+    RAISE NOTICE 'FAIL: Found % public SELECT policy/policies on storage.objects for rim-images', public_select_count;
   END IF;
 
   -- Summary

@@ -110,16 +110,23 @@ drop type if exists public.rim_status;
    - Indexes, the `rims` updated_at trigger, `public.is_admin()`, and all RLS policies
 2. `seed.sql` - inserts the initial brands, colors, finishes, and 10 categories with `on conflict do nothing` (safe to re-run; it does not overwrite an edited category description).
 3. `verify.sql` - runs the verification checks, each in its own transaction with rollback. Run it right after `seed.sql` and before adding real data. Every check should print `PASS` (count checks assert at least the seeded minimum; the exact counts right after seed are in the comments).
-4. `migrations/0002_storage.sql` - ensures the public `rim-images` bucket and its storage policies exist. It is idempotent and does not delete files. Run it if the bucket or policies are missing; if they already exist, check them in the dashboard as described below.
-5. `verify-storage.sql` - runs the storage verification checks. Run it after `0002_storage.sql`.
+4. `migrations/0002_storage.sql` - ensures the public `rim-images` bucket and the four final admin-only storage policies exist. Safe to re-run; it removes legacy `rim_images_*` policy names.
+5. `migrations/0003_storage_select_admin.sql` - applies the same final four-policy storage state and removes legacy `rim_images_*` policy names. Safe to re-run.
+6. `verify-storage.sql` - runs the storage verification checks. Run it after `0003_storage_select_admin.sql`.
 
-Note: Existing databases that already ran 0003 and 0004 need no action.
+Existing databases can re-run `migrations/0003_storage_select_admin.sql` to reach the same final storage policy state.
 
 After applying the files, check the [Table Editor](https://app.supabase.com/project/_/editor): every table must show RLS enabled (`admins`, `brands`, `colors`, `finishes`, `categories`, `rims`, `rim_categories`).
 
 ## 3. Storage bucket step
 
-In the Supabase dashboard, open Storage and check that the `rim-images` bucket exists and is public, with the three policies `rim_images_public_read`, `rim_images_admin_insert`, and `rim_images_admin_delete` still present on `storage.objects`. If any are missing, run `migrations/0002_storage.sql` in the SQL Editor.
+In the Supabase dashboard, open Storage and check that the `rim-images` bucket exists and is public, with these four policies on `storage.objects`:
+- `Admin can read rim images` (SELECT)
+- `Admin can upload rim images` (INSERT)
+- `Admin can update rim images` (UPDATE)
+- `Admin can delete rim images` (DELETE)
+
+All four are `TO authenticated` with condition `bucket_id = 'rim-images' AND public.is_admin()`. No legacy `rim_images_*` policy (and no public SELECT policy) should exist. If the bucket is missing, run `migrations/0002_storage.sql`. If any policy is missing or legacy names remain, run `migrations/0003_storage_select_admin.sql` (both migrations are safe to re-run).
 
 Then empty the `rim-images` bucket in the dashboard: the old files are orphans after the fresh rebuild.
 
