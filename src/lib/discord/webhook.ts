@@ -30,8 +30,8 @@ export function escapeDiscordMarkdown(value: string): string {
   // Escape list prefixes at line start
   escaped = escaped.replace(/^([ \t]*)([-+]|\d+\.)([ \t])/gm, "$1\\$2$3");
   // Turn URLs into plain text by breaking the protocol scheme
-  escaped = escaped.replace(/\b(https?):\/\//gi, "$1:\\u200B//");
-  escaped = escaped.replace(/\bwww\./gi, "www.\\u200B");
+  escaped = escaped.replace(/\b(https?):\/\//gi, "$1:\u200B//");
+  escaped = escaped.replace(/\bwww\./gi, "www.\u200B");
   return escaped;
 }
 

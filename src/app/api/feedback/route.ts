@@ -233,8 +233,10 @@ export async function POST(request: Request) {
       { status: 429 }
     );
   }
-
+  
   try {
+    content: `New feedback from severe.:\n\n${escapeDiscordMarkdown(trimmed)}`.slice(0, 2000);
+          
     const discordResponse = await fetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
