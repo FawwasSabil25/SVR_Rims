@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { escapeDiscordMarkdown } from "@/lib/discord/webhook";
 
 const MAX_LENGTH = 1000;
 const MAX_BODY_BYTES = 4 * 1024;
@@ -152,8 +153,14 @@ function isRateLimited(key: string) {
 }
 
 export async function POST(request: Request) {
-  const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
-  if (contentType !== "application/json") {
+  const contentType = request.headers.get("content-type");
+  if (contentType === null) {
+    return NextResponse.json(
+      { error: "Content-Type header is required." },
+      { status: 400 }
+    );
+  }
+  if (!contentType.startsWith("application/json")) {
     return NextResponse.json(
       { error: "Content-Type must be application/json." },
       { status: 415 }
@@ -232,7 +239,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        content: `New feedback from severe.:\n\n${trimmed}`,
+        content: `New feedback from severe.:\n\n${escapeDiscordMarkdown(trimmed)}`,
         allowed_mentions: { parse: [] },
       }),
       cache: "no-store",

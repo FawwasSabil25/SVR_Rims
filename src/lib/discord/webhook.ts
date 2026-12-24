@@ -22,6 +22,19 @@ function truncate(value: string, limit: number): string {
   return `${value.slice(0, limit - 1)}…`;
 }
 
+// Escape visitor text so Discord shows it as plain text: no markdown, no
+// masked links, no auto-linked URLs, and no raw mention tokens.
+export function escapeDiscordMarkdown(value: string): string {
+  // Escape markdown characters first
+  let escaped = value.replace(/[\\`*_~|>#\[\]()<>]/g, "\\$&");
+  // Escape list prefixes at line start
+  escaped = escaped.replace(/^([ \t]*)([-+]|\d+\.)([ \t])/gm, "$1\\$2$3");
+  // Turn URLs into plain text by breaking the protocol scheme
+  escaped = escaped.replace(/\b(https?):\/\//gi, "$1:\\u200B//");
+  escaped = escaped.replace(/\bwww\./gi, "www.\\u200B");
+  return escaped;
+}
+
 function safeErrorLabel(error: unknown): string {
   if (error && typeof error === "object") {
     const record = error as { name?: unknown; code?: unknown };

@@ -1,6 +1,10 @@
 "use server";
 
-import { sendDiscordEmbed, type DiscordEmbedField } from "@/lib/discord/webhook";
+import {
+  escapeDiscordMarkdown,
+  sendDiscordEmbed,
+  type DiscordEmbedField,
+} from "@/lib/discord/webhook";
 
 const MAX_ROBLOX_USERNAME_LENGTH = 20;
 const MAX_DESCRIPTION_LENGTH = 500;
@@ -110,11 +114,15 @@ export async function submitRimRequest(formData: FormData): Promise<RequestState
     return { ok: false, error: "Too many messages right now. Try again in a minute." };
   }
 
-  const fields: DiscordEmbedField[] = [{ name: "Description", value: description }];
-  if (referenceLink) fields.push({ name: "Reference link", value: referenceLink });
+  const fields: DiscordEmbedField[] = [
+    { name: "Description", value: escapeDiscordMarkdown(description) },
+  ];
+  if (referenceLink) {
+    fields.push({ name: "Reference link", value: escapeDiscordMarkdown(referenceLink) });
+  }
   if (assetId) fields.push({ name: "Asset ID", value: assetId });
   if (assetId && robloxUsername) {
-    fields.push({ name: "Roblox username", value: robloxUsername });
+    fields.push({ name: "Roblox username", value: escapeDiscordMarkdown(robloxUsername) });
   }
 
   const result = await sendDiscordEmbed(process.env.DISCORD_REQUESTS_WEBHOOK_URL, {

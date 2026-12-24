@@ -3,6 +3,7 @@ import { ASSET_ID_PATTERN } from "./guards";
 
 const THUMBNAIL_ENDPOINT = "https://thumbnails.roblox.com/v1/assets";
 const THUMBNAIL_SIZE = "700x700";
+const MAX_RESPONSE_BYTES = 64 * 1024; // 64KB limit before JSON.parse
 const TIMEOUT_MS = 10_000;
 
 export type ThumbnailInfo = { state: string; imageUrl: string | null };
@@ -65,9 +66,36 @@ export async function fetchThumbnailInfo(assetId: string): Promise<ThumbnailInfo
     return { ok: false, error: "Roblox returned an unexpected response. Try again in a moment." };
   }
 
+  // Read response body with size limit before JSON.parse
+  if (!response.body) return { ok: false, error: "Roblox returned empty response." };
+  const reader = response.body.getReader();
+  let total = 0;
+  const chunks: Uint8Array[] = [];
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_RESPONSE_BYTES) {
+        await reader.cancel();
+        return { ok: false, error: "Roblox returned too much data." };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, error: "Could not read Roblox response." };
+  }
+  
   let payload: unknown;
   try {
-    payload = await response.json();
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    payload = new TextDecoder().decode(merged);
+    payload = JSON.parse(payload as string);
   } catch {
     return { ok: false, error: "Roblox returned an unexpected response." };
   }
